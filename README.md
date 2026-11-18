@@ -1,0 +1,83 @@
+# MarHisData — Maritime Historical Deeds & Knowledge Graph
+
+Local tool for searching, reviewing and cross-referencing 17th–18th century Amsterdam
+notarial deeds (Stadsarchief Amsterdam, archive 5075) with a focus on shipping,
+skippers, cargo and shipwrecks.
+
+- **Notaries:** 55 (Bruijningh), 59 (Capoen), 85 (Loosdrecht), 119 (Swanenburgh)
+- **Contents:** ~40,000 deeds, ~2,450 ships, ~252,000 knowledge-graph elements
+- **Interface:** web viewer in your browser (EN / NL) + a Kùzu knowledge graph with a command-line menu
+
+Everything runs locally on your own computer. Nothing is uploaded anywhere.
+
+---
+
+## Requirements
+
+| What | Needed? | Notes |
+|---|---|---|
+| **Windows 10/11** | Required | The launcher and installer are `.bat` files. |
+| **Python 3.10+ (64-bit)** | Required | 3.12 recommended. <https://www.python.org/downloads/> — tick **"Add python.exe to PATH"** during install. The installer can also install it via `winget`. |
+| **Python packages** | Required | `openpyxl`, `Pillow`, `kuzu==0.11.3` — installed automatically by `INSTALL.bat`. |
+| **Project databases** | Required | ~1.7 GB, not in git. Downloaded by the installer from this repo's GitHub release (see below). |
+| **GitHub CLI (`gh`)** | Recommended | Only used to download the databases from the private release. <https://cli.github.com/> then run `gh auth login` once. |
+| **GlotLID V3 language model** | Optional | ~1.7 GB, only for the *Taalanalyse* (language detection) feature. The installer asks whether to download it. |
+| **LM Studio** | Optional | Only for AI deed analysis with a local model (default `http://127.0.0.1:1234/v1`). |
+| **DeepSeek API key** | Optional | Only for AI deed analysis via DeepSeek. Set environment variable `DEEPSEEK_API_KEY`. Never commit a key. |
+| **Original scans (JPG / PAGE XML)** | Optional | The archive scans are not included. Without them the viewer still shows all deed text and data, just not the page images. |
+
+## Installation
+
+1. Get the code (you need access to this private repository):
+   ```bash
+   gh repo clone <owner>/marhisdata
+   ```
+   or use **Code → Download ZIP** on GitHub and unzip it.
+2. Double-click **`INSTALL.bat`**. It will:
+   1. check for Python (and offer to install it),
+   2. create a private environment in `.venv\` and install the packages,
+   3. optionally download the GlotLID language model,
+   4. download and unpack the project databases into `projecten\`,
+   5. build the knowledge graph (~15 seconds).
+3. Double-click **`START_MARITIME_SYSTEM.bat`** and choose **[1]** to open the web application.
+
+You can run `INSTALL.bat` again at any time; it skips whatever is already installed.
+
+### Getting the data without `gh`
+
+Download the `*.zip` files from the **Releases → data-v1** page of this repository and
+unzip them into the `projecten\` folder so you get e.g.
+`projecten\55_frans_bruijningh\project.db`. Then run `INSTALL.bat` again to build the graph.
+
+## Using it
+
+`START_MARITIME_SYSTEM.bat` menu:
+
+| Option | Action |
+|---|---|
+| 1 | Start the web application (viewer + visual knowledge graph). Opens your browser; stop with `Ctrl+C`. |
+| 2 | Knowledge graph summary statistics |
+| 3 | List shipwreck dossiers |
+| 4 / 5 | Search for a ship / a skipper |
+| 6 | Run a custom Cypher query |
+| 7 | Rebuild the knowledge graph from the 4 SQLite databases |
+
+## Folder layout
+
+```
+INSTALL.bat                  one-time setup
+START_MARITIME_SYSTEM.bat    launcher menu
+requirements.txt             Python packages
+Akteherkenning_app/          web application (app.py, viewer.html, analysis.py, patronen/)
+ingest_kuzu_graph.py         builds maritime_knowledge_graph.kuzu from projecten/*/project.db
+query_graph.py               command-line graph queries
+projecten/                   project databases (not in git)
+SYSTEM_GUIDE_AND_ROADMAP.md  system guide and roadmap
+```
+
+## Troubleshooting
+
+- **`python` is not recognized** — reinstall Python with "Add to PATH" ticked, then rerun `INSTALL.bat`.
+- **Browser doesn't open** — the app picks a free port starting at 9282; check the console window for the address and open it manually.
+- **"GlotLID V3 model ontbreekt"** — rerun `INSTALL.bat` and answer `Y` to language analysis.
+- **Knowledge graph errors after updating `kuzu`** — keep `kuzu==0.11.3`, or delete `maritime_knowledge_graph.kuzu` and use menu option 7 to rebuild.

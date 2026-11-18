@@ -1,0 +1,35 @@
+# --- Data (too large for git; distributed separately, see README) ---
+projecten/*
+!projecten/README.md
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+!datum_kennisbank.sqlite
+*.kuzu
+*.kuzu.wal
+graph_staging_csv/
+
+# --- Language model (1.7 GB, downloaded by INSTALL.bat) ---
+Akteherkenning_app/models/
+
+# --- Caches, logs, local environment ---
+.venv/
+__pycache__/
+*.pyc
+Akteherkenning_app/thumb_cache/
+Akteherkenning_app/E__/
+logs/
+*.log
+
+# --- Secrets ---
+apikey*.txt
+*.key
+.env
+
+# --- Old builds, backups, personal working files ---
+*.zip
+*.bak
+rapport_akten.xlsx
+werkmap.xlsx
+Presentation_Screenshots/

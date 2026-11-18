@@ -1,0 +1,9 @@
+Akteherkenning v29.135 - lokale taalanalyse
+1. Voer eenmalig install_glotlid_v3.bat uit. Het officiële GlotLID V3-model is circa 1,7 GB.
+2. Start Akteherkenning.
+3. Akten > Taalanalyse inventaris, of gebruik Taal bij één akte.
+
+Laag 1: GlotLID V3 op hele tekst en blokken.
+Laag 2: blokken worden lengte/zekerheid-gewogen tot hoofdtaal + gemengd.
+Laag 3: lage zekerheid/gemengde uitkomst krijgt 'controle nodig'. Er wordt niets automatisch naar DeepSeek gestuurd.
+Ruwe blokresultaten worden in SQLite bewaard, zodat beslisregels later aangepast kunnen worden.

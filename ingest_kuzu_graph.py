@@ -1,0 +1,324 @@
+import os
+import sys
+import csv
+import re
+import time
+import shutil
+import sqlite3
+import kuzu
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+GRAPH_DB_FILE = os.path.join(BASE_DIR, "maritime_knowledge_graph.kuzu")
+TEMP_CSV_DIR = os.path.join(BASE_DIR, "graph_staging_csv")
+
+dbs = [
+    ("55", "Frans Bruijningh", os.path.join(BASE_DIR, "projecten", "55_frans_bruijningh", "project.db")),
+    ("59", "Pieter Capoen", os.path.join(BASE_DIR, "projecten", "59_pieter_capoen", "project.db")),
+    ("85", "Jacob van Loosdrecht", os.path.join(BASE_DIR, "projecten", "85_jacob_van_loosdrecht", "project.db")),
+    ("119", "Vincent Swanenburgh", os.path.join(BASE_DIR, "projecten", "119_vincent_swanenburgh", "project.db"))
+]
+
+WRECK_TERMS = ['verongeluck', 'verongeluk', 'gestrand', 'stranding', 'vermist', 'vergaan', 'vergaen', 'gesoncken', 'gesonken', 'schipbreuck', 'schipbreuk']
+
+def clean_str(s):
+    if not s: return ""
+    return str(s).replace("\n", " ").replace("\r", " ").replace('"', "'").strip()
+
+def extract_year(date_str, fallback_year):
+    if date_str:
+        m = re.search(r'(\d{4})', str(date_str))
+        if m: return int(m.group(1))
+    try:
+        return int(fallback_year) if fallback_year else 0
+    except:
+        return 0
+
+def run_ingestion():
+    t0 = time.time()
+    print("=== Maritime Knowledge Graph Ingestion (Kùzu) ===")
+    
+    # Clean old graph files
+    for ext in ["", ".wal", ".lock"]:
+        f = GRAPH_DB_FILE + ext
+        if os.path.exists(f):
+            try:
+                os.remove(f)
+            except Exception as e:
+                print(f"  Warning removing {f}: {e}")
+
+    # Remove legacy directory if present
+    legacy_dir = os.path.join(BASE_DIR, "maritime_knowledge_graph")
+    if os.path.isdir(legacy_dir):
+        try:
+            shutil.rmtree(legacy_dir)
+        except Exception:
+            pass
+
+    os.makedirs(TEMP_CSV_DIR, exist_ok=True)
+    
+    # In-memory entity deduplication sets
+    notaries = set()
+    deeds = {}
+    ships = {}
+    skippers = {}
+    persons = {}
+    locations = set()
+    cargos = set()
+    
+    # Relationships
+    rel_recorded_by = [] # deed_id, notary_no
+    rel_mentions_ship = [] # deed_id, ship_name, raw_name
+    rel_mentions_skipper = [] # deed_id, skipper_name, raw_name
+    rel_commanded = set() # skipper_name, ship_name
+    rel_mentions_person = [] # deed_id, person_name, role
+    rel_involves_location = [] # deed_id, location_name
+    rel_carried_cargo = [] # deed_id, cargo_name
+
+    for not_no, not_name, db_path in dbs:
+        print(f"\nProcessing Notary {not_no}: {not_name}...")
+        notaries.add((not_no, not_name))
+        if not os.path.exists(db_path):
+            print(f"  Warning: {db_path} not found")
+            continue
+            
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        cur = conn.cursor()
+        
+        # Check available tables
+        cur.execute("SELECT name FROM sqlite_master WHERE type='table';")
+        tables = set([r[0] for r in cur.fetchall()])
+        
+        # 1. Ingest Deeds
+        cur.execute("SELECT inventory_id, deed_no, work_date, source_year, first_text, search_text FROM deeds")
+        deed_rows = cur.fetchall()
+        print(f"  Ingesting {len(deed_rows)} deeds...")
+        
+        ai_analysis_map = {}
+        if 'deed_ai_analysis' in tables:
+            cur.execute("SELECT inventory_id, deed_no, samenvatting, ai_wrak FROM deed_ai_analysis")
+            for r in cur.fetchall():
+                ai_analysis_map[(str(r[0]), str(r[1]))] = (r[2], r[3])
+                
+        for inv_id, d_no, w_date, s_year, first_txt, s_txt in deed_rows:
+            inv_str = str(inv_id)
+            dno_str = str(d_no)
+            deed_id = f"AMS_5075_{inv_str}_{dno_str}"
+            year = extract_year(w_date, s_year)
+            
+            summary = ""
+            is_wreck = False
+            
+            if (inv_str, dno_str) in ai_analysis_map:
+                summ, ai_w = ai_analysis_map[(inv_str, dno_str)]
+                summary = summ or ""
+                is_wreck = (str(ai_w).upper() == 'Y')
+            
+            # Wreck keyword check if not already marked
+            if not is_wreck:
+                txt_check = (str(first_txt or '') + ' ' + str(s_txt or '')).lower()
+                for term in WRECK_TERMS:
+                    if term in txt_check:
+                        is_wreck = True
+                        break
+                        
+            deeds[deed_id] = (deed_id, not_no, inv_str, int(float(dno_str or 0)), clean_str(w_date), year, clean_str(summary)[:250], is_wreck, clean_str(first_txt)[:120])
+            rel_recorded_by.append((deed_id, not_no))
+            
+            # Regex extraction for ships/skippers in deeds without AI tables
+            if 'deed_ai_ships' not in tables and first_txt:
+                raw_sk = None
+                raw_sh = None
+                # e.g. "schipper Jan Pietersz"
+                sk_match = re.search(r'\bschipper\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)', first_txt)
+                if sk_match:
+                    cand_sk = clean_str(sk_match.group(1))
+                    if len(cand_sk) > 3 and len(cand_sk) < 40:
+                        raw_sk = cand_sk
+                        skippers[raw_sk] = raw_sk
+                        rel_mentions_skipper.append((deed_id, raw_sk, raw_sk))
+                
+                # e.g. "schip (genaamd) (de|het)? X"
+                sh_match = re.search(r'\bschip\s+(?:genaamd\s+)?(?:de|het)?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)', first_txt)
+                if sh_match:
+                    cand_sh = clean_str(sh_match.group(1))
+                    if len(cand_sh) > 2 and len(cand_sh) < 40 and cand_sh.lower() not in ['notaris', 'amsterdam', 'heer']:
+                        raw_sh = cand_sh
+                        ships[raw_sh] = raw_sh
+                        rel_mentions_ship.append((deed_id, raw_sh, raw_sh))
+
+                if raw_sk and raw_sh:
+                    rel_commanded.add((raw_sk, raw_sh))
+
+        # 2. Ingest AI Ships (if present)
+        if 'deed_ai_ships' in tables:
+            cur.execute("SELECT inventory_id, deed_no, scheepsnaam, moderne_scheepsnaam FROM deed_ai_ships WHERE scheepsnaam IS NOT NULL AND trim(scheepsnaam) != ''")
+            for inv_id, d_no, s_raw, s_mod in cur.fetchall():
+                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+                norm_name = clean_str(s_mod or s_raw)
+                if norm_name and len(norm_name) > 1:
+                    ships[norm_name] = norm_name
+                    rel_mentions_ship.append((deed_id, norm_name, clean_str(s_raw)))
+
+        # 3. Ingest AI Skippers (if present)
+        if 'deed_ai_skippers' in tables:
+            cur.execute("SELECT inventory_id, deed_no, naam, moderne_naam, scheepsnaam FROM deed_ai_skippers WHERE naam IS NOT NULL AND trim(naam) != ''")
+            for inv_id, d_no, sk_raw, sk_mod, sh_name in cur.fetchall():
+                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+                norm_sk = clean_str(sk_mod or sk_raw)
+                if norm_sk and len(norm_sk) > 2:
+                    skippers[norm_sk] = norm_sk
+                    rel_mentions_skipper.append((deed_id, norm_sk, clean_str(sk_raw)))
+                    if sh_name and clean_str(sh_name):
+                        norm_sh = clean_str(sh_name)
+                        ships[norm_sh] = norm_sh
+                        rel_commanded.add((norm_sk, norm_sh))
+
+        # 4. Ingest AI Persons (if present)
+        if 'deed_ai_persons' in tables:
+            cur.execute("SELECT inventory_id, deed_no, naam, rol, moderne_naam, moderne_rol FROM deed_ai_persons WHERE naam IS NOT NULL AND trim(naam) != ''")
+            for inv_id, d_no, p_raw, p_role, p_mod, p_mod_role in cur.fetchall():
+                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+                norm_p = clean_str(p_mod or p_raw)
+                role = clean_str(p_mod_role or p_role or "Partij")
+                if norm_p and len(norm_p) > 2 and len(norm_p) < 60:
+                    persons[norm_p] = (norm_p, role)
+                    rel_mentions_person.append((deed_id, norm_p, role))
+
+        # 5. Ingest AI Locations (if present)
+        if 'deed_ai_locations' in tables:
+            cur.execute("SELECT inventory_id, deed_no, naam, moderne_naam FROM deed_ai_locations WHERE naam IS NOT NULL AND trim(naam) != ''")
+            for inv_id, d_no, loc_raw, loc_mod in cur.fetchall():
+                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+                norm_loc = clean_str(loc_mod or loc_raw)
+                if norm_loc and len(norm_loc) > 1 and len(norm_loc) < 50:
+                    locations.add(norm_loc)
+                    rel_involves_location.append((deed_id, norm_loc))
+
+        # 6. Ingest AI Goods / Cargo (if present)
+        if 'deed_ai_goods' in tables:
+            cur.execute("SELECT inventory_id, deed_no, naam, moderne_naam FROM deed_ai_goods WHERE naam IS NOT NULL AND trim(naam) != ''")
+            for inv_id, d_no, g_raw, g_mod in cur.fetchall():
+                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+                norm_g = clean_str(g_mod or g_raw)
+                if norm_g and len(norm_g) > 1 and len(norm_g) < 50:
+                    cargos.add(norm_g)
+                    rel_carried_cargo.append((deed_id, norm_g))
+
+        conn.close()
+
+    print("\n=== Summary of Extracted Graph Elements ===")
+    print(f"  Notary Nodes:  {len(notaries)}")
+    print(f"  Deed Nodes:    {len(deeds):,}")
+    print(f"  Ship Nodes:    {len(ships):,}")
+    print(f"  Skipper Nodes: {len(skippers):,}")
+    print(f"  Person Nodes:  {len(persons):,}")
+    print(f"  Location Nodes:{len(locations):,}")
+    print(f"  Cargo Nodes:   {len(cargos):,}")
+    print(f"  Edges (MENTIONS_SHIP):    {len(rel_mentions_ship):,}")
+    print(f"  Edges (MENTIONS_SKIPPER): {len(rel_mentions_skipper):,}")
+    print(f"  Edges (COMMANDED):        {len(rel_commanded):,}")
+    print(f"  Edges (MENTIONS_PERSON):  {len(rel_mentions_person):,}")
+    print(f"  Edges (INVOLVES_LOCATION):{len(rel_involves_location):,}")
+    print(f"  Edges (CARRIED_CARGO):    {len(rel_carried_cargo):,}")
+
+    # Write Staging CSVs
+    print("\nWriting staging CSVs...")
+    
+    def write_csv(filename, header, rows):
+        path = os.path.join(TEMP_CSV_DIR, filename)
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(header)
+            w.writerows(rows)
+        return path.replace("\\", "/")
+
+    csv_notary = write_csv("notary.csv", ["number", "name"], list(notaries))
+    csv_deed = write_csv("deed.csv", ["id", "notary_no", "inventory_id", "deed_no", "work_date", "year", "summary", "is_wreck", "first_text"], list(deeds.values()))
+    csv_ship = write_csv("ship.csv", ["name"], [[s] for s in ships.keys()])
+    csv_skipper = write_csv("skipper.csv", ["name"], [[sk] for sk in skippers.keys()])
+    csv_person = write_csv("person.csv", ["name", "role"], list(persons.values()))
+    csv_location = write_csv("location.csv", ["name"], [[loc] for loc in locations])
+    csv_cargo = write_csv("cargo.csv", ["name"], [[c] for c in cargos])
+
+    csv_rec_by = write_csv("rel_recorded_by.csv", ["from", "to"], rel_recorded_by)
+    csv_m_ship = write_csv("rel_mentions_ship.csv", ["from", "to", "raw_name"], rel_mentions_ship)
+    csv_m_skipper = write_csv("rel_mentions_skipper.csv", ["from", "to", "raw_name"], rel_mentions_skipper)
+    csv_cmd = write_csv("rel_commanded.csv", ["from", "to"], list(rel_commanded))
+    csv_m_person = write_csv("rel_mentions_person.csv", ["from", "to", "role"], rel_mentions_person)
+    csv_inv_loc = write_csv("rel_involves_location.csv", ["from", "to"], rel_involves_location)
+    csv_c_cargo = write_csv("rel_carried_cargo.csv", ["from", "to"], rel_carried_cargo)
+
+    print("Staging CSVs generated successfully.")
+
+    # Initialize Kùzu DB
+    print(f"\nInitializing Kùzu Database at: {GRAPH_DB_FILE}...")
+    db = kuzu.Database(GRAPH_DB_FILE)
+    conn = kuzu.Connection(db)
+
+    print("Creating Node Tables...")
+    conn.execute("CREATE NODE TABLE Notary(number STRING, name STRING, PRIMARY KEY(number))")
+    conn.execute("CREATE NODE TABLE Deed(id STRING, notary_no STRING, inventory_id STRING, deed_no INT64, work_date STRING, year INT64, summary STRING, is_wreck BOOLEAN, first_text STRING, PRIMARY KEY(id))")
+    conn.execute("CREATE NODE TABLE Ship(name STRING, PRIMARY KEY(name))")
+    conn.execute("CREATE NODE TABLE Skipper(name STRING, PRIMARY KEY(name))")
+    conn.execute("CREATE NODE TABLE Person(name STRING, role STRING, PRIMARY KEY(name))")
+    conn.execute("CREATE NODE TABLE Location(name STRING, PRIMARY KEY(name))")
+    conn.execute("CREATE NODE TABLE Cargo(name STRING, PRIMARY KEY(name))")
+
+    print("Creating Rel Tables...")
+    conn.execute("CREATE REL TABLE RECORDED_BY(FROM Deed TO Notary)")
+    conn.execute("CREATE REL TABLE MENTIONS_SHIP(FROM Deed TO Ship, raw_name STRING)")
+    conn.execute("CREATE REL TABLE MENTIONS_SKIPPER(FROM Deed TO Skipper, raw_name STRING)")
+    conn.execute("CREATE REL TABLE COMMANDED(FROM Skipper TO Ship)")
+    conn.execute("CREATE REL TABLE MENTIONS_PERSON(FROM Deed TO Person, role STRING)")
+    conn.execute("CREATE REL TABLE INVOLVES_LOCATION(FROM Deed TO Location)")
+    conn.execute("CREATE REL TABLE CARRIED_CARGO(FROM Deed TO Cargo)")
+
+    print("Bulk copying data into Kùzu...")
+    conn.execute(f"COPY Notary FROM '{csv_notary}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY Deed FROM '{csv_deed}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY Ship FROM '{csv_ship}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY Skipper FROM '{csv_skipper}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY Person FROM '{csv_person}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY Location FROM '{csv_location}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY Cargo FROM '{csv_cargo}' (HEADER=true, QUOTE='\"')")
+
+    conn.execute(f"COPY RECORDED_BY FROM '{csv_rec_by}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY MENTIONS_SHIP FROM '{csv_m_ship}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY MENTIONS_SKIPPER FROM '{csv_m_skipper}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY COMMANDED FROM '{csv_cmd}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY MENTIONS_PERSON FROM '{csv_m_person}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY INVOLVES_LOCATION FROM '{csv_inv_loc}' (HEADER=true, QUOTE='\"')")
+    conn.execute(f"COPY CARRIED_CARGO FROM '{csv_c_cargo}' (HEADER=true, QUOTE='\"')")
+
+    print(f"\nKnowledge Graph build completed in {time.time()-t0:.1f}s!")
+    
+    # Run test queries
+    print("\n--- Running Test Benchmark Cypher Queries ---")
+    
+    q1 = "MATCH (d:Deed) RETURN count(d)"
+    res1 = conn.execute(q1).get_next()[0]
+    print(f"1. Total Deeds in Graph: {res1:,}")
+
+    q2 = "MATCH (s:Ship)<-[r:MENTIONS_SHIP]-(d:Deed) RETURN s.name, count(d) AS mentions ORDER BY mentions DESC LIMIT 5"
+    print("2. Top 5 Most Mentioned Ships:")
+    res2 = conn.execute(q2)
+    while res2.has_next():
+        row = res2.get_next()
+        print(f"   Ship '{row[0]}': mentioned in {row[1]} deeds")
+
+    q3 = "MATCH (sk:Skipper)-[:COMMANDED]->(s:Ship) RETURN sk.name, s.name LIMIT 5"
+    print("3. Sample Skipper -> Ship Command Relationships:")
+    res3 = conn.execute(q3)
+    while res3.has_next():
+        row = res3.get_next()
+        print(f"   Skipper '{row[0]}' commanded '{row[1]}'")
+
+    q4 = "MATCH (d:Deed {is_wreck: true})-[:MENTIONS_SHIP]->(s:Ship) RETURN s.name, d.id, d.year LIMIT 5"
+    print("4. Shipwreck Deeds Linked to Ships:")
+    res4 = conn.execute(q4)
+    while res4.has_next():
+        row = res4.get_next()
+        print(f"   Ship '{row[0]}' in wreck deed {row[1]} (Year: {row[2]})")
+
+if __name__ == "__main__":
+    run_ingestion()
