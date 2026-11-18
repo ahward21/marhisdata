@@ -93,7 +93,7 @@ gh auth status >nul 2>nul || (
 set /p dodata="Download them now from the GitHub release? [Y/N]: "
 if /i not "%dodata%"=="Y" goto data_manual
 if not exist "projecten\_download" mkdir "projecten\_download"
-gh release download data-v1 --pattern "*.zip" --dir "projecten\_download" --skip-existing
+gh release download data-v1 --repo ahward21/marhisdata --pattern "*.zip" --dir "projecten\_download" --skip-existing
 if errorlevel 1 goto data_manual
 echo Extracting ...
 powershell -NoProfile -Command "Get-ChildItem 'projecten\_download\*.zip' | ForEach-Object { Expand-Archive -LiteralPath $_.FullName -DestinationPath 'projecten' -Force }"
