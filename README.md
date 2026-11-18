@@ -30,7 +30,7 @@ Everything runs locally on your own computer. Nothing is uploaded anywhere.
 
 1. Get the code (you need access to this private repository):
    ```bash
-   gh repo clone <owner>/marhisdata
+   gh repo clone ahward21/marhisdata
    ```
    or use **Code → Download ZIP** on GitHub and unzip it.
 2. Double-click **`INSTALL.bat`**. It will:
