@@ -1,0 +1,311 @@
+﻿set,from,relationship,to,to_type,detail
+wreck_juffrouw_dina,AMS_5075_2714_358,RECORDED_BY,119,Notary,
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_SHIP,Juffrouw Dina,Ship,juffr. dina
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_SKIPPER,Pieter Pieters Boogaart,Skipper,Pieter Pieters boogaart
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_PERSON,Pieter Pieters Boogaart,Person,schipper
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_PERSON,Andries Harmensz,Person,scheepsgezel
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_PERSON,Jan de Hans de Sitter van Haarlem,Person,scheepsgezel
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_PERSON,Jan Kempz van der Veer,Person,scheepsgezel
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_PERSON,Willem Banningk,Person,getuige
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_PERSON,Vincent Swanenburgh,Person,notaris
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_PERSON,Philip Engebrecht,Person,getuige
+wreck_juffrouw_dina,AMS_5075_2714_358,MENTIONS_PERSON,Joan Temminck,Person,koopman
+wreck_juffrouw_dina,AMS_5075_2714_358,INVOLVES_LOCATION,Texel,Location,
+wreck_juffrouw_dina,AMS_5075_2714_358,INVOLVES_LOCATION,Haarlem,Location,
+wreck_juffrouw_dina,AMS_5075_2714_358,INVOLVES_LOCATION,Petten,Location,
+wreck_juffrouw_dina,AMS_5075_2714_358,INVOLVES_LOCATION,Middelburg in Zeeland,Location,
+wreck_juffrouw_dina,AMS_5075_2714_358,INVOLVES_LOCATION,Amsterdam,Location,
+wreck_juffrouw_dina,AMS_5075_2714_358,INVOLVES_LOCATION,de Maas,Location,
+wreck_juffrouw_dina,AMS_5075_2714_358,INVOLVES_LOCATION,Gotenburg in Zweden,Location,
+wreck_juffrouw_dina,AMS_5075_2714_358,CARRIED_CARGO,ankertouw,Cargo,
+wreck_juffrouw_dina,AMS_5075_2714_358,CARRIED_CARGO,anker,Cargo,
+wreck_juffrouw_dina,AMS_5075_2714_358,CARRIED_CARGO,stengfok,Cargo,
+wreck_juffrouw_dina,AMS_5075_2714_358,CARRIED_CARGO,kluif,Cargo,
+wreck_juffrouw_dina,AMS_5075_2714_358,CARRIED_CARGO,schip Juffrouw Dina,Cargo,
+ship_pietas,AMS_5075_2717A_326,RECORDED_BY,119,Notary,
+ship_pietas,AMS_5075_2717A_326,MENTIONS_SHIP,Pietas,Ship,pietas
+ship_pietas,AMS_5075_2717A_326,MENTIONS_SHIP,drie schepen van de West-Indische Compagnie,Ship,drij scheepen vande west indische Compagnie
+ship_pietas,AMS_5075_2717A_326,MENTIONS_SKIPPER,Andries Crava,Skipper,andries Crava
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Willem Banningh,Person,Getuige
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Andries Crava,Person,Kapitein op het schip Pietas
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,de Hertog van Courland,Person,Eigenaar van het schip Pietas
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Mr. Paulus Holsappel,Person,Barbier
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Jan Pietersz van dit Maertsz,Person,Matroos
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Jan Cornelisz Huijsman,Person,Zeilmaker
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Thomas Cornelisz,Person,Matroos
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Vincent Swanenburgh,Person,Notaris
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Henrij Momber,Person,Factor van Zijne Hoogheid de Hertog van Courland
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Anthonij van Swiet,Person,Getuige
+ship_pietas,AMS_5075_2717A_326,MENTIONS_PERSON,Gerrit van der Mast,Person,Getuige
+ship_pietas,AMS_5075_2717A_326,INVOLVES_LOCATION,Arder (mogelijk Ardra),Location,
+ship_pietas,AMS_5075_2717A_326,INVOLVES_LOCATION,Kust van Afrika,Location,
+ship_pietas,AMS_5075_2717A_326,INVOLVES_LOCATION,Popo,Location,
+ship_pietas,AMS_5075_2717A_326,INVOLVES_LOCATION,Sierra Leone,Location,
+ship_pietas,AMS_5075_2717A_326,INVOLVES_LOCATION,Exsum (mogelijk Axim of Elmina?),Location,
+ship_pietas,AMS_5075_2717A_326,INVOLVES_LOCATION,Amsterdam,Location,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,kano met Indiaan,Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,verversing,Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,cargadoen (lading),Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,drinkwater,Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,negers (slaven),Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,Schip Pietas,Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,brandhout,Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,olifantstanden,Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,slaven,Cargo,
+ship_pietas,AMS_5075_2717A_326,CARRIED_CARGO,slaven,Cargo,
+ship_pietas,AMS_5075_2717B_147,RECORDED_BY,119,Notary,
+ship_pietas,AMS_5075_2717B_147,MENTIONS_SHIP,Pietas,Ship,pietas
+ship_pietas,AMS_5075_2717B_147,MENTIONS_SKIPPER,Arent Jacobs van Gelre,Skipper,Arent jacobs van gelre
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Willem Banningh,Person,Getuige
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Andries Crava,Person,"Gewezen kapitein van het schip Pietas, verzoeker"
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Jan Cornelisz Huijsman,Person,"Zeilmaker, getuige"
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Vincent Swanenburgh,Person,Notaris
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Paulus Holsappel,Person,"Chirurgijn, getuige"
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Thomas Cornelis Huijsman,Person,"Matroos, getuige"
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,de hertog van Courland,Person,Eigenaar van het schip Pietas
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Arent Jacobs van Gelre,Person,Schipper
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Groenwout,Person,Supercargo
+ship_pietas,AMS_5075_2717B_147,MENTIONS_PERSON,Gerrit van der Mast,Person,Getuige
+ship_pietas,AMS_5075_2717B_147,INVOLVES_LOCATION,Kaap de Goede Hoop,Location,
+ship_pietas,AMS_5075_2717B_147,INVOLVES_LOCATION,Amsterdam,Location,
+ship_pietas,AMS_5075_2717B_147,CARRIED_CARGO,een kist,Cargo,
+ship_pietas,AMS_5075_2717B_147,CARRIED_CARGO,twee kisten,Cargo,
+ship_pietas,AMS_5075_2717B_147,CARRIED_CARGO,een kas,Cargo,
+ship_pietas,AMS_5075_2717B_147,CARRIED_CARGO,twee koffers,Cargo,
+ship_pietas,AMS_5075_2717B_287,RECORDED_BY,119,Notary,
+ship_pietas,AMS_5075_2717B_287,MENTIONS_SHIP,Pietas,Ship,Pietas
+ship_pietas,AMS_5075_2717B_287,MENTIONS_SHIP,De Pluijmgraat,Ship,de pluijm graat
+ship_pietas,AMS_5075_2717B_287,MENTIONS_SKIPPER,Cornelis Claasz Zwart,Skipper,"Cornelis Claasz, swart"
+ship_pietas,AMS_5075_2717B_287,MENTIONS_SKIPPER,Jacob Sijmons Mol,Skipper,Jacob sijmons mol
+ship_pietas,AMS_5075_2717B_287,MENTIONS_PERSON,Sijmon Fraes,Person,getuige
+ship_pietas,AMS_5075_2717B_287,MENTIONS_PERSON,Cornelis van Meurs,Person,getuige
+ship_pietas,AMS_5075_2717B_287,MENTIONS_PERSON,Cornelis Claasz Zwart,Person,schipper en getuige
+ship_pietas,AMS_5075_2717B_287,MENTIONS_PERSON,Siebe Jelles,Person,hoogbootsman op het schip De Pluijmgraat en getuige
+ship_pietas,AMS_5075_2717B_287,MENTIONS_PERSON,Henry Momder,Person,factoor van de Hertog van Courland
+ship_pietas,AMS_5075_2717B_287,MENTIONS_PERSON,Jacob Sijmons Mol,Person,"voorschip-per op het schip Pietas, overleden"
+ship_pietas,AMS_5075_2717B_287,MENTIONS_PERSON,Jan Straet,Person,ondertekenaar
+ship_pietas,AMS_5075_2717B_287,MENTIONS_PERSON,Vincent Swanenburgh,Person,notaris
+ship_pietas,AMS_5075_2717B_287,INVOLVES_LOCATION,Guaea,Location,
+ship_pietas,AMS_5075_2717B_287,INVOLVES_LOCATION,het Vlie,Location,
+ship_pietas,AMS_5075_2717B_287,INVOLVES_LOCATION,Amsterdam,Location,
+ship_pietas,AMS_5075_2717B_287,CARRIED_CARGO,de goederen die hier nagelaten zijn,Cargo,
+ship_pietas,AMS_5075_2717B_290,RECORDED_BY,119,Notary,
+ship_pietas,AMS_5075_2717B_290,MENTIONS_SHIP,Pietars,Ship,pietars
+ship_pietas,AMS_5075_2717B_290,MENTIONS_SHIP,Pietas,Ship,pietas
+ship_pietas,AMS_5075_2717B_290,MENTIONS_SHIP,Paudenk,Ship,paudenk
+ship_pietas,AMS_5075_2717B_290,MENTIONS_SHIP,Patientia,Ship,patientia
+ship_pietas,AMS_5075_2717B_290,MENTIONS_SHIP,L. Charlotta,Ship,L: Charlotta
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Henry Momber,Person,factoor
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Gerrit den Back,Person,gewezen commandeur
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,David Pieters,Person,getuige
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,hertog van Coerlandt,Person,hertog van Coerlandt
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Joachim Deninger,Person,commandeur
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Olinda,Person,alias
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Vincent Klingenberch,Person,ontvanger van goederen te Hamburg
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Marthijs Schoute,Person,getuige
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Srael,Person,ondertekenaar
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Vincent Swanenburgh,Person,notaris
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,David van de Cruijs,Person,ondertekenaar
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,J.V. Swanenburgh,Person,notaris publiek
+ship_pietas,AMS_5075_2717B_290,MENTIONS_PERSON,Sijmon Traes,Person,getuige
+ship_pietas,AMS_5075_2717B_290,INVOLVES_LOCATION,Guinea,Location,
+ship_pietas,AMS_5075_2717B_290,INVOLVES_LOCATION,Hamburg,Location,
+ship_pietas,AMS_5075_2717B_290,INVOLVES_LOCATION,Rio de la Plata,Location,
+ship_pietas,AMS_5075_2717B_290,INVOLVES_LOCATION,Rio Gambia,Location,
+ship_pietas,AMS_5075_2717B_290,INVOLVES_LOCATION,Coerlandt,Location,
+ship_pietas,AMS_5075_2717B_290,INVOLVES_LOCATION,Coerlandt,Location,
+ship_pietas,AMS_5075_2717B_290,INVOLVES_LOCATION,Amsterdam,Location,
+ship_pietas,AMS_5075_2717B_290,CARRIED_CARGO,slaaplakens,Cargo,
+ship_pietas,AMS_5075_2717B_290,CARRIED_CARGO,enkele kistjes koralen,Cargo,
+ship_pietas,AMS_5075_2717B_290,CARRIED_CARGO,10 kassen met grof lijnwaad,Cargo,
+ship_pietas,AMS_5075_2717B_290,CARRIED_CARGO,duizend ellen lijnwaad,Cargo,
+ship_pietas,AMS_5075_2717B_291,RECORDED_BY,119,Notary,
+ship_pietas,AMS_5075_2717B_291,MENTIONS_SHIP,Pietas,Ship,Pietas
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Sijmon Fraes,Person,getuige
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Jan Pietersen,Person,ondertekenaar
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Cornelis van Meurs,Person,getuige
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Jan Cornelisz Huijsman,Person,"gewezen zeilmaker op het schip Pietas, getuige"
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Andries de Crava,Person,"gewezen kapitein, getuige"
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Jan Pietersz van Ditmaart,Person,"smatroos, getuige"
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Staes Van Veure,Person,ondertekenaar
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Andries Grank,Person,ondertekenaar
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Jan Cornelisz,Person,ondertekenaar
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Vincent Swanenburg,Person,Notaris
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Henrij Momber,Person,factoor van Zijne Hoogheid de Hertog van Courland
+ship_pietas,AMS_5075_2717B_291,MENTIONS_PERSON,Nicolaas Groenewout,Person,oppercommies op het schip Pietas
+ship_pietas,AMS_5075_2717B_291,INVOLVES_LOCATION,Popo,Location,
+ship_pietas,AMS_5075_2717B_291,INVOLVES_LOCATION,Amsterdam,Location,
+ship_pietas,AMS_5075_2717B_291,CARRIED_CARGO,ingeladen goederen,Cargo,
+ship_pietas,AMS_5075_2718_366,RECORDED_BY,119,Notary,
+ship_pietas,AMS_5075_2718_366,MENTIONS_SHIP,d'Sarmaer,Ship,d'sarmaer
+ship_pietas,AMS_5075_2718_366,MENTIONS_SHIP,de Salamander,Ship,de salmander
+ship_pietas,AMS_5075_2718_366,MENTIONS_SHIP,Pietas,Ship,schippietas
+ship_pietas,AMS_5075_2718_366,MENTIONS_SKIPPER,Andries de Crava,Skipper,andries de Crava
+ship_pietas,AMS_5075_2718_366,MENTIONS_SKIPPER,Coon Francisco de Girocha,Skipper,Coon francisco de girocha
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Sijmon Fraes,Person,getuige
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Cornelis van Meurs,Person,getuige
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Andries de Crava,Person,gewezen kapitein op het schip Pietas
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Jacob Borm,Person,gewezen kajuitwachter op hetzelfde schip
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Henrij Monder Vanta,Person,vertegenwoordiger van Zijne Hoogheid de Kartoch van Koerland
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Jan Vis,Person,factoor in het vervoer aan boord brengen van de slaven
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Coon Francisco de Girocha,Person,Spaanse kapitein op het schip de Salamander
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Vincent Swanenburgh,Person,notaris
+ship_pietas,AMS_5075_2718_366,MENTIONS_PERSON,Adriaen Jansz,Person,gedeputeerde om te Gueda slaven voor het voornoemde schip te verhandelen
+ship_pietas,AMS_5075_2718_366,INVOLVES_LOCATION,Gueda,Location,
+ship_pietas,AMS_5075_2718_366,INVOLVES_LOCATION,Poppo,Location,
+ship_pietas,AMS_5075_2718_366,INVOLVES_LOCATION,Oost-Indië,Location,
+ship_pietas,AMS_5075_2718_366,INVOLVES_LOCATION,kust van Satrica,Location,
+ship_pietas,AMS_5075_2718_366,INVOLVES_LOCATION,Amsterdam,Location,
+ship_pietas,AMS_5075_2718_366,CARRIED_CARGO,cargas (scheepslading),Cargo,
+ship_pietas,AMS_5075_2718_366,CARRIED_CARGO,slaven,Cargo,
+ship_pietas,AMS_5075_2718_366,CARRIED_CARGO,goederen,Cargo,
+ship_pietas,AMS_5075_2719_25,RECORDED_BY,119,Notary,
+ship_pietas,AMS_5075_2719_25,MENTIONS_SHIP,Pietas,Ship,pietas
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Sijmon Fraes,Person,getuige
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Paulus Holtzaffel,Person,"chirurgijn, getuige"
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Franciscus Borge,Person,getuige
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Julius Soltzaffel,Person,ondertekenaar
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Conne Tije,Person,ondertekenaar
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Sardou,Person,ondertekenaar
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Candries ee Craeban,Person,verzoeker van de verklaring
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Jan Cornelisz,Person,"huisman en zeilmaker, getuige"
+ship_pietas,AMS_5075_2719_25,MENTIONS_PERSON,Vincent Swanenburg,Person,notaris
+ship_pietas,AMS_5075_2719_25,INVOLVES_LOCATION,Koerland,Location,
+ship_pietas,AMS_5075_2719_25,INVOLVES_LOCATION,Haagse Quickelenburgh,Location,
+ship_pietas,AMS_5075_2719_25,INVOLVES_LOCATION,Amsterdam,Location,
+ship_pietas,AMS_5075_2719_25,CARRIED_CARGO,goederen op halve winst,Cargo,
+ship_pietas,AMS_5075_2719_25,CARRIED_CARGO,enkele goederen,Cargo,
+ship_pietas,AMS_5075_2719_25,CARRIED_CARGO,volledige scheepslading,Cargo,
+ship_pietas,AMS_5075_2719_25,CARRIED_CARGO,goederen op bodemerij,Cargo,
+ship_pietas,AMS_5075_2721_118,RECORDED_BY,119,Notary,
+ship_pietas,AMS_5075_2721_118,MENTIONS_SHIP,Pietas,Ship,Pietas
+ship_pietas,AMS_5075_2721_118,MENTIONS_SKIPPER,Andries de Crava,Skipper,andries de Crava
+ship_pietas,AMS_5075_2721_118,MENTIONS_PERSON,Cornelis van Meurs,Person,getuige
+ship_pietas,AMS_5075_2721_118,MENTIONS_PERSON,Andries de Crava,Person,gewezen kapitein op het schip Pietas
+ship_pietas,AMS_5075_2721_118,MENTIONS_PERSON,Hertog van Courland,Person,eigenaar en proprietaris
+ship_pietas,AMS_5075_2721_118,MENTIONS_PERSON,Vincent Waaenburgh,Person,notaris
+ship_pietas,AMS_5075_2721_118,MENTIONS_PERSON,Willem Momber,Person,gewezen onderkoopman op het voornoemde schip
+ship_pietas,AMS_5075_2721_118,MENTIONS_PERSON,Henri Momber,Person,"koopman binnen deze stad, staatsdienaar van Zijne Hoogheid de Hertog van Courland"
+ship_pietas,AMS_5075_2721_118,MENTIONS_PERSON,Sijmon Faaes,Person,getuige
+ship_pietas,AMS_5075_2721_118,INVOLVES_LOCATION,Kasteel de Mina,Location,
+ship_pietas,AMS_5075_2721_118,INVOLVES_LOCATION,kust van Guinea,Location,
+ship_pietas,AMS_5075_2721_118,INVOLVES_LOCATION,Amsterdam,Location,
+ship_pietas,AMS_5075_2721_118,CARRIED_CARGO,het voornoemde schip de Pietas,Cargo,
+ship_pietas,Jacob Sijmons Mol,COMMANDED,Pietas,Ship,
+ship_pietas,Andries de Crava,COMMANDED,Pietas,Ship,
+skipper_rijckman,AMS_5075_2714_1,RECORDED_BY,119,Notary,
+skipper_rijckman,AMS_5075_2714_1,MENTIONS_SHIP,St. Jan,Ship,St. Jan
+skipper_rijckman,AMS_5075_2714_1,MENTIONS_SKIPPER,Hendrick Rijckman,Skipper,hendrick Rijckman
+skipper_rijckman,AMS_5075_2714_1,MENTIONS_PERSON,Dirck Swanenburgh,Person,notaris
+skipper_rijckman,AMS_5075_2714_1,MENTIONS_PERSON,Floris van Winde,Person,getuige
+skipper_rijckman,AMS_5075_2714_1,MENTIONS_PERSON,Titus Raadt,Person,bevrachter
+skipper_rijckman,AMS_5075_2714_1,MENTIONS_PERSON,Hendrick Rijckman,Person,schipper en kapitein
+skipper_rijckman,AMS_5075_2714_1,MENTIONS_PERSON,Willem Banningh,Person,getuige
+skipper_rijckman,AMS_5075_2714_1,INVOLVES_LOCATION,Motril,Location,
+skipper_rijckman,AMS_5075_2714_1,INVOLVES_LOCATION,Hamburg,Location,
+skipper_rijckman,AMS_5075_2714_1,INVOLVES_LOCATION,Malaga,Location,
+skipper_rijckman,AMS_5075_2714_1,INVOLVES_LOCATION,Velez Malaga,Location,
+skipper_rijckman,AMS_5075_2714_1,INVOLVES_LOCATION,Texel,Location,
+skipper_rijckman,AMS_5075_2714_1,INVOLVES_LOCATION,Amsterdam,Location,
+skipper_rijckman,AMS_5075_2714_1,INVOLVES_LOCATION,Amsterdam,Location,
+skipper_rijckman,AMS_5075_2714_1,CARRIED_CARGO,zijn eigen goederen,Cargo,
+skipper_rijckman,AMS_5075_2714_1,CARRIED_CARGO,goederen en koopmanschappen,Cargo,
+skipper_rijckman,AMS_5075_2714_1,CARRIED_CARGO,twaalf stukken geschut en andere oorlogsammunitie,Cargo,
+skipper_rijckman,AMS_5075_2714_1,CARRIED_CARGO,"wijnen, olie en siropen",Cargo,
+skipper_rijckman,AMS_5075_2714_1,CARRIED_CARGO,"ankers, zeilen, touwen, takels en victualie",Cargo,
+skipper_rijckman,AMS_5075_2715_145,RECORDED_BY,119,Notary,
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_SHIP,St. Jan,Ship,St. Jan
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_SHIP,St. Jacob,Ship,St. Jacob
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_SKIPPER,Hendrick Rijckman,Skipper,Hendrick rijckman
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_SKIPPER,Claas Francken,Skipper,Claas francken
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_PERSON,Floris van Winde,Person,Getuige
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_PERSON,Hendrick Rijckman,Person,Schipper van het schip St. Jan (verzoeker)
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_PERSON,Vincent Swanenburgh,Person,Notaris
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_PERSON,Lambert Schout,Person,Getuige
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_PERSON,Reijnier Baarentsz van Westwonde,Person,Stuurman (getuige)
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_PERSON,Pieter Dircxsz Coperwijck,Person,Hoogbootsman (getuige)
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_PERSON,Jan Claas,Person,Matroos (getuige)
+skipper_rijckman,AMS_5075_2715_145,MENTIONS_PERSON,Claas Francken,Person,Schipper van het schip St. Jacob
+skipper_rijckman,AMS_5075_2715_145,INVOLVES_LOCATION,Amsterdam,Location,
+skipper_rijckman,AMS_5075_2715_145,INVOLVES_LOCATION,de naute van de Straat,Location,
+skipper_rijckman,AMS_5075_2715_145,INVOLVES_LOCATION,de hoogte van Kaap Sint Vincent,Location,
+skipper_rijckman,AMS_5075_2715_145,CARRIED_CARGO,het galjoen van het schip van de getuigen,Cargo,
+skipper_rijckman,AMS_5075_2715_146,RECORDED_BY,119,Notary,
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_SHIP,Sint Jan,Ship,St Jan
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_SKIPPER,Hendrick Rijckman,Skipper,Hendrick rijckman
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Floris van Winde,Person,getuige
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Titus Raadt,Person,koopman en partij
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Hendrick Rijckman,Person,schipper van het schip St. Jan en partij
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Willem van Ravesteijn,Person,procureur voor de Hoge Raad
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Pieter Boogaart,Person,rooimeester
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Vincent Swanenburgh,Person,notaris
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Willem Banning,Person,getuige
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Hector Pietersz,Person,goedeman en arbiter
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Gerardus van der Mast,Person,getuige
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Leeneert tDoes,Person,overvest en rooimeester
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Willem Jacobsz de Zeeuw,Person,meester metselaar en verzoeker
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Bartholomeus Boeverij,Person,buurman en tegenpartij
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Floris van Oude,Person,getuige
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Joueriet,Person,rooimeester
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Jan Lehomel,Person,goedeman en arbiter
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Abraham van Hoogbrugge,Person,procureur voor de Hoge Raad
+skipper_rijckman,AMS_5075_2715_146,MENTIONS_PERSON,Christoffel George van Oottsenburgh,Person,koopman en domiciliehouder
+skipper_rijckman,AMS_5075_2715_146,INVOLVES_LOCATION,Hamburg,Location,
+skipper_rijckman,AMS_5075_2715_146,INVOLVES_LOCATION,Holland,Location,
+skipper_rijckman,AMS_5075_2715_146,INVOLVES_LOCATION,Prinsengracht,Location,
+skipper_rijckman,AMS_5075_2715_146,INVOLVES_LOCATION,Amsterdam,Location,
+skipper_rijckman,AMS_5075_2715_146,INVOLVES_LOCATION,Looiersstraat,Location,
+skipper_rijckman,AMS_5075_2715_146,INVOLVES_LOCATION,Looiersgracht,Location,
+skipper_rijckman,AMS_5075_2715_146,INVOLVES_LOCATION,Spanje,Location,
+skipper_rijckman,AMS_5075_2715_146,CARRIED_CARGO,werk (bouwproject),Cargo,
+skipper_rijckman,AMS_5075_2715_146,CARRIED_CARGO,rooiing (sloopwerk),Cargo,
+skipper_rijckman,AMS_5075_2715_147,RECORDED_BY,119,Notary,
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_SKIPPER,Hendrick Rijckman,Skipper,Hendrick rijckman
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Floris van Winde,Person,getuige
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Cornelis Roodtman,Person,partij
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Juffrouw Cornelia Schuijlenburgh,Person,erfgenaam
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Elisabeth Schuijlenburgh,Person,weduwe en boedelhoudster
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Jacob de la Mines,Person,advocaat
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Steven van der Hagen,Person,advocaat
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Cornelis Roch,Person,advocaat
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Jan Ackerboom,Person,partij
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Ghysbert,Person,voogd
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Barbara,Person,voogd
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Claes van Kampen,Person,voogd
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Abraham van Joogh,Person,erfgenaam
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Hendrick Rijckman,Person,schipper
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Willem van Ravesteijn,Person,procureur
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Vincent Swanenburgh,Person,notaris
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Willem Banning,Person,getuige
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Dirck Claasz van Leeck,Person,arbiter
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Hector Pietersz,Person,arbiter
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Gerardus van der Mast,Person,getuige
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Adriaan Baars,Person,ondertekenaar
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Jan van Campen,Person,overledene
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Titus Raard,Person,partij
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Heckman,Person,ondertekenaar
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Christoffel Gerritsz van Oottsenburgh,Person,koopman
+skipper_rijckman,AMS_5075_2715_147,MENTIONS_PERSON,Lambert Schouwen,Person,getuige
+skipper_rijckman,AMS_5075_2715_147,INVOLVES_LOCATION,Hamburg,Location,
+skipper_rijckman,AMS_5075_2715_147,INVOLVES_LOCATION,Holland,Location,
+skipper_rijckman,AMS_5075_2715_147,INVOLVES_LOCATION,Amsterdam,Location,
+skipper_rijckman,AMS_5075_2715_298,RECORDED_BY,119,Notary,
+skipper_rijckman,AMS_5075_2715_298,MENTIONS_SHIP,St. Jan,Ship,St. t Jan
+skipper_rijckman,AMS_5075_2715_298,MENTIONS_SKIPPER,Hendrick Rijckman,Skipper,Hendrick rijckman
+skipper_rijckman,AMS_5075_2715_298,MENTIONS_PERSON,Floris van Winde,Person,getuige
+skipper_rijckman,AMS_5075_2715_298,MENTIONS_PERSON,Hendrick Rijckman,Person,schipper
+skipper_rijckman,AMS_5075_2715_298,MENTIONS_PERSON,Joost Reijel,Person,"burger en inwoner, opdrachtgever"
+skipper_rijckman,AMS_5075_2715_298,MENTIONS_PERSON,Vincent Swanenburg,Person,notaris
+skipper_rijckman,AMS_5075_2715_298,MENTIONS_PERSON,Philip Engebrecht,Person,getuige
+skipper_rijckman,AMS_5075_2715_298,INVOLVES_LOCATION,Hamburg,Location,
+skipper_rijckman,AMS_5075_2715_298,INVOLVES_LOCATION,Amsterdam,Location,
+skipper_rijckman,AMS_5075_2715_298,INVOLVES_LOCATION,Gothenburg,Location,
+skipper_rijckman,AMS_5075_2715_298,CARRIED_CARGO,knopen,Cargo,
+skipper_rijckman,AMS_5075_2715_298,CARRIED_CARGO,heren- en dameshandschoenen,Cargo,
+skipper_rijckman,AMS_5075_2715_298,CARRIED_CARGO,stoffen,Cargo,
+skipper_rijckman,AMS_5075_2715_298,CARRIED_CARGO,zijde,Cargo,
+skipper_rijckman,AMS_5075_2715_298,CARRIED_CARGO,grauwe linten,Cargo,
+skipper_rijckman,AMS_5075_2715_298,CARRIED_CARGO,zilveren lint,Cargo,
+skipper_rijckman,AMS_5075_2715_298,CARRIED_CARGO,galon,Cargo,
+skipper_rijckman,Hendrick Rijckman,COMMANDED,St. Jan,Ship,
+skipper_rijckman,Claas Francken,COMMANDED,St. Jacob,Ship,

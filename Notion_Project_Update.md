@@ -42,12 +42,19 @@ The raw archive folder on the drive had four completed notaries (`55`, `59`, `85
 ### 5. Fixed USB drive-letter paths and added a simple launcher
 - Some of the older project config files had hardcoded `D:\` and `F:\` paths from earlier USB mounts, which broke scan loading when Windows mounted the drive as `E:\`.
 - `app.py` and the graph scripts now detect the current drive letter automatically.
-- We also added `START_MARITIME_SYSTEM.bat` in the main folder so you can start the web viewer or rebuild the graph from a simple menu.
+- We also added `START_MARITIME_SYSTEM.bat` in the main folder so you can start the web viewer, run name matching, or rebuild the graph from a simple menu.
+
+### 6. Built Probabilistic Name Matching & Graph Triangulation
+- Built `entity_resolution.py` and added a `Name Matching` (`Naamkoppeling`) tab directly inside `viewer.html`.
+- Automatically confirms high-certainty matches scoring **>= 80%** (after stripping prefixes like `te `, `tot `, `de rede van `, articles `de`/`het`/`'t`, and Old -> Modern Dutch folds) **OR** backed by **>= 3 independent triangulated data points** (shared skipper/ship, same +/-3 yr window, shared port/cargo/merchant, cross-notary corroboration) with no conflict — resolving **12,746 duplicate spelling variants** across 25,952 pairs.
+- Clearly flags uncertain edge cases (`55–79%` or `>25` year conflicts) as **Could Use Human Review** with 1-click Approve / Keep Separate buttons and clickable archival `.jpg` scan proof, so researchers only spot-check genuine ambiguities.
+- Applying those merges to Kùzu cleanly reduced Ships (`2,452 -> 1,024`), Skippers (`1,722 -> 1,352`), Places (`5,470 -> 4,434`), and Persons (`39,990 -> 30,078`) while keeping original raw spellings on deed links.
 
 ---
 
 ## How This Improves on the Previous Setup
 
+- **Deduplicating 17th-century spelling variants without manual grunt work**: Variants like `'t Wapen van Hamburg` vs `Het Wapen van Hamburg` or `Den Hen` vs `Te Den Hen` now merge automatically under one node, while uncertain typos go to a focused review queue with proof.
 - **Searching across all four notaries at once**: Previously, each notary was walled off in its own SQLite database. If a ship or captain appeared in Notary 85 and later in Notary 119, you had to open each project separately and search twice. Now, one search pulls results from all 40,411 deeds at once.
 - **Viewing scans without switching project sessions**: The main workbench locks to one notary per session to protect the database during edits. The new Knowledge Graph view bypasses that limitation for reading—you can open scans and transcriptions from Notary 55, 59, 85, and 119 in the same window.
 - **Faster multi-step lookups**: In SQLite, finding how a skipper, ship, cargo, and merchant connect across thousands of deeds requires joining multiple text tables across four files. In the graph, those links are pre-connected, so expanding a ship's network takes less than a tenth of a second.
@@ -58,17 +65,17 @@ The raw archive folder on the drive had four completed notaries (`55`, `59`, `85
 
 ## Next Steps
 
-### 1. Clean up 17th-century spelling variants (Entity Resolution)
-Right now, if one scribe wrote `"de Hoop"` and another wrote `"'t Hoop"`, or `"Sta. Catharina"` vs. `"St. Cattharina"`, the graph treats them as two different ships. The most useful next step is adding a cleanup rule during graph ingestion that strips Dutch articles (`de`, `het`, `'t`, `den`) and groups common 17th-century spelling variations (`ij/y`, `uy/ui`, `ae/aa`, `ck/k`) under one canonical ship or skipper node, while keeping the original spelling visible on the link. We can also match those cleaned names against MarHisData's master `shipid` list and GeoNames port coordinates.
+### Completed: 17th-century spelling normalization & triangulation
+Finished in `entity_resolution.py`, `ingest_kuzu_graph.py`, and the `Name Matching` tab in `viewer.html`. An optional next refinement here is linking the 1,024 deduplicated ships to MarHisData's external master `shipid` list and the 4,434 places to GeoNames coordinates.
 
-### 2. Run targeted AI extraction on the maritime deeds in Notaries 55, 59, and 85
+### 1. Run targeted AI extraction on the maritime deeds in Notaries 55, 59, and 85
 Notary 119 has rich AI-extracted summaries, modern Dutch translations, and structured merchant/cargo lists, while Notaries 55, 59, and 85 (31,834 deeds) only have raw HTR text and basic regex matches. Running AI across all 31,834 deeds would waste time and API credits on non-maritime wills and house sales. Instead, we can filter those three notaries using the maritime and shipwreck keyword lists first, and run DeepSeek or local LLM extraction only on the ~3,000 to 5,000 relevant maritime deeds.
 
-### 3. Group related deeds into candidate Shipwreck Dossiers
-A single shipwreck often generates several deeds over a few months—for example, a crew attestation after returning to port, a power of attorney from Amsterdam merchants to recover salvaged goods, and an insurance settlement. Once spelling normalization is in place, we can automatically group deeds that mention the same wrecked ship within a close time window into a single candidate "Wrak Dossier" and sync those dossiers to Elasticsearch.
+### 2. Group related deeds into candidate Shipwreck Dossiers
+A single shipwreck often generates several deeds over a few months—for example, a crew attestation after returning to port, a power of attorney from Amsterdam merchants to recover salvaged goods, and an insurance settlement. Now that spelling variants are merged, we can automatically group deeds that mention the same wrecked ship within a close time window into a single candidate "Wrak Dossier" and sync those dossiers to Elasticsearch.
 
-### 4. Add a timeline filter and port map view
+### 3. Add a timeline filter and port map view
 The network canvas is great for seeing who is connected to what, but it doesn't show geography or time progression well. Adding a simple year slider (`1600–1750`) and a map view that plots the ports mentioned in the deeds would make trade routes and wreck locations much clearer during presentations.
 
-### 5. Optional local SSD cache for faster USB performance
+### 4. Optional local SSD cache for faster USB performance
 Because the databases live on a mechanical USB hard drive, the first query after the drive spins down can take a second or two. Since the four SQLite databases and the Kùzu graph together are only about 3.3 GB (while the `.jpg` scans are 125 GB), we can add an optional script that copies just the 3.3 GB of database files onto the laptop's internal SSD while reading the heavy `.jpg` scans from the USB drive.

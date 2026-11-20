@@ -24,6 +24,20 @@ def clean_str(s):
     if not s: return ""
     return str(s).replace("\n", " ").replace("\r", " ").replace('"', "'").strip()
 
+def _load_er_aliases():
+    """Load confirmed & human-approved canonical aliases from entity_resolution.sqlite."""
+    er_db = os.path.join(BASE_DIR, "entity_resolution.sqlite")
+    if not os.path.exists(er_db):
+        return {}
+    try:
+        c = sqlite3.connect(f"file:{er_db}?mode=ro", uri=True)
+        rows = c.execute("SELECT entity_type, raw_name, canonical_name FROM er_aliases").fetchall()
+        c.close()
+        return {(r[0], r[1]): r[2] for r in rows}
+    except Exception as e:
+        print(f"  Warning loading ER aliases: {e}")
+        return {}
+
 def extract_year(date_str, fallback_year):
     if date_str:
         m = re.search(r'(\d{4})', str(date_str))
@@ -56,6 +70,21 @@ def run_ingestion():
 
     os.makedirs(TEMP_CSV_DIR, exist_ok=True)
     
+    # Load non-destructive canonical aliases if entity_resolution.sqlite exists
+    alias_map = _load_er_aliases()
+    aliases_applied = 0
+
+    def canon(etype, raw_val):
+        nonlocal aliases_applied
+        mapped = alias_map.get((etype, raw_val))
+        if mapped and mapped != raw_val:
+            aliases_applied += 1
+            return mapped
+        return raw_val
+
+    if alias_map:
+        print(f"  Loaded {len(alias_map):,} canonical name aliases from entity_resolution.sqlite")
+
     # In-memory entity deduplication sets
     notaries = set()
     deeds = {}
@@ -69,10 +98,13 @@ def run_ingestion():
     rel_recorded_by = [] # deed_id, notary_no
     rel_mentions_ship = [] # deed_id, ship_name, raw_name
     rel_mentions_skipper = [] # deed_id, skipper_name, raw_name
+    seen_deed_ship = set()
+    seen_deed_skipper = set()
     rel_commanded = set() # skipper_name, ship_name
     rel_mentions_person = [] # deed_id, person_name, role
-    rel_involves_location = [] # deed_id, location_name
-    rel_carried_cargo = [] # deed_id, cargo_name
+    seen_deed_person = set()
+    rel_involves_location = set() # deed_id, location_name
+    rel_carried_cargo = set() # deed_id, cargo_name
 
     for not_no, not_name, db_path in dbs:
         print(f"\nProcessing Notary {not_no}: {not_name}...")
@@ -134,8 +166,12 @@ def run_ingestion():
                     cand_sk = clean_str(sk_match.group(1))
                     if len(cand_sk) > 3 and len(cand_sk) < 40:
                         raw_sk = cand_sk
-                        skippers[raw_sk] = raw_sk
-                        rel_mentions_skipper.append((deed_id, raw_sk, raw_sk))
+                        canon_sk = canon("Skipper", raw_sk)
+                        skippers[canon_sk] = canon_sk
+                        if (deed_id, canon_sk) not in seen_deed_skipper:
+                            seen_deed_skipper.add((deed_id, canon_sk))
+                            rel_mentions_skipper.append((deed_id, canon_sk, raw_sk))
+                        raw_sk = canon_sk
                 
                 # e.g. "schip (genaamd) (de|het)? X"
                 sh_match = re.search(r'\bschip\s+(?:genaamd\s+)?(?:de|het)?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)', first_txt)
@@ -143,8 +179,12 @@ def run_ingestion():
                     cand_sh = clean_str(sh_match.group(1))
                     if len(cand_sh) > 2 and len(cand_sh) < 40 and cand_sh.lower() not in ['notaris', 'amsterdam', 'heer']:
                         raw_sh = cand_sh
-                        ships[raw_sh] = raw_sh
-                        rel_mentions_ship.append((deed_id, raw_sh, raw_sh))
+                        canon_sh = canon("Ship", raw_sh)
+                        ships[canon_sh] = canon_sh
+                        if (deed_id, canon_sh) not in seen_deed_ship:
+                            seen_deed_ship.add((deed_id, canon_sh))
+                            rel_mentions_ship.append((deed_id, canon_sh, raw_sh))
+                        raw_sh = canon_sh
 
                 if raw_sk and raw_sh:
                     rel_commanded.add((raw_sk, raw_sh))
@@ -154,22 +194,28 @@ def run_ingestion():
             cur.execute("SELECT inventory_id, deed_no, scheepsnaam, moderne_scheepsnaam FROM deed_ai_ships WHERE scheepsnaam IS NOT NULL AND trim(scheepsnaam) != ''")
             for inv_id, d_no, s_raw, s_mod in cur.fetchall():
                 deed_id = f"AMS_5075_{inv_id}_{d_no}"
-                norm_name = clean_str(s_mod or s_raw)
-                if norm_name and len(norm_name) > 1:
+                raw_label = clean_str(s_mod or s_raw)
+                if raw_label and len(raw_label) > 1:
+                    norm_name = canon("Ship", raw_label)
                     ships[norm_name] = norm_name
-                    rel_mentions_ship.append((deed_id, norm_name, clean_str(s_raw)))
+                    if (deed_id, norm_name) not in seen_deed_ship:
+                        seen_deed_ship.add((deed_id, norm_name))
+                        rel_mentions_ship.append((deed_id, norm_name, clean_str(s_raw)))
 
         # 3. Ingest AI Skippers (if present)
         if 'deed_ai_skippers' in tables:
             cur.execute("SELECT inventory_id, deed_no, naam, moderne_naam, scheepsnaam FROM deed_ai_skippers WHERE naam IS NOT NULL AND trim(naam) != ''")
             for inv_id, d_no, sk_raw, sk_mod, sh_name in cur.fetchall():
                 deed_id = f"AMS_5075_{inv_id}_{d_no}"
-                norm_sk = clean_str(sk_mod or sk_raw)
-                if norm_sk and len(norm_sk) > 2:
+                raw_sk_label = clean_str(sk_mod or sk_raw)
+                if raw_sk_label and len(raw_sk_label) > 2:
+                    norm_sk = canon("Skipper", raw_sk_label)
                     skippers[norm_sk] = norm_sk
-                    rel_mentions_skipper.append((deed_id, norm_sk, clean_str(sk_raw)))
+                    if (deed_id, norm_sk) not in seen_deed_skipper:
+                        seen_deed_skipper.add((deed_id, norm_sk))
+                        rel_mentions_skipper.append((deed_id, norm_sk, clean_str(sk_raw)))
                     if sh_name and clean_str(sh_name):
-                        norm_sh = clean_str(sh_name)
+                        norm_sh = canon("Ship", clean_str(sh_name))
                         ships[norm_sh] = norm_sh
                         rel_commanded.add((norm_sk, norm_sh))
 
@@ -178,21 +224,25 @@ def run_ingestion():
             cur.execute("SELECT inventory_id, deed_no, naam, rol, moderne_naam, moderne_rol FROM deed_ai_persons WHERE naam IS NOT NULL AND trim(naam) != ''")
             for inv_id, d_no, p_raw, p_role, p_mod, p_mod_role in cur.fetchall():
                 deed_id = f"AMS_5075_{inv_id}_{d_no}"
-                norm_p = clean_str(p_mod or p_raw)
+                raw_p_label = clean_str(p_mod or p_raw)
                 role = clean_str(p_mod_role or p_role or "Partij")
-                if norm_p and len(norm_p) > 2 and len(norm_p) < 60:
+                if raw_p_label and len(raw_p_label) > 2 and len(raw_p_label) < 60:
+                    norm_p = canon("Person", raw_p_label)
                     persons[norm_p] = (norm_p, role)
-                    rel_mentions_person.append((deed_id, norm_p, role))
+                    if (deed_id, norm_p) not in seen_deed_person:
+                        seen_deed_person.add((deed_id, norm_p))
+                        rel_mentions_person.append((deed_id, norm_p, role))
 
         # 5. Ingest AI Locations (if present)
         if 'deed_ai_locations' in tables:
             cur.execute("SELECT inventory_id, deed_no, naam, moderne_naam FROM deed_ai_locations WHERE naam IS NOT NULL AND trim(naam) != ''")
             for inv_id, d_no, loc_raw, loc_mod in cur.fetchall():
                 deed_id = f"AMS_5075_{inv_id}_{d_no}"
-                norm_loc = clean_str(loc_mod or loc_raw)
-                if norm_loc and len(norm_loc) > 1 and len(norm_loc) < 50:
+                raw_loc_label = clean_str(loc_mod or loc_raw)
+                if raw_loc_label and len(raw_loc_label) > 1 and len(raw_loc_label) < 50:
+                    norm_loc = canon("Location", raw_loc_label)
                     locations.add(norm_loc)
-                    rel_involves_location.append((deed_id, norm_loc))
+                    rel_involves_location.add((deed_id, norm_loc))
 
         # 6. Ingest AI Goods / Cargo (if present)
         if 'deed_ai_goods' in tables:
@@ -202,7 +252,7 @@ def run_ingestion():
                 norm_g = clean_str(g_mod or g_raw)
                 if norm_g and len(norm_g) > 1 and len(norm_g) < 50:
                     cargos.add(norm_g)
-                    rel_carried_cargo.append((deed_id, norm_g))
+                    rel_carried_cargo.add((deed_id, norm_g))
 
         conn.close()
 
@@ -220,6 +270,8 @@ def run_ingestion():
     print(f"  Edges (MENTIONS_PERSON):  {len(rel_mentions_person):,}")
     print(f"  Edges (INVOLVES_LOCATION):{len(rel_involves_location):,}")
     print(f"  Edges (CARRIED_CARGO):    {len(rel_carried_cargo):,}")
+    if alias_map:
+        print(f"  Entity aliases applied:   {aliases_applied:,}")
 
     # Write Staging CSVs
     print("\nWriting staging CSVs...")
@@ -245,8 +297,8 @@ def run_ingestion():
     csv_m_skipper = write_csv("rel_mentions_skipper.csv", ["from", "to", "raw_name"], rel_mentions_skipper)
     csv_cmd = write_csv("rel_commanded.csv", ["from", "to"], list(rel_commanded))
     csv_m_person = write_csv("rel_mentions_person.csv", ["from", "to", "role"], rel_mentions_person)
-    csv_inv_loc = write_csv("rel_involves_location.csv", ["from", "to"], rel_involves_location)
-    csv_c_cargo = write_csv("rel_carried_cargo.csv", ["from", "to"], rel_carried_cargo)
+    csv_inv_loc = write_csv("rel_involves_location.csv", ["from", "to"], list(rel_involves_location))
+    csv_c_cargo = write_csv("rel_carried_cargo.csv", ["from", "to"], list(rel_carried_cargo))
 
     print("Staging CSVs generated successfully.")
 

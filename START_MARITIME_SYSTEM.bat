@@ -12,19 +12,20 @@ echo    MARITIME HISTORICAL DEEDS ^& KNOWLEDGE GRAPH (MarHisData)
 echo ======================================================================
 echo    Workspace : %~dp0
 echo    Notaries  : 55 (Bruijningh), 59 (Capoen), 85 (Loosdrecht), 119 (Swanenburgh)
-echo    Total     : 40,411 Deeds ^| 2,452 Ships ^| ~252,000 Graph Elements
+echo    Total     : 40,411 Deeds ^| 1,024 Deduplicated Ships (12,746 Aliases Resolved)
 echo ======================================================================
 echo.
-echo    [1] Start Main Web Application (Viewer + Visual Knowledge Graph - EN / NL)
+echo    [1] Start Main Web Application (Viewer, Knowledge Graph, Name Matching - EN / NL)
 echo    [2] Knowledge Graph: Show Summary Statistics
 echo    [3] Knowledge Graph: List Shipwreck Dossiers (Wrecks)
 echo    [4] Knowledge Graph: Search for a Ship
 echo    [5] Knowledge Graph: Search for a Skipper
 echo    [6] Knowledge Graph: Run a Custom Cypher Query
-echo    [7] Rebuild Knowledge Graph from all 4 SQLite Databases (~15s)
+echo    [7] Rebuild Knowledge Graph from all 4 SQLite Databases (~25s)
+echo    [8] Run Probabilistic Name Matching ^& Triangulation (~25s)
 echo    [Q] Quit
 echo.
-set /p choice="Select an option [1-7 or Q]: "
+set /p choice="Select an option [1-8 or Q]: "
 
 if /i "%choice%"=="1" goto start_web
 if /i "%choice%"=="2" goto kg_stats
@@ -33,13 +34,14 @@ if /i "%choice%"=="4" goto kg_ship
 if /i "%choice%"=="5" goto kg_skipper
 if /i "%choice%"=="6" goto kg_cypher
 if /i "%choice%"=="7" goto kg_rebuild
+if /i "%choice%"=="8" goto er_run
 if /i "%choice%"=="Q" goto end
 goto menu
 
 :start_web
 echo.
 echo Starting Akteherkenning Web Server...
-echo (Your browser will open automatically. Tip: Click "EN | NL" for English, and "Knowledge Graph" in the top bar!)
+echo (Your browser will open automatically. Tip: Click "EN" for English, "Knowledge Graph", or "Name Matching"!)
 echo (Press Ctrl+C to stop the server when finished.)
 echo ----------------------------------------------------------------------
 pushd "%~dp0Akteherkenning_app"
@@ -93,6 +95,13 @@ goto menu
 :kg_rebuild
 echo.
 "%PY%" "%~dp0ingest_kuzu_graph.py"
+echo.
+pause
+goto menu
+
+:er_run
+echo.
+"%PY%" "%~dp0entity_resolution.py"
 echo.
 pause
 goto menu

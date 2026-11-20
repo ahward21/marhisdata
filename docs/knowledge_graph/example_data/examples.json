@@ -1,0 +1,3261 @@
+{
+ "sets": [
+  {
+   "key": "wreck_juffrouw_dina",
+   "title": "Wreck dossier: Juffrouw Dina (1659)",
+   "story": "One deed: skipper Pieter Pieters Boogaart and four crew members declare what happened to the ship Juffrouw Dina in the storm of 20 November 1659.",
+   "nodes": [
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2714_358",
+     "notary_no": "119",
+     "inventory_id": "2714",
+     "deed_no": 358,
+     "work_date": "1659-11-29",
+     "year": 1659,
+     "summary": "Verklaring van schipper Pieter Pieters Boogaart en vier bemanningsleden over een storm op 20 november 1659 tussen Texel en de Maas ter hoogte van Petten, waarbij zeilen scheurden, het schip ankerde, het anker door storm werd gekapt en verloren ging. ",
+     "is_wreck": true,
+     "first_text": "Op huijden den xxix Novemb. ao. 1659 Compareerde voor mij Vincent Swanenburgh Notaris & in presentie vande nabess. get. "
+    },
+    {
+     "label": "Notary",
+     "id": "119",
+     "name": "Vincent Swanenburgh"
+    },
+    {
+     "label": "Ship",
+     "id": "Juffrouw Dina"
+    },
+    {
+     "label": "Skipper",
+     "id": "Pieter Pieters Boogaart"
+    },
+    {
+     "label": "Person",
+     "id": "Andries Harmensz",
+     "role": "scheepsgezel"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Kempz van der Veer",
+     "role": "scheepsgezel"
+    },
+    {
+     "label": "Person",
+     "id": "Jan de Hans de Sitter van Haarlem",
+     "role": "scheepsgezel"
+    },
+    {
+     "label": "Person",
+     "id": "Joan Temminck",
+     "role": "Ontvanger van goederen"
+    },
+    {
+     "label": "Person",
+     "id": "Philip Engebrecht",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Pieter Pieters Boogaart",
+     "role": "schipper"
+    },
+    {
+     "label": "Person",
+     "id": "Vincent Swanenburgh",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Willem Banningk",
+     "role": "getuige"
+    },
+    {
+     "label": "Location",
+     "id": "Amsterdam"
+    },
+    {
+     "label": "Location",
+     "id": "Gotenburg in Zweden"
+    },
+    {
+     "label": "Location",
+     "id": "Haarlem"
+    },
+    {
+     "label": "Location",
+     "id": "Middelburg in Zeeland"
+    },
+    {
+     "label": "Location",
+     "id": "Petten"
+    },
+    {
+     "label": "Location",
+     "id": "Texel"
+    },
+    {
+     "label": "Location",
+     "id": "de Maas"
+    },
+    {
+     "label": "Cargo",
+     "id": "anker"
+    },
+    {
+     "label": "Cargo",
+     "id": "ankertouw"
+    },
+    {
+     "label": "Cargo",
+     "id": "kluif"
+    },
+    {
+     "label": "Cargo",
+     "id": "schip Juffrouw Dina"
+    },
+    {
+     "label": "Cargo",
+     "id": "stengfok"
+    }
+   ],
+   "edges": [
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_SHIP",
+     "to": "Juffrouw Dina",
+     "to_label": "Ship",
+     "raw_name": "juffr. dina"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Pieter Pieters Boogaart",
+     "to_label": "Skipper",
+     "raw_name": "Pieter Pieters boogaart"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_PERSON",
+     "to": "Pieter Pieters Boogaart",
+     "to_label": "Person",
+     "role": "schipper"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_PERSON",
+     "to": "Andries Harmensz",
+     "to_label": "Person",
+     "role": "scheepsgezel"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan de Hans de Sitter van Haarlem",
+     "to_label": "Person",
+     "role": "scheepsgezel"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Kempz van der Veer",
+     "to_label": "Person",
+     "role": "scheepsgezel"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem Banningk",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_PERSON",
+     "to": "Philip Engebrecht",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "MENTIONS_PERSON",
+     "to": "Joan Temminck",
+     "to_label": "Person",
+     "role": "koopman"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Texel",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Haarlem",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Petten",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Middelburg in Zeeland",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "INVOLVES_LOCATION",
+     "to": "de Maas",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Gotenburg in Zweden",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "CARRIED_CARGO",
+     "to": "ankertouw",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "CARRIED_CARGO",
+     "to": "anker",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "CARRIED_CARGO",
+     "to": "stengfok",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "CARRIED_CARGO",
+     "to": "kluif",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2714_358",
+     "rel": "CARRIED_CARGO",
+     "to": "schip Juffrouw Dina",
+     "to_label": "Cargo"
+    }
+   ]
+  },
+  {
+   "key": "ship_pietas",
+   "title": "A ship's life: Pietas (1661-1663)",
+   "story": "Eight deeds about the Pietas, a ship of the Duke of Courland. Two are flagged as wreck deeds. The captain appears as both 'Andries Crava' and 'Andries de Crava': the graph keeps them as two skippers.",
+   "nodes": [
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2717A_326",
+     "notary_no": "119",
+     "inventory_id": "2717A",
+     "deed_no": 326,
+     "work_date": "1661-03-23",
+     "year": 1661,
+     "summary": "Verklaring van kapitein Andries Crava en bemanningsleden van het schip Pietas over hun reis naar de Afrikaanse kust voor slavenhandel, waarbij zij na een periode van stilte en scheurbuik verversing zochten, handel dreven, maar uiteindelijk door drie ",
+     "is_wreck": false,
+     "first_text": "Op huijden den xxiii maart ao. 1661 Compareerde voor mij Vincent swanenburgh Notaris & in presentie vande nabess. get. g"
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2717B_147",
+     "notary_no": "119",
+     "inventory_id": "2717B",
+     "deed_no": 147,
+     "work_date": "1661-05-07",
+     "year": 1661,
+     "summary": "Verklaring van drie opvarenden van het schip Pietas (eigendom van de hertog van Courland) over de afspraken met de West-Indische Compagnie en de goederen die de requirant Andries Crava toekwamen, waarvan een deel door de Compagnie is afgenomen.",
+     "is_wreck": false,
+     "first_text": "Op huijden den vij maij ao. 1661 Compareerde voor mij vincent Swanenburgh Notaris & in Presentie vande nabess. get. Mr. "
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2717B_287",
+     "notary_no": "119",
+     "inventory_id": "2717B",
+     "deed_no": 287,
+     "work_date": "1661-06-27",
+     "year": 1661,
+     "summary": "Verklaring voor notaris Vincent Swanenburgh op 27 juni 1661 door Cornelis Claasz Zwart (schipper, ca. 62 jaar) en Siebe Jelles (hoogbootsman op De Pluijmgraat, ca. 32 jaar), op verzoek van Henry Momder, factoor van de Hertog van Courland. Zij verklar",
+     "is_wreck": true,
+     "first_text": "Op huijden den 27 Junij ao. 1661 Compareerde voor mij Vincent Swanenburgh Notaris & in presentie vande nabess. get. d'ee"
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2717B_290",
+     "notary_no": "119",
+     "inventory_id": "2717B",
+     "deed_no": 290,
+     "work_date": "1661-06-28",
+     "year": 1661,
+     "summary": "Verklaring voor notaris Vincent Swanenburgh te Amsterdam op 28 juli 1661 door Gerrit den Back (51) en David Pieters (62) over goederen (saai, lijnwaad, koralen, slaap lakens) die toebehoorden aan de hertog van Coerlandt en onder beheer stonden van fa",
+     "is_wreck": false,
+     "first_text": "Compareerde voor mij Vincent swanenb. Nots. & 2281 out ortien Gerrit den back, gewesene Commandeur Op de schepen paudenk"
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2717B_291",
+     "notary_no": "119",
+     "inventory_id": "2717B",
+     "deed_no": 291,
+     "work_date": "1661-06-28",
+     "year": 1661,
+     "summary": "Verklaring op 28 juni 1661 te Amsterdam voor notaris Vincent Swanenburg, op verzoek van Henrij Momber, factoor van de Hertog van Courland. Drie getuigen verklaren dat Nicolaas Groenewout, oppercommies op het schip Pietas, aan land was in Popo op de a",
+     "is_wreck": false,
+     "first_text": "p huijden den xxviii Junij ao. 1661 Compareerde voor mij vincent swanenb. Notaris & in presentie vande nabess. d'E: Manh"
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2718_366",
+     "notary_no": "119",
+     "inventory_id": "2718",
+     "deed_no": 366,
+     "work_date": "1661-11-08",
+     "year": 1661,
+     "summary": "Verklaring van Andries de Crava, gewezen kapitein, en Jacob Borm, gewezen kajuitwachter, over de handel in slaven en de betrokkenheid van Adriaen Jansz bij het schip Pietas en de Salamander, op verzoek van Henrij Monder Vanta van de Kartoch van Koerl",
+     "is_wreck": false,
+     "first_text": "Op huijden den viii Novemb. ao. 1661 Compareerde voor mij vnicent swanenburgh Nots. bij presentie vande nabess. 1282 get"
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2719_25",
+     "notary_no": "119",
+     "inventory_id": "2719",
+     "deed_no": 25,
+     "work_date": "1662-01-09",
+     "year": 1662,
+     "summary": "Verklaring voor notaris Vincent Swanenburg te Amsterdam op 9 januari 1662 door Paulus Holtzaffel (chirurgijn, ca. 28 jaar) en Jan Cornelisz (huisman/zeilmaker, ca. 27 jaar) over de afwikkeling van goederen na de overgave van het schip Pietas aan de W",
+     "is_wreck": false,
+     "first_text": "Op huijden den ix Januarij ao. 1662 Compareerde voor mij vincent Cwanenb. ƒ Notaris & in presentie vande nabesz. get. . "
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2721_118",
+     "notary_no": "119",
+     "inventory_id": "2721",
+     "deed_no": 118,
+     "work_date": "1663-02-17",
+     "year": 1663,
+     "summary": "Notariële verklaring op 17 februari 1663 te Amsterdam, waarin Andries de Crava (oud-kapitein) en Willem Momber (oud-onderkoopman) onder ede verklaren dat de Hertog van Courland eigenaar was van het schip Pietas, en dat dit schip op de kust van Guinea",
+     "is_wreck": true,
+     "first_text": "Op huijden den xvii feb: ao. 1663 Compareerde voor mij Vincent waaenburgh notaris ecc. in presentie vande nabesz. get. d"
+    },
+    {
+     "label": "Notary",
+     "id": "119",
+     "name": "Vincent Swanenburgh"
+    },
+    {
+     "label": "Ship",
+     "id": "De Pluijmgraat"
+    },
+    {
+     "label": "Ship",
+     "id": "L. Charlotta"
+    },
+    {
+     "label": "Ship",
+     "id": "Patientia"
+    },
+    {
+     "label": "Ship",
+     "id": "Paudenk"
+    },
+    {
+     "label": "Ship",
+     "id": "Pietars"
+    },
+    {
+     "label": "Ship",
+     "id": "Pietas"
+    },
+    {
+     "label": "Ship",
+     "id": "d'Sarmaer"
+    },
+    {
+     "label": "Ship",
+     "id": "de Salamander"
+    },
+    {
+     "label": "Ship",
+     "id": "drie schepen van de West-Indische Compagnie"
+    },
+    {
+     "label": "Skipper",
+     "id": "Andries Crava"
+    },
+    {
+     "label": "Skipper",
+     "id": "Andries de Crava"
+    },
+    {
+     "label": "Skipper",
+     "id": "Arent Jacobs van Gelre"
+    },
+    {
+     "label": "Skipper",
+     "id": "Coon Francisco de Girocha"
+    },
+    {
+     "label": "Skipper",
+     "id": "Cornelis Claasz Zwart"
+    },
+    {
+     "label": "Skipper",
+     "id": "Jacob Sijmons Mol"
+    },
+    {
+     "label": "Person",
+     "id": "Adriaen Jansz",
+     "role": "schepen en raad van Texel"
+    },
+    {
+     "label": "Person",
+     "id": "Andries Crava",
+     "role": "Gewezen kapitein van het schip Pietas, verzoeker"
+    },
+    {
+     "label": "Person",
+     "id": "Andries Grank",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Andries de Crava",
+     "role": "gewezen kapitein op het schip Pietas"
+    },
+    {
+     "label": "Person",
+     "id": "Anthonij van Swiet",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Arent Jacobs van Gelre",
+     "role": "Schipper"
+    },
+    {
+     "label": "Person",
+     "id": "Candries ee Craeban",
+     "role": "verzoeker van de verklaring"
+    },
+    {
+     "label": "Person",
+     "id": "Conne Tije",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Coon Francisco de Girocha",
+     "role": "Spaanse kapitein op het schip de Salamander"
+    },
+    {
+     "label": "Person",
+     "id": "Cornelis Claasz Zwart",
+     "role": "schipper en getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Cornelis van Meurs",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "David Pieters",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "David van de Cruijs",
+     "role": "Oom van de bruid"
+    },
+    {
+     "label": "Person",
+     "id": "Franciscus Borge",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Gerrit den Back",
+     "role": "schipper"
+    },
+    {
+     "label": "Person",
+     "id": "Gerrit van der Mast",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Groenwout",
+     "role": "Supercargo"
+    },
+    {
+     "label": "Person",
+     "id": "Henri Momber",
+     "role": "attestatie"
+    },
+    {
+     "label": "Person",
+     "id": "Henrij Momber",
+     "role": "uitgever van wisselbrief"
+    },
+    {
+     "label": "Person",
+     "id": "Henrij Monder Vanta",
+     "role": "vertegenwoordiger van Zijne Hoogheid de Kartoch van Koerland"
+    },
+    {
+     "label": "Person",
+     "id": "Henry Momber",
+     "role": "wisselontvanger"
+    },
+    {
+     "label": "Person",
+     "id": "Henry Momder",
+     "role": "factoor van de Hertog van Courland"
+    },
+    {
+     "label": "Person",
+     "id": "Hertog van Courland",
+     "role": "eigenaar en proprietaris"
+    },
+    {
+     "label": "Person",
+     "id": "J.V. Swanenburgh",
+     "role": "notaris"
+    },
+    {
+     "label": "Person",
+     "id": "Jacob Borm",
+     "role": "gewezen kajuitwachter op hetzelfde schip"
+    },
+    {
+     "label": "Person",
+     "id": "Jacob Sijmons Mol",
+     "role": "voorschip-per op het schip Pietas, overleden"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Cornelisz",
+     "role": "ingeseen"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Cornelisz Huijsman",
+     "role": "weduwenaar, boedelheer"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Pietersen",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Pietersz van Ditmaart",
+     "role": "smatroos, getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Pietersz van dit Maertsz",
+     "role": "Matroos"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Straet",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Vis",
+     "role": "factoor in het vervoer aan boord brengen van de slaven"
+    },
+    {
+     "label": "Person",
+     "id": "Joachim Deninger",
+     "role": "commandeur"
+    },
+    {
+     "label": "Person",
+     "id": "Julius Soltzaffel",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Marthijs Schoute",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Mr. Paulus Holsappel",
+     "role": "Barbier"
+    },
+    {
+     "label": "Person",
+     "id": "Nicolaas Groenewout",
+     "role": "oppercommies op het schip Pietas"
+    },
+    {
+     "label": "Person",
+     "id": "Olinda",
+     "role": "alias"
+    },
+    {
+     "label": "Person",
+     "id": "Paulus Holsappel",
+     "role": "Chirurgijn, getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Paulus Holtzaffel",
+     "role": "chirurgijn, getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Sardou",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Siebe Jelles",
+     "role": "hoogbootsman op het schip De Pluijmgraat en getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Sijmon Faaes",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Sijmon Fraes",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Sijmon Traes",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Srael",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Staes Van Veure",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Thomas Cornelis Huijsman",
+     "role": "Matroos, getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Thomas Cornelisz",
+     "role": "Matroos"
+    },
+    {
+     "label": "Person",
+     "id": "Vincent Klingenberch",
+     "role": "ontvanger van goederen te Hamburg"
+    },
+    {
+     "label": "Person",
+     "id": "Vincent Swanenburg",
+     "role": "notaris"
+    },
+    {
+     "label": "Person",
+     "id": "Vincent Swanenburgh",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Vincent Waaenburgh",
+     "role": "notaris"
+    },
+    {
+     "label": "Person",
+     "id": "Willem Banningh",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Willem Momber",
+     "role": "ontvanger"
+    },
+    {
+     "label": "Person",
+     "id": "de Hertog van Courland",
+     "role": "Eigenaar van het schip Pietas"
+    },
+    {
+     "label": "Person",
+     "id": "de hertog van Courland",
+     "role": "eigenaar van de schepen"
+    },
+    {
+     "label": "Person",
+     "id": "hertog van Coerlandt",
+     "role": "hertog van Coerlandt"
+    },
+    {
+     "label": "Location",
+     "id": "Amsterdam"
+    },
+    {
+     "label": "Location",
+     "id": "Arder (mogelijk Ardra)"
+    },
+    {
+     "label": "Location",
+     "id": "Coerlandt"
+    },
+    {
+     "label": "Location",
+     "id": "Exsum (mogelijk Axim of Elmina?)"
+    },
+    {
+     "label": "Location",
+     "id": "Guaea"
+    },
+    {
+     "label": "Location",
+     "id": "Gueda"
+    },
+    {
+     "label": "Location",
+     "id": "Guinea"
+    },
+    {
+     "label": "Location",
+     "id": "Haagse Quickelenburgh"
+    },
+    {
+     "label": "Location",
+     "id": "Hamburg"
+    },
+    {
+     "label": "Location",
+     "id": "Kaap de Goede Hoop"
+    },
+    {
+     "label": "Location",
+     "id": "Kasteel de Mina"
+    },
+    {
+     "label": "Location",
+     "id": "Koerland"
+    },
+    {
+     "label": "Location",
+     "id": "Kust van Afrika"
+    },
+    {
+     "label": "Location",
+     "id": "Oost-Indië"
+    },
+    {
+     "label": "Location",
+     "id": "Popo"
+    },
+    {
+     "label": "Location",
+     "id": "Poppo"
+    },
+    {
+     "label": "Location",
+     "id": "Rio Gambia"
+    },
+    {
+     "label": "Location",
+     "id": "Rio de la Plata"
+    },
+    {
+     "label": "Location",
+     "id": "Sierra Leone"
+    },
+    {
+     "label": "Location",
+     "id": "het Vlie"
+    },
+    {
+     "label": "Location",
+     "id": "kust van Guinea"
+    },
+    {
+     "label": "Location",
+     "id": "kust van Satrica"
+    },
+    {
+     "label": "Cargo",
+     "id": "10 kassen met grof lijnwaad"
+    },
+    {
+     "label": "Cargo",
+     "id": "Schip Pietas"
+    },
+    {
+     "label": "Cargo",
+     "id": "brandhout"
+    },
+    {
+     "label": "Cargo",
+     "id": "cargadoen (lading)"
+    },
+    {
+     "label": "Cargo",
+     "id": "cargas (scheepslading)"
+    },
+    {
+     "label": "Cargo",
+     "id": "de goederen die hier nagelaten zijn"
+    },
+    {
+     "label": "Cargo",
+     "id": "drinkwater"
+    },
+    {
+     "label": "Cargo",
+     "id": "duizend ellen lijnwaad"
+    },
+    {
+     "label": "Cargo",
+     "id": "een kas"
+    },
+    {
+     "label": "Cargo",
+     "id": "een kist"
+    },
+    {
+     "label": "Cargo",
+     "id": "enkele goederen"
+    },
+    {
+     "label": "Cargo",
+     "id": "enkele kistjes koralen"
+    },
+    {
+     "label": "Cargo",
+     "id": "goederen"
+    },
+    {
+     "label": "Cargo",
+     "id": "goederen op bodemerij"
+    },
+    {
+     "label": "Cargo",
+     "id": "goederen op halve winst"
+    },
+    {
+     "label": "Cargo",
+     "id": "het voornoemde schip de Pietas"
+    },
+    {
+     "label": "Cargo",
+     "id": "ingeladen goederen"
+    },
+    {
+     "label": "Cargo",
+     "id": "kano met Indiaan"
+    },
+    {
+     "label": "Cargo",
+     "id": "negers (slaven)"
+    },
+    {
+     "label": "Cargo",
+     "id": "olifantstanden"
+    },
+    {
+     "label": "Cargo",
+     "id": "slaaplakens"
+    },
+    {
+     "label": "Cargo",
+     "id": "slaven"
+    },
+    {
+     "label": "Cargo",
+     "id": "twee kisten"
+    },
+    {
+     "label": "Cargo",
+     "id": "twee koffers"
+    },
+    {
+     "label": "Cargo",
+     "id": "verversing"
+    },
+    {
+     "label": "Cargo",
+     "id": "volledige scheepslading"
+    }
+   ],
+   "edges": [
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietas",
+     "to_label": "Ship",
+     "raw_name": "pietas"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_SHIP",
+     "to": "drie schepen van de West-Indische Compagnie",
+     "to_label": "Ship",
+     "raw_name": "drij scheepen vande west indische Compagnie"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Andries Crava",
+     "to_label": "Skipper",
+     "raw_name": "andries Crava"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem Banningh",
+     "to_label": "Person",
+     "role": "Getuige"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Andries Crava",
+     "to_label": "Person",
+     "role": "Kapitein op het schip Pietas"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "de Hertog van Courland",
+     "to_label": "Person",
+     "role": "Eigenaar van het schip Pietas"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Mr. Paulus Holsappel",
+     "to_label": "Person",
+     "role": "Barbier"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Pietersz van dit Maertsz",
+     "to_label": "Person",
+     "role": "Matroos"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Cornelisz Huijsman",
+     "to_label": "Person",
+     "role": "Zeilmaker"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Thomas Cornelisz",
+     "to_label": "Person",
+     "role": "Matroos"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "Notaris"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Henrij Momber",
+     "to_label": "Person",
+     "role": "Factor van Zijne Hoogheid de Hertog van Courland"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Anthonij van Swiet",
+     "to_label": "Person",
+     "role": "Getuige"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "MENTIONS_PERSON",
+     "to": "Gerrit van der Mast",
+     "to_label": "Person",
+     "role": "Getuige"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Arder (mogelijk Ardra)",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Kust van Afrika",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Popo",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Sierra Leone",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Exsum (mogelijk Axim of Elmina?)",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "kano met Indiaan",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "verversing",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "cargadoen (lading)",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "drinkwater",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "negers (slaven)",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "Schip Pietas",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "brandhout",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "olifantstanden",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "slaven",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717A_326",
+     "rel": "CARRIED_CARGO",
+     "to": "slaven",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietas",
+     "to_label": "Ship",
+     "raw_name": "pietas"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Arent Jacobs van Gelre",
+     "to_label": "Skipper",
+     "raw_name": "Arent jacobs van gelre"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem Banningh",
+     "to_label": "Person",
+     "role": "Getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Andries Crava",
+     "to_label": "Person",
+     "role": "Gewezen kapitein van het schip Pietas, verzoeker"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Cornelisz Huijsman",
+     "to_label": "Person",
+     "role": "Zeilmaker, getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "Notaris"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Paulus Holsappel",
+     "to_label": "Person",
+     "role": "Chirurgijn, getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Thomas Cornelis Huijsman",
+     "to_label": "Person",
+     "role": "Matroos, getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "de hertog van Courland",
+     "to_label": "Person",
+     "role": "Eigenaar van het schip Pietas"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Arent Jacobs van Gelre",
+     "to_label": "Person",
+     "role": "Schipper"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Groenwout",
+     "to_label": "Person",
+     "role": "Supercargo"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Gerrit van der Mast",
+     "to_label": "Person",
+     "role": "Getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Kaap de Goede Hoop",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "CARRIED_CARGO",
+     "to": "een kist",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "CARRIED_CARGO",
+     "to": "twee kisten",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "CARRIED_CARGO",
+     "to": "een kas",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_147",
+     "rel": "CARRIED_CARGO",
+     "to": "twee koffers",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietas",
+     "to_label": "Ship",
+     "raw_name": "Pietas"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_SHIP",
+     "to": "De Pluijmgraat",
+     "to_label": "Ship",
+     "raw_name": "de pluijm graat"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Cornelis Claasz Zwart",
+     "to_label": "Skipper",
+     "raw_name": "Cornelis Claasz, swart"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Jacob Sijmons Mol",
+     "to_label": "Skipper",
+     "raw_name": "Jacob sijmons mol"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_PERSON",
+     "to": "Sijmon Fraes",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_PERSON",
+     "to": "Cornelis van Meurs",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_PERSON",
+     "to": "Cornelis Claasz Zwart",
+     "to_label": "Person",
+     "role": "schipper en getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_PERSON",
+     "to": "Siebe Jelles",
+     "to_label": "Person",
+     "role": "hoogbootsman op het schip De Pluijmgraat en getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_PERSON",
+     "to": "Henry Momder",
+     "to_label": "Person",
+     "role": "factoor van de Hertog van Courland"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jacob Sijmons Mol",
+     "to_label": "Person",
+     "role": "voorschip-per op het schip Pietas, overleden"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Straet",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Guaea",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "INVOLVES_LOCATION",
+     "to": "het Vlie",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_287",
+     "rel": "CARRIED_CARGO",
+     "to": "de goederen die hier nagelaten zijn",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietars",
+     "to_label": "Ship",
+     "raw_name": "pietars"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietas",
+     "to_label": "Ship",
+     "raw_name": "pietas"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_SHIP",
+     "to": "Paudenk",
+     "to_label": "Ship",
+     "raw_name": "paudenk"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_SHIP",
+     "to": "Patientia",
+     "to_label": "Ship",
+     "raw_name": "patientia"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_SHIP",
+     "to": "L. Charlotta",
+     "to_label": "Ship",
+     "raw_name": "L: Charlotta"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Henry Momber",
+     "to_label": "Person",
+     "role": "factoor"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Gerrit den Back",
+     "to_label": "Person",
+     "role": "gewezen commandeur"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "David Pieters",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "hertog van Coerlandt",
+     "to_label": "Person",
+     "role": "hertog van Coerlandt"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Joachim Deninger",
+     "to_label": "Person",
+     "role": "commandeur"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Olinda",
+     "to_label": "Person",
+     "role": "alias"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Klingenberch",
+     "to_label": "Person",
+     "role": "ontvanger van goederen te Hamburg"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Marthijs Schoute",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Srael",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "David van de Cruijs",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "J.V. Swanenburgh",
+     "to_label": "Person",
+     "role": "notaris publiek"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "MENTIONS_PERSON",
+     "to": "Sijmon Traes",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Guinea",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Hamburg",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Rio de la Plata",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Rio Gambia",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Coerlandt",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Coerlandt",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "CARRIED_CARGO",
+     "to": "slaaplakens",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "CARRIED_CARGO",
+     "to": "enkele kistjes koralen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "CARRIED_CARGO",
+     "to": "10 kassen met grof lijnwaad",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_290",
+     "rel": "CARRIED_CARGO",
+     "to": "duizend ellen lijnwaad",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietas",
+     "to_label": "Ship",
+     "raw_name": "Pietas"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Sijmon Fraes",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Pietersen",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Cornelis van Meurs",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Cornelisz Huijsman",
+     "to_label": "Person",
+     "role": "gewezen zeilmaker op het schip Pietas, getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Andries de Crava",
+     "to_label": "Person",
+     "role": "gewezen kapitein, getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Pietersz van Ditmaart",
+     "to_label": "Person",
+     "role": "smatroos, getuige"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Staes Van Veure",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Andries Grank",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Cornelisz",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburg",
+     "to_label": "Person",
+     "role": "Notaris"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Henrij Momber",
+     "to_label": "Person",
+     "role": "factoor van Zijne Hoogheid de Hertog van Courland"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "MENTIONS_PERSON",
+     "to": "Nicolaas Groenewout",
+     "to_label": "Person",
+     "role": "oppercommies op het schip Pietas"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Popo",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2717B_291",
+     "rel": "CARRIED_CARGO",
+     "to": "ingeladen goederen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_SHIP",
+     "to": "d'Sarmaer",
+     "to_label": "Ship",
+     "raw_name": "d'sarmaer"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_SHIP",
+     "to": "de Salamander",
+     "to_label": "Ship",
+     "raw_name": "de salmander"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietas",
+     "to_label": "Ship",
+     "raw_name": "schippietas"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Andries de Crava",
+     "to_label": "Skipper",
+     "raw_name": "andries de Crava"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Coon Francisco de Girocha",
+     "to_label": "Skipper",
+     "raw_name": "Coon francisco de girocha"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Sijmon Fraes",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Cornelis van Meurs",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Andries de Crava",
+     "to_label": "Person",
+     "role": "gewezen kapitein op het schip Pietas"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jacob Borm",
+     "to_label": "Person",
+     "role": "gewezen kajuitwachter op hetzelfde schip"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Henrij Monder Vanta",
+     "to_label": "Person",
+     "role": "vertegenwoordiger van Zijne Hoogheid de Kartoch van Koerland"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Vis",
+     "to_label": "Person",
+     "role": "factoor in het vervoer aan boord brengen van de slaven"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Coon Francisco de Girocha",
+     "to_label": "Person",
+     "role": "Spaanse kapitein op het schip de Salamander"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "MENTIONS_PERSON",
+     "to": "Adriaen Jansz",
+     "to_label": "Person",
+     "role": "gedeputeerde om te Gueda slaven voor het voornoemde schip te verhandelen"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Gueda",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Poppo",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Oost-Indië",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "INVOLVES_LOCATION",
+     "to": "kust van Satrica",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "CARRIED_CARGO",
+     "to": "cargas (scheepslading)",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "CARRIED_CARGO",
+     "to": "slaven",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2718_366",
+     "rel": "CARRIED_CARGO",
+     "to": "goederen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietas",
+     "to_label": "Ship",
+     "raw_name": "pietas"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Sijmon Fraes",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Paulus Holtzaffel",
+     "to_label": "Person",
+     "role": "chirurgijn, getuige"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Franciscus Borge",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Julius Soltzaffel",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Conne Tije",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Sardou",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Candries ee Craeban",
+     "to_label": "Person",
+     "role": "verzoeker van de verklaring"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Cornelisz",
+     "to_label": "Person",
+     "role": "huisman en zeilmaker, getuige"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburg",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Koerland",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Haagse Quickelenburgh",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "CARRIED_CARGO",
+     "to": "goederen op halve winst",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "CARRIED_CARGO",
+     "to": "enkele goederen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "CARRIED_CARGO",
+     "to": "volledige scheepslading",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2719_25",
+     "rel": "CARRIED_CARGO",
+     "to": "goederen op bodemerij",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_SHIP",
+     "to": "Pietas",
+     "to_label": "Ship",
+     "raw_name": "Pietas"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Andries de Crava",
+     "to_label": "Skipper",
+     "raw_name": "andries de Crava"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_PERSON",
+     "to": "Cornelis van Meurs",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_PERSON",
+     "to": "Andries de Crava",
+     "to_label": "Person",
+     "role": "gewezen kapitein op het schip Pietas"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_PERSON",
+     "to": "Hertog van Courland",
+     "to_label": "Person",
+     "role": "eigenaar en proprietaris"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Waaenburgh",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem Momber",
+     "to_label": "Person",
+     "role": "gewezen onderkoopman op het voornoemde schip"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_PERSON",
+     "to": "Henri Momber",
+     "to_label": "Person",
+     "role": "koopman binnen deze stad, staatsdienaar van Zijne Hoogheid de Hertog van Courland"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "MENTIONS_PERSON",
+     "to": "Sijmon Faaes",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Kasteel de Mina",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "INVOLVES_LOCATION",
+     "to": "kust van Guinea",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2721_118",
+     "rel": "CARRIED_CARGO",
+     "to": "het voornoemde schip de Pietas",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "Jacob Sijmons Mol",
+     "rel": "COMMANDED",
+     "to": "Pietas",
+     "to_label": "Ship"
+    },
+    {
+     "from": "Andries de Crava",
+     "rel": "COMMANDED",
+     "to": "Pietas",
+     "to_label": "Ship"
+    }
+   ]
+  },
+  {
+   "key": "skipper_rijckman",
+   "title": "A skipper's career: Hendrick Rijckman",
+   "story": "Every deed that mentions skipper Hendrick Rijckman, and the ships he is linked to.",
+   "nodes": [
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2714_1",
+     "notary_no": "119",
+     "inventory_id": "2714",
+     "deed_no": 1,
+     "work_date": "1659-06-30",
+     "year": 1659,
+     "summary": "Bevrachtingsovereenkomst te Amsterdam op 1 juli 1659 tussen koopman Titus Raadt als bevrachter en Hendrick Rijckman van Hamburg als schipper van het schip St. Jan. Het schip wordt bevracht voor een reis van Amsterdam via Texel naar Malaga, met mogeli",
+     "is_wreck": false,
+     "first_text": "Inden Name des Heeren   A inden Jaare vander geboorte desselffs ons heeren ende zalichmaeckers Jesu Christo duysent ses "
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2715_145",
+     "notary_no": "119",
+     "inventory_id": "2715",
+     "deed_no": 145,
+     "work_date": "1660-03-09",
+     "year": 1660,
+     "summary": "Verklaring van drie bemanningsleden van het schip St. Jan, op verzoek van schipper Hendrick Rijckman, over een aanvaring met het schip St. Jacob (schipper Claas Francken) bij nacht op ongeveer 26 graden, nabij Kaap Sint Vincent. Het schip St. Jacob z",
+     "is_wreck": true,
+     "first_text": "Op huijden den thienden maart ao. 1660 Compareerde voor mij vincent Swanenburgh 442 Notaris & in presentie vanden abess."
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2715_146",
+     "notary_no": "119",
+     "inventory_id": "2715",
+     "deed_no": 146,
+     "work_date": "1660-03-10",
+     "year": 1660,
+     "summary": "Notariële akte uit Amsterdam, 10 maart 1660, waarin rooimeesters Leeneert tDoes en Pieter Boogaart op verzoek van metselaar Willem Jacobsz de Zeeuw verklaren dat zij tweemaal op zijn werk aan de Princegracht zijn geweest om te rooien, maar dit niet k",
+     "is_wreck": false,
+     "first_text": "Op huijden den x Maart ao. 1660 446 Compareerde voor mij vincent Swanenburgh Notaris &c in presentie vande nabess. get. "
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2715_147",
+     "notary_no": "119",
+     "inventory_id": "2715",
+     "deed_no": 147,
+     "work_date": "1660-03-19",
+     "year": 1660,
+     "summary": "Notariële akte uit Amsterdam, 1660, betreffende een compromis tussen Cornelis Roodtman en Elisabeth Schuijlenburgh (weduwe van Jan van Campen) over huurgeschillen en andere onenigheden, waarbij arbiters worden aangewezen. Bevat ook een aanwijzing van",
+     "is_wreck": false,
+     "first_text": "waarnaar als opten xix maart ao. 1680 Compareerde andermaal voor mij Nots. ende get. voorengenoemt d'voorn. schipper Hen"
+    },
+    {
+     "label": "Deed",
+     "id": "AMS_5075_2715_298",
+     "notary_no": "119",
+     "inventory_id": "2715",
+     "deed_no": 298,
+     "work_date": "1660-05-02",
+     "year": 1660,
+     "summary": "Notariële akte waarin Hendrick Rijckman van Hamburg, schipper van het schip St. Jan, verklaart van Joost Reijel te Amsterdam diverse zijden en zilveren linten, galon, stoffen, knopen en handschoenen ter waarde van 1728 gulden te hebben ontvangen. Hij",
+     "is_wreck": false,
+     "first_text": "Op huijden den darden maij 1660 Compareerde voormij Vuncent swanenb. Notaris & in presentie vande nabess. get. d'eersaam"
+    },
+    {
+     "label": "Notary",
+     "id": "119",
+     "name": "Vincent Swanenburgh"
+    },
+    {
+     "label": "Ship",
+     "id": "Sint Jan"
+    },
+    {
+     "label": "Ship",
+     "id": "St. Jacob"
+    },
+    {
+     "label": "Ship",
+     "id": "St. Jan"
+    },
+    {
+     "label": "Skipper",
+     "id": "Claas Francken"
+    },
+    {
+     "label": "Skipper",
+     "id": "Hendrick Rijckman"
+    },
+    {
+     "label": "Person",
+     "id": "Abraham van Hoogbrugge",
+     "role": "Procureur voor de Hoge Raad in Holland"
+    },
+    {
+     "label": "Person",
+     "id": "Abraham van Joogh",
+     "role": "erfgenaam"
+    },
+    {
+     "label": "Person",
+     "id": "Adriaan Baars",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Barbara",
+     "role": "minnervaarder"
+    },
+    {
+     "label": "Person",
+     "id": "Bartholomeus Boeverij",
+     "role": "buurman en tegenpartij"
+    },
+    {
+     "label": "Person",
+     "id": "Christoffel George van Oottsenburgh",
+     "role": "koopman en domiciliehouder"
+    },
+    {
+     "label": "Person",
+     "id": "Christoffel Gerritsz van Oottsenburgh",
+     "role": "koopman"
+    },
+    {
+     "label": "Person",
+     "id": "Claas Francken",
+     "role": "Schipper van het schip St. Jacob"
+    },
+    {
+     "label": "Person",
+     "id": "Claes van Kampen",
+     "role": "voogd"
+    },
+    {
+     "label": "Person",
+     "id": "Cornelis Roch",
+     "role": "Gecooren"
+    },
+    {
+     "label": "Person",
+     "id": "Cornelis Roodtman",
+     "role": "partij"
+    },
+    {
+     "label": "Person",
+     "id": "Dirck Claasz van Leeck",
+     "role": "arbiter"
+    },
+    {
+     "label": "Person",
+     "id": "Dirck Swanenburgh",
+     "role": "notaris"
+    },
+    {
+     "label": "Person",
+     "id": "Elisabeth Schuijlenburgh",
+     "role": "Verhuurster, weduwe"
+    },
+    {
+     "label": "Person",
+     "id": "Floris van Oude",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Floris van Winde",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Gerardus van der Mast",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Ghysbert",
+     "role": "voogd"
+    },
+    {
+     "label": "Person",
+     "id": "Heckman",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Hector Pietersz",
+     "role": "arbiter"
+    },
+    {
+     "label": "Person",
+     "id": "Hendrick Rijckman",
+     "role": "schipper"
+    },
+    {
+     "label": "Person",
+     "id": "Jacob de la Mines",
+     "role": "advocaat"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Ackerboom",
+     "role": "Verpachter"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Claas",
+     "role": "comparant"
+    },
+    {
+     "label": "Person",
+     "id": "Jan Lehomel",
+     "role": "goedeman en arbiter"
+    },
+    {
+     "label": "Person",
+     "id": "Jan van Campen",
+     "role": "Man (overleden)"
+    },
+    {
+     "label": "Person",
+     "id": "Joost Reijel",
+     "role": "requirant"
+    },
+    {
+     "label": "Person",
+     "id": "Joueriet",
+     "role": "rooimeester"
+    },
+    {
+     "label": "Person",
+     "id": "Juffrouw Cornelia Schuijlenburgh",
+     "role": "erfgenaam"
+    },
+    {
+     "label": "Person",
+     "id": "Lambert Schout",
+     "role": "getuige en mede-koopman"
+    },
+    {
+     "label": "Person",
+     "id": "Lambert Schouwen",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Leeneert tDoes",
+     "role": "overvest en rooimeester"
+    },
+    {
+     "label": "Person",
+     "id": "Philip Engebrecht",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Pieter Boogaart",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Pieter Dircxsz Coperwijck",
+     "role": "Hoogbootsman (getuige)"
+    },
+    {
+     "label": "Person",
+     "id": "Reijnier Baarentsz van Westwonde",
+     "role": "Stuurman (getuige)"
+    },
+    {
+     "label": "Person",
+     "id": "Steven van der Hagen",
+     "role": "advocaat"
+    },
+    {
+     "label": "Person",
+     "id": "Titus Raadt",
+     "role": "requirant"
+    },
+    {
+     "label": "Person",
+     "id": "Titus Raard",
+     "role": "ondertekenaar"
+    },
+    {
+     "label": "Person",
+     "id": "Vincent Swanenburg",
+     "role": "notaris"
+    },
+    {
+     "label": "Person",
+     "id": "Vincent Swanenburgh",
+     "role": "getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Willem Banning",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Willem Banningh",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Willem Jacobsz de Zeeuw",
+     "role": "Getuige"
+    },
+    {
+     "label": "Person",
+     "id": "Willem van Ravesteijn",
+     "role": "Sijnnen procureur"
+    },
+    {
+     "label": "Location",
+     "id": "Amsterdam"
+    },
+    {
+     "label": "Location",
+     "id": "Gothenburg"
+    },
+    {
+     "label": "Location",
+     "id": "Hamburg"
+    },
+    {
+     "label": "Location",
+     "id": "Holland"
+    },
+    {
+     "label": "Location",
+     "id": "Looiersgracht"
+    },
+    {
+     "label": "Location",
+     "id": "Looiersstraat"
+    },
+    {
+     "label": "Location",
+     "id": "Malaga"
+    },
+    {
+     "label": "Location",
+     "id": "Motril"
+    },
+    {
+     "label": "Location",
+     "id": "Prinsengracht"
+    },
+    {
+     "label": "Location",
+     "id": "Spanje"
+    },
+    {
+     "label": "Location",
+     "id": "Texel"
+    },
+    {
+     "label": "Location",
+     "id": "Velez Malaga"
+    },
+    {
+     "label": "Location",
+     "id": "de hoogte van Kaap Sint Vincent"
+    },
+    {
+     "label": "Location",
+     "id": "de naute van de Straat"
+    },
+    {
+     "label": "Cargo",
+     "id": "ankers, zeilen, touwen, takels en victualie"
+    },
+    {
+     "label": "Cargo",
+     "id": "galon"
+    },
+    {
+     "label": "Cargo",
+     "id": "goederen en koopmanschappen"
+    },
+    {
+     "label": "Cargo",
+     "id": "grauwe linten"
+    },
+    {
+     "label": "Cargo",
+     "id": "heren- en dameshandschoenen"
+    },
+    {
+     "label": "Cargo",
+     "id": "het galjoen van het schip van de getuigen"
+    },
+    {
+     "label": "Cargo",
+     "id": "knopen"
+    },
+    {
+     "label": "Cargo",
+     "id": "rooiing (sloopwerk)"
+    },
+    {
+     "label": "Cargo",
+     "id": "stoffen"
+    },
+    {
+     "label": "Cargo",
+     "id": "twaalf stukken geschut en andere oorlogsammunitie"
+    },
+    {
+     "label": "Cargo",
+     "id": "werk (bouwproject)"
+    },
+    {
+     "label": "Cargo",
+     "id": "wijnen, olie en siropen"
+    },
+    {
+     "label": "Cargo",
+     "id": "zijde"
+    },
+    {
+     "label": "Cargo",
+     "id": "zijn eigen goederen"
+    },
+    {
+     "label": "Cargo",
+     "id": "zilveren lint"
+    }
+   ],
+   "edges": [
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "MENTIONS_SHIP",
+     "to": "St. Jan",
+     "to_label": "Ship",
+     "raw_name": "St. Jan"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Hendrick Rijckman",
+     "to_label": "Skipper",
+     "raw_name": "hendrick Rijckman"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "MENTIONS_PERSON",
+     "to": "Dirck Swanenburgh",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "MENTIONS_PERSON",
+     "to": "Floris van Winde",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "MENTIONS_PERSON",
+     "to": "Titus Raadt",
+     "to_label": "Person",
+     "role": "bevrachter"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "MENTIONS_PERSON",
+     "to": "Hendrick Rijckman",
+     "to_label": "Person",
+     "role": "schipper en kapitein"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem Banningh",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Motril",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Hamburg",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Malaga",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Velez Malaga",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Texel",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "CARRIED_CARGO",
+     "to": "zijn eigen goederen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "CARRIED_CARGO",
+     "to": "goederen en koopmanschappen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "CARRIED_CARGO",
+     "to": "twaalf stukken geschut en andere oorlogsammunitie",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "CARRIED_CARGO",
+     "to": "wijnen, olie en siropen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2714_1",
+     "rel": "CARRIED_CARGO",
+     "to": "ankers, zeilen, touwen, takels en victualie",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_SHIP",
+     "to": "St. Jan",
+     "to_label": "Ship",
+     "raw_name": "St. Jan"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_SHIP",
+     "to": "St. Jacob",
+     "to_label": "Ship",
+     "raw_name": "St. Jacob"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Hendrick Rijckman",
+     "to_label": "Skipper",
+     "raw_name": "Hendrick rijckman"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Claas Francken",
+     "to_label": "Skipper",
+     "raw_name": "Claas francken"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_PERSON",
+     "to": "Floris van Winde",
+     "to_label": "Person",
+     "role": "Getuige"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_PERSON",
+     "to": "Hendrick Rijckman",
+     "to_label": "Person",
+     "role": "Schipper van het schip St. Jan (verzoeker)"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "Notaris"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_PERSON",
+     "to": "Lambert Schout",
+     "to_label": "Person",
+     "role": "Getuige"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_PERSON",
+     "to": "Reijnier Baarentsz van Westwonde",
+     "to_label": "Person",
+     "role": "Stuurman (getuige)"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_PERSON",
+     "to": "Pieter Dircxsz Coperwijck",
+     "to_label": "Person",
+     "role": "Hoogbootsman (getuige)"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Claas",
+     "to_label": "Person",
+     "role": "Matroos (getuige)"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "MENTIONS_PERSON",
+     "to": "Claas Francken",
+     "to_label": "Person",
+     "role": "Schipper van het schip St. Jacob"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "INVOLVES_LOCATION",
+     "to": "de naute van de Straat",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "INVOLVES_LOCATION",
+     "to": "de hoogte van Kaap Sint Vincent",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_145",
+     "rel": "CARRIED_CARGO",
+     "to": "het galjoen van het schip van de getuigen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_SHIP",
+     "to": "Sint Jan",
+     "to_label": "Ship",
+     "raw_name": "St Jan"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Hendrick Rijckman",
+     "to_label": "Skipper",
+     "raw_name": "Hendrick rijckman"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Floris van Winde",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Titus Raadt",
+     "to_label": "Person",
+     "role": "koopman en partij"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Hendrick Rijckman",
+     "to_label": "Person",
+     "role": "schipper van het schip St. Jan en partij"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem van Ravesteijn",
+     "to_label": "Person",
+     "role": "procureur voor de Hoge Raad"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Pieter Boogaart",
+     "to_label": "Person",
+     "role": "rooimeester"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem Banning",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Hector Pietersz",
+     "to_label": "Person",
+     "role": "goedeman en arbiter"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Gerardus van der Mast",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Leeneert tDoes",
+     "to_label": "Person",
+     "role": "overvest en rooimeester"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem Jacobsz de Zeeuw",
+     "to_label": "Person",
+     "role": "meester metselaar en verzoeker"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Bartholomeus Boeverij",
+     "to_label": "Person",
+     "role": "buurman en tegenpartij"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Floris van Oude",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Joueriet",
+     "to_label": "Person",
+     "role": "rooimeester"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Lehomel",
+     "to_label": "Person",
+     "role": "goedeman en arbiter"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Abraham van Hoogbrugge",
+     "to_label": "Person",
+     "role": "procureur voor de Hoge Raad"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "MENTIONS_PERSON",
+     "to": "Christoffel George van Oottsenburgh",
+     "to_label": "Person",
+     "role": "koopman en domiciliehouder"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Hamburg",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Holland",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Prinsengracht",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Looiersstraat",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Looiersgracht",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Spanje",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "CARRIED_CARGO",
+     "to": "werk (bouwproject)",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_146",
+     "rel": "CARRIED_CARGO",
+     "to": "rooiing (sloopwerk)",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Hendrick Rijckman",
+     "to_label": "Skipper",
+     "raw_name": "Hendrick rijckman"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Floris van Winde",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Cornelis Roodtman",
+     "to_label": "Person",
+     "role": "partij"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Juffrouw Cornelia Schuijlenburgh",
+     "to_label": "Person",
+     "role": "erfgenaam"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Elisabeth Schuijlenburgh",
+     "to_label": "Person",
+     "role": "weduwe en boedelhoudster"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jacob de la Mines",
+     "to_label": "Person",
+     "role": "advocaat"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Steven van der Hagen",
+     "to_label": "Person",
+     "role": "advocaat"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Cornelis Roch",
+     "to_label": "Person",
+     "role": "advocaat"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan Ackerboom",
+     "to_label": "Person",
+     "role": "partij"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Ghysbert",
+     "to_label": "Person",
+     "role": "voogd"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Barbara",
+     "to_label": "Person",
+     "role": "voogd"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Claes van Kampen",
+     "to_label": "Person",
+     "role": "voogd"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Abraham van Joogh",
+     "to_label": "Person",
+     "role": "erfgenaam"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Hendrick Rijckman",
+     "to_label": "Person",
+     "role": "schipper"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem van Ravesteijn",
+     "to_label": "Person",
+     "role": "procureur"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburgh",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Willem Banning",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Dirck Claasz van Leeck",
+     "to_label": "Person",
+     "role": "arbiter"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Hector Pietersz",
+     "to_label": "Person",
+     "role": "arbiter"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Gerardus van der Mast",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Adriaan Baars",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Jan van Campen",
+     "to_label": "Person",
+     "role": "overledene"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Titus Raard",
+     "to_label": "Person",
+     "role": "partij"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Heckman",
+     "to_label": "Person",
+     "role": "ondertekenaar"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Christoffel Gerritsz van Oottsenburgh",
+     "to_label": "Person",
+     "role": "koopman"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "MENTIONS_PERSON",
+     "to": "Lambert Schouwen",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Hamburg",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Holland",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_147",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "RECORDED_BY",
+     "to": "119",
+     "to_label": "Notary"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "MENTIONS_SHIP",
+     "to": "St. Jan",
+     "to_label": "Ship",
+     "raw_name": "St. t Jan"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "MENTIONS_SKIPPER",
+     "to": "Hendrick Rijckman",
+     "to_label": "Skipper",
+     "raw_name": "Hendrick rijckman"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "MENTIONS_PERSON",
+     "to": "Floris van Winde",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "MENTIONS_PERSON",
+     "to": "Hendrick Rijckman",
+     "to_label": "Person",
+     "role": "schipper"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "MENTIONS_PERSON",
+     "to": "Joost Reijel",
+     "to_label": "Person",
+     "role": "burger en inwoner, opdrachtgever"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "MENTIONS_PERSON",
+     "to": "Vincent Swanenburg",
+     "to_label": "Person",
+     "role": "notaris"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "MENTIONS_PERSON",
+     "to": "Philip Engebrecht",
+     "to_label": "Person",
+     "role": "getuige"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Hamburg",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Amsterdam",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "INVOLVES_LOCATION",
+     "to": "Gothenburg",
+     "to_label": "Location"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "CARRIED_CARGO",
+     "to": "knopen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "CARRIED_CARGO",
+     "to": "heren- en dameshandschoenen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "CARRIED_CARGO",
+     "to": "stoffen",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "CARRIED_CARGO",
+     "to": "zijde",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "CARRIED_CARGO",
+     "to": "grauwe linten",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "CARRIED_CARGO",
+     "to": "zilveren lint",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "AMS_5075_2715_298",
+     "rel": "CARRIED_CARGO",
+     "to": "galon",
+     "to_label": "Cargo"
+    },
+    {
+     "from": "Hendrick Rijckman",
+     "rel": "COMMANDED",
+     "to": "St. Jan",
+     "to_label": "Ship"
+    },
+    {
+     "from": "Claas Francken",
+     "rel": "COMMANDED",
+     "to": "St. Jacob",
+     "to_label": "Ship"
+    }
+   ]
+  }
+ ]
+}

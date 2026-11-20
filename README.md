@@ -5,8 +5,8 @@ notarial deeds (Stadsarchief Amsterdam, archive 5075) with a focus on shipping,
 skippers, cargo and shipwrecks.
 
 - **Notaries:** 55 (Bruijningh), 59 (Capoen), 85 (Loosdrecht), 119 (Swanenburgh)
-- **Contents:** ~40,000 deeds, ~2,450 ships, ~252,000 knowledge-graph elements
-- **Interface:** web viewer in your browser (EN / NL) + a Kùzu knowledge graph with a command-line menu
+- **Contents:** 40,411 deeds, 1,024 deduplicated ships (12,746 spelling aliases resolved), ~151,000 graph relationships
+- **Interface:** web viewer in your browser (EN / NL) with an interactive Kùzu knowledge graph, probabilistic name matching tab, and command-line menu
 
 Everything runs locally on your own computer. Nothing is uploaded anywhere.
 
@@ -38,7 +38,7 @@ Everything runs locally on your own computer. Nothing is uploaded anywhere.
    2. create a private environment in `.venv\` and install the packages,
    3. optionally download the GlotLID language model,
    4. download and unpack the project databases into `projecten\`,
-   5. build the knowledge graph (~15 seconds).
+   5. run probabilistic name matching and build the deduplicated knowledge graph (~1 minute).
 3. Double-click **`START_MARITIME_SYSTEM.bat`** and choose **[1]** to open the web application.
 
 You can run `INSTALL.bat` again at any time; it skips whatever is already installed.
@@ -55,12 +55,13 @@ unzip them into the `projecten\` folder so you get e.g.
 
 | Option | Action |
 |---|---|
-| 1 | Start the web application (viewer + visual knowledge graph). Opens your browser; stop with `Ctrl+C`. |
+| 1 | Start the web application (viewer, visual knowledge graph, and name matching). Opens your browser; stop with `Ctrl+C`. |
 | 2 | Knowledge graph summary statistics |
 | 3 | List shipwreck dossiers |
 | 4 / 5 | Search for a ship / a skipper |
 | 6 | Run a custom Cypher query |
 | 7 | Rebuild the knowledge graph from the 4 SQLite databases |
+| 8 | Run probabilistic name matching & triangulation across all 4 notaries (~25s) |
 
 ## Folder layout
 
@@ -69,10 +70,13 @@ INSTALL.bat                  one-time setup
 START_MARITIME_SYSTEM.bat    launcher menu
 requirements.txt             Python packages
 Akteherkenning_app/          web application (app.py, viewer.html, analysis.py, patronen/)
+entity_resolution.py         probabilistic name matching & graph triangulation engine
 ingest_kuzu_graph.py         builds maritime_knowledge_graph.kuzu from projecten/*/project.db
 query_graph.py               command-line graph queries
 projecten/                   project databases (not in git)
+docs/knowledge_graph/        shareable schema diagram and small example dataset
 SYSTEM_GUIDE_AND_ROADMAP.md  system guide and roadmap
+Notion_Project_Update.md     human-readable project summary
 ```
 
 ## Troubleshooting

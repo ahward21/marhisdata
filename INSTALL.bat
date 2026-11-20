@@ -108,14 +108,22 @@ echo   Manual option: copy the notary folders into  projecten\
 echo   (see projecten\README.md). You can re-run INSTALL.bat afterwards.
 goto done
 
-rem ------------------------------------------------- 5. Knowledge graph
+rem --------------------------------------------- 5. Name matching & graph
 :graph
+if exist "entity_resolution.sqlite" (
+  echo [OK] Name matching database present.
+) else (
+  echo.
+  echo Running probabilistic name matching ^& triangulation ^(~30 s^) ...
+  "%PY%" entity_resolution.py
+  if errorlevel 1 goto fail
+)
 if exist "maritime_knowledge_graph.kuzu" (
   echo [OK] Knowledge graph present.
   goto done
 )
 echo.
-echo Building knowledge graph from the project databases (~15 s) ...
+echo Building knowledge graph from the project databases ^(~25 s^) ...
 "%PY%" ingest_kuzu_graph.py
 if errorlevel 1 goto fail
 

@@ -42,7 +42,13 @@ The raw archive folder on the drive had four completed notaries (`55`, `59`, `85
 ### 2.5. Fixed USB drive-letter paths and added a simple launcher
 - Older `project.json` files had hardcoded `D:\` and `F:\` paths from earlier USB mounts, which broke scan loading when Windows mounted the drive as `E:\`.
 - `app.py` and the graph scripts now detect the current drive letter automatically.
-- Added `START_MARITIME_SYSTEM.bat` in the main folder so you can start the web viewer or query/rebuild the graph from one menu.
+- Added `START_MARITIME_SYSTEM.bat` in the main folder so you can start the web viewer, query/rebuild the graph, or run name matching from one menu.
+
+### 2.6. Built Probabilistic Name Matching & Graph Triangulation
+- Created `entity_resolution.py` and `entity_resolution.sqlite` covering all 49,551 unique Ships, Skippers, Places, and Persons across the 4 notaries in ~23–41 seconds.
+- **Automated rule**: Pairs scoring **>= 80%** (stripping prefixes like `te `/`tot `/`de rede van `, articles `de`/`het`/`'t`, and Old -> Modern Dutch folds) **OR** backed by **>= 3 independent triangulated data points** (shared skipper/ship, same +/-3 yr window, shared port/cargo/merchant, cross-notary corroboration) with no conflict are **Auto-Confirmed** (25,952 pairs, collapsing **12,746 duplicate spelling variants** without losing raw spellings on deed edges).
+- **Targeted review queue**: Ambiguous edge cases (`55–79%` or conflicting years `> 25 yrs` apart) are clearly flagged as **Could Use Human Review** inside the new **`Name Matching`** (`Naamkoppeling`) tab of `viewer.html`, complete with 1-click Approve/Keep Separate buttons and side-by-side archival `.jpg` scan proof.
+- Applying the confirmed merges deduplicated Kùzu nodes cleanly: Ships `2,452 -> 1,024`, Skippers `1,722 -> 1,352`, Places `5,470 -> 4,434`, Persons `39,990 -> 30,078`.
 
 ---
 
@@ -71,22 +77,24 @@ The raw archive folder on the drive had four completed notaries (`55`, `59`, `85
 1. Double-click **`START_MARITIME_SYSTEM.bat`** in `E:\test akte herkenning\` and press **`1`** to start the web server and open your browser.
 2. Click **`EN | NL`** in the top-right corner to switch between Dutch and English.
 3. Click **`Knowledge Graph`** in the top bar to search across all four notaries, click presets (`Shipwrecks`, `Top Ships`, `Skipper - Ship`, `Cargo & Ports`), double-click nodes to expand connections, or open a deed's `.jpg` scan.
-4. Or click **`Projects`** to open a single notary (`55`, `59`, `85`, or `119`) in the page-by-page workbench.
+4. Click **`Name Matching`** (`Naamkoppeling`) in the top bar to review flagged uncertain matches (`Could Use Human Review`), inspect rule and triangulation proof against the original scans, and apply approved merges to the Knowledge Graph.
+5. Or click **`Projects`** to open a single notary (`55`, `59`, `85`, or `119`) in the page-by-page workbench.
 
-To query or rebuild the graph from PowerShell:
+To run matching, query, or rebuild the graph from PowerShell:
 ```powershell
+python "E:\test akte herkenning\entity_resolution.py"
+python "E:\test akte herkenning\ingest_kuzu_graph.py"
 python "E:\test akte herkenning\query_graph.py" --stats
 python "E:\test akte herkenning\query_graph.py" --wrecks --limit 30
 python "E:\test akte herkenning\query_graph.py" --ship "Liefde"
-python "E:\test akte herkenning\ingest_kuzu_graph.py"
 ```
 
 ---
 
 ## 6. Next Steps (Roadmap)
 
-### Step 1. Clean up 17th-century spelling variants (Entity Resolution)
-Right now, if one scribe wrote `"de Hoop"` and another wrote `"'t Hoop"`, or `"Sta. Catharina"` vs. `"St. Cattharina"`, the graph treats them as two different ships. The most useful next step is adding a cleanup rule during graph ingestion that strips Dutch articles (`de`, `het`, `'t`, `den`) and groups common 17th-century spelling variations (`ij/y`, `uy/ui`, `ae/aa`, `ck/k`) under one canonical ship or skipper node, while keeping the original spelling visible on the link. We can also match those cleaned names against MarHisData's master `shipid` list and GeoNames port coordinates.
+### Completed Step 1. Clean up 17th-century spelling variants (Entity Resolution)
+Built and live across all 4 notaries in `entity_resolution.py`, `ingest_kuzu_graph.py`, and the `Name Matching` tab of `viewer.html`. Optional next refinement here is linking the 1,024 canonical Ship nodes to MarHisData's external master `shipid` table and matching the 4,434 Places to GeoNames coordinates.
 
 ### Step 2. Run targeted AI extraction on the maritime deeds in Notaries 55, 59, and 85
 Notary 119 has rich AI-extracted summaries, modern Dutch translations, and structured merchant/cargo lists, while Notaries 55, 59, and 85 (31,834 deeds) only have raw HTR text and basic regex matches. Running AI across all 31,834 deeds would waste time and API credits on non-maritime wills and house sales. Instead, we can filter those three notaries using the maritime and shipwreck keyword lists first, and run DeepSeek or local LLM extraction only on the ~3,000 to 5,000 relevant maritime deeds.

@@ -62,7 +62,7 @@
 #analysisPane th:nth-child(7),#analysisPane td:nth-child(7){width:85px}
 #analysisPane th:nth-child(8),#analysisPane td:nth-child(8){min-width:180px}
 </style>
-</head><body><header><b>Akteherkenning v29.345</b><span id="projectLabel" style="font-size:12px">Project laden…</span><span id="headerCounts" style="font-size:12px;white-space:nowrap"></span><button onclick="openProjects()">Projecten</button><button onclick="openInventoryRegisters()">Inventarisregisters</button><button onclick="showPages()">Pagina's</button><button onclick="showDeeds()">Akten</button><button onclick="openQuickViewer()"><b>Snel JPG</b></button><button id="kgNavBtn" onclick="showKnowledgeGraph()" style="background:#1c6e8c;color:#fff;border:1px solid #6ec1e4;border-radius:4px;font-weight:bold;cursor:pointer" title="Interactieve Maritieme Kennisgraaf over alle 4 notarissen">Kennisgraaf</button><button onclick="prev()">◀</button><button onclick="next()">▶</button><span id="pos"></span><input id="jump" size="6" placeholder="scan"><button onclick="go()">Ga</button><select id="filter" onchange="loadList()"><option value="">Alle scans</option><option value="two">2-pagina scans</option></select><button onclick="toggleFilters()">Filters <span id="filterCount" style="display:none">0</span></button><button onclick="openDeepSeekSettings()">AI API</button><button onclick="openReports()"><b>Rapporten</b></button>
+</head><body><header><b>Akteherkenning v29.345</b><span id="projectLabel" style="font-size:12px">Project laden…</span><span id="headerCounts" style="font-size:12px;white-space:nowrap"></span><button onclick="openProjects()">Projecten</button><button onclick="openInventoryRegisters()">Inventarisregisters</button><button onclick="showPages()">Pagina's</button><button onclick="showDeeds()">Akten</button><button onclick="openQuickViewer()"><b>Snel JPG</b></button><button id="kgNavBtn" onclick="showKnowledgeGraph()" style="background:#1c6e8c;color:#fff;border:1px solid #6ec1e4;border-radius:4px;font-weight:bold;cursor:pointer" title="Interactieve Maritieme Kennisgraaf over alle 4 notarissen">Kennisgraaf</button><button id="erNavBtn" onclick="showEntityResolution()" style="background:#2d5a4c;color:#fff;border:1px solid #6bb89f;border-radius:4px;font-weight:bold;cursor:pointer" title="Naamkoppeling en triangulatie over alle 4 notarissen">Naamkoppeling</button><button onclick="prev()">◀</button><button onclick="next()">▶</button><span id="pos"></span><input id="jump" size="6" placeholder="scan"><button onclick="go()">Ga</button><select id="filter" onchange="loadList()"><option value="">Alle scans</option><option value="two">2-pagina scans</option></select><button onclick="toggleFilters()">Filters <span id="filterCount" style="display:none">0</span></button><button onclick="openDeepSeekSettings()">AI API</button><button onclick="openReports()"><b>Rapporten</b></button>
 <datalist id="dlInv"></datalist><datalist id="dlNotary"></datalist><datalist id="dlType"></datalist><datalist id="dlRubriek"></datalist><span class="grow"></span><span id="metaShort"></span><button onclick="openMeta()">Info</button><button onclick="openDetail()">Onderzoeken</button><button id="langToggleBtn" onclick="toggleAppLanguage()" style="margin-left:8px;font-weight:bold;cursor:pointer;background:#eef;color:#115;border:1px solid #77b;border-radius:4px;padding:3px 8px" title="Wissel interface taal / Switch interface language">EN | NL</button></header>
 <div id="deepSeekSettingsModal" style="display:none;position:fixed;inset:0;background:#0008;z-index:26000;align-items:center;justify-content:center"><div style="background:white;padding:18px;width:min(760px,92vw)"><h2>AI API</h2><p>Koppel hier het bestaande TXT-bestand met je API-sleutel. Alleen het pad wordt in het project opgeslagen; de sleutel zelf niet.</p><input id="deepSeekKeyFile" style="width:100%" placeholder="bijv. C:\Users\PC\Documents\deepseek_api_key.txt"><div id="deepSeekKeyState" style="margin:8px 0"></div><button onclick="saveDeepSeekSettings()">Opslaan</button> <button onclick="deepSeekSettingsModal.style.display='none'">Sluiten</button></div></div>
 <div id="filterPopup">
@@ -759,7 +759,7 @@ function sel(r){document.querySelectorAll('.poly').forEach(x=>x.classList.remove
 }
 
 let deeds=[],inventoryDeeds=[],languageProjectMode=false,deedSort='deed_no',deedAsc=true,deedMode=null,allIds=null;let pendingSearchHit=null;
-function showPages(){if(window.graphView)graphView.style.display='none';deedView.style.display='none';pageView.style.display='grid';requestAnimationFrame(restorePageSplit)}
+function showPages(){if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';deedView.style.display='none';pageView.style.display='grid';requestAnimationFrame(restorePageSplit)}
 function lockUI(msg='Akten opnieuw berekenen…'){busyOverlay.style.display='flex';busyText.textContent=msg;busyWorkers.innerHTML='';let h=document.getElementById('busyRebuildHelp');if(h)h.style.display=''}
 function unlockUI(){busyOverlay.style.display='none';busyWorkers.innerHTML=''}
 async function togglePatchMenu(e){
@@ -934,7 +934,7 @@ function datePartsHighlight(text,dayRaw,monthRaw){
 }
 function monthSourceInfo(x){let r=String(x.source_month_raw||'').trim(),o=String(x.source_month_origin||'').trim();return r?`<div style="font-size:10px;color:#176b2c;margin-top:2px" title="Maandbron">${esc(r)} · ${esc(o||'bron')}</div>`:''}
 async function showDeeds(){
- if(window.graphView)graphView.style.display='none';pageView.style.display='none';deedView.style.display='block';
+ if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';pageView.style.display='none';deedView.style.display='block';
  try{
   let iz=await (await fetch('/api/inventory-ids')).json(),cur=deedSearchInv.value;
   deedSearchInv.innerHTML='<option value="">Alle inventarisnummers</option>'+((iz.inventory_ids||[]).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(''));
@@ -1442,7 +1442,7 @@ async function enterDeedPage(pageId,deedNo,fromDetail=false,explicitInv=null){
  // Gebruik de aktepagina's voor pijltjes, maar laad ze in de gewone Pagina's-layout.
  ids=x.page_ids.map(id=>({id:id}));
  deedMode={no:deedNo,inventory:inv,original:allIds,fromDetail:fromDetail};
- if(window.graphView)graphView.style.display='none';deedModal.style.display='none';deedView.style.display='none';
+ if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';deedModal.style.display='none';deedView.style.display='none';
  forceNormalPageLayout();
  let target=pageId||ids[0].id;
  await load(target);
@@ -2427,6 +2427,7 @@ document.getElementById('kgLegend')?.addEventListener('click', e => {
 async function showKnowledgeGraph(){
   if(window.pageView) pageView.style.display='none';
   if(window.deedView) deedView.style.display='none';
+  if(window.erView) erView.style.display='none';
   if(window.projectBox) projectBox.style.display='none';
   const gv = document.getElementById('graphView');
   gv.style.display = 'grid';
@@ -3282,8 +3283,539 @@ if(typeof applyAppLanguage === 'function'){
   applyAppLanguage = function(lang){
     _baseApplyAppLang(lang);
     applyKgLanguage();
+    if(typeof applyErLanguage === 'function') applyErLanguage();
   };
 }
 applyKgLanguage();
+</script>
+
+<style id="erStyles">
+#erView{display:none;flex-direction:column;height:calc(100vh - 72px);gap:8px;padding:10px;background:#e6ebf1;box-sizing:border-box;font-family:Arial,sans-serif}
+#erTopBar{background:#fff;border:1px solid #c5cdd6;border-radius:6px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#erKpiRow{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:8px}
+.erKpiCard{background:#fff;border:1px solid #c5cdd6;border-left:5px solid #64748b;border-radius:6px;padding:9px 12px;cursor:pointer;transition:transform .08s,box-shadow .12s}
+.erKpiCard:hover{box-shadow:0 3px 10px rgba(15,44,76,.1);transform:translateY(-1px)}
+.erKpiCard.active{background:#f0f7ff;border-color:#0284c7;box-shadow:0 0 0 1px #0284c7}
+.erKpiVal{font-size:20px;font-weight:800;color:#0f2c4c}
+.erKpiLbl{font-size:12px;font-weight:700;color:#334155;margin-top:2px}
+.erKpiSub{font-size:11.5px;color:#64748b;margin-top:2px}
+#erFilterBar{background:#fff;border:1px solid #c5cdd6;border-radius:6px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#erFilterBar select,#erFilterBar input{padding:6px 8px;border:1px solid #aab4be;border-radius:4px;font-size:13px}
+#erMainGrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,0.9fr);gap:8px}
+#erTableWrap{background:#fff;border:1px solid #c5cdd6;border-radius:6px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#erTableScroll{flex:1;overflow:auto}
+#erTable{width:100%;border-collapse:collapse;font-size:13px}
+#erTable th{position:sticky;top:0;background:#182433;color:#fff;text-align:left;padding:8px 10px;font-size:12px;z-index:2}
+#erTable td{padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+#erTable tr{cursor:pointer}
+#erTable tr:hover{background:#f1f5f9}
+#erTable tr.erRowSel{background:#e0f2fe}
+#erPager{padding:7px 12px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
+#erInspectorWrap{background:#fff;border:1px solid #c5cdd6;border-radius:6px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#erInspectorHead{padding:10px 12px;background:#182433;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+#erInspectorBody{flex:1;overflow:auto;padding:12px;font-size:13px;line-height:1.45}
+.erBadge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.erB_auto{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.erB_review{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.erB_approved{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+.erB_rejected,.erB_sep{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.erBarTrack{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin-top:4px}
+.erBarFill{height:100%;border-radius:4px}
+.erTag{display:inline-block;background:#eef4fa;border:1px solid #bcd0e5;color:#103454;border-radius:4px;padding:2px 7px;margin:2px 4px 2px 0;font-size:12px}
+.erTagWarn{background:#fff1f2;border-color:#fda4af;color:#9f1239;font-weight:700}
+.erDeedBtn{display:block;width:100%;text-align:left;padding:7px 9px;margin:4px 0;background:#f8fafc;border:1px solid #cbd5e1;border-radius:5px;cursor:pointer;font-size:12.5px}
+.erDeedBtn:hover{background:#e0f2fe;border-color:#0284c7}
+@media(max-width:1100px){#erKpiRow{grid-template-columns:1fr 1fr}#erMainGrid{grid-template-columns:1fr}}
+</style>
+
+<div id="erView">
+ <div id="erTopBar">
+  <div>
+   <div id="erTitle" style="font-size:16px;font-weight:800;color:#0f2c4c">Probabilistische Naamkoppeling &amp; Graaftriangulatie</div>
+   <div id="erSubTitle" style="font-size:12.5px;color:#475569;margin-top:2px">Automatisch bevestigd bij score >= 80% of >= 3 onafhankelijke datapunten · Twijfelgevallen (55–79% of conflict) worden duidelijk gemarkeerd voor controle</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+   <span id="erActionStatus" style="font-size:12.5px;color:#334155"></span>
+   <button id="erRunBtn" class="kgBtn" onclick="erRunMatcher()">Herbereken matches</button>
+   <button id="erApplyBtn" class="kgBtn kgBtnPrimary" onclick="erApplyToGraph()">Pas koppelingen toe op Kennisgraaf</button>
+  </div>
+ </div>
+
+ <div id="erKpiRow">
+  <div class="erKpiCard" id="erCardAuto" data-er-bucket="auto_confirmed" style="border-left-color:#16a34a" onclick="erSetBucket('auto_confirmed')">
+   <div class="erKpiVal" id="erValAuto">—</div>
+   <div class="erKpiLbl" id="erLblAuto">Automatisch bevestigd (&gt;= 80% / Triangulatie)</div>
+   <div class="erKpiSub" id="erSubAuto">Geen handmatige controle nodig</div>
+  </div>
+  <div class="erKpiCard active" id="erCardReview" data-er-bucket="needs_review" style="border-left-color:#d97706" onclick="erSetBucket('needs_review')">
+   <div class="erKpiVal" id="erValReview">—</div>
+   <div class="erKpiLbl" id="erLblReview">Controle gewenst (Twijfelgevallen)</div>
+   <div class="erKpiSub" id="erSubReview">Score 55–79% of datumconflict</div>
+  </div>
+  <div class="erKpiCard" id="erCardApproved" data-er-bucket="approved" style="border-left-color:#0284c7" onclick="erSetBucket('approved')">
+   <div class="erKpiVal" id="erValApproved">—</div>
+   <div class="erKpiLbl" id="erLblApproved">Handmatig goedgekeurd</div>
+   <div class="erKpiSub" id="erSubApproved">Toegevoegd aan actieve aliassen</div>
+  </div>
+  <div class="erKpiCard" id="erCardAliases" data-er-bucket="all_merged" style="border-left-color:#6366f1" onclick="erSetBucket('all_merged')">
+   <div class="erKpiVal" id="erValAliases">—</div>
+   <div class="erKpiLbl" id="erLblAliases">Actieve samengevoegde varianten</div>
+   <div class="erKpiSub" id="erSubAliases">Ruwe spellingen blijven bewaard</div>
+  </div>
+ </div>
+
+ <div id="erFilterBar">
+  <select id="erBucketSelect" onchange="erLoadPairs(0)">
+   <option value="needs_review">Controle gewenst (Twijfelgevallen)</option>
+   <option value="auto_confirmed">Automatisch bevestigd (All Good)</option>
+   <option value="approved">Handmatig goedgekeurd</option>
+   <option value="rejected">Handmatig afgewezen (Gescheiden)</option>
+   <option value="separate">Automatisch gescheiden (&lt; 55%)</option>
+   <option value="all">Alle opgeslagen paren</option>
+  </select>
+  <select id="erTypeSelect" onchange="erLoadPairs(0)">
+   <option value="all">Alle entiteitstypen</option>
+   <option value="Ship">Schepen</option>
+   <option value="Skipper">Schippers</option>
+   <option value="Location">Havens &amp; Plaatsen</option>
+   <option value="Person">Personen</option>
+  </select>
+  <input id="erSearchInput" type="text" placeholder="Zoek naam, regel of bewijs…" style="min-width:240px;flex:1;max-width:360px" onkeydown="if(event.key==='Enter')erLoadPairs(0)">
+  <button id="erSearchBtn" class="kgBtn kgBtnPrimary" onclick="erLoadPairs(0)">Filter</button>
+  <span id="erResultCount" style="font-size:12.5px;color:#475569;margin-left:auto"></span>
+ </div>
+
+ <div id="erMainGrid">
+  <div id="erTableWrap">
+   <div id="erTableScroll">
+    <table id="erTable">
+     <thead>
+      <tr>
+       <th id="erThScore" style="width:74px">Score</th>
+       <th id="erThType" style="width:82px">Type</th>
+       <th id="erThPair">Naam A &lt;-&gt; Naam B</th>
+       <th id="erThWhy">Onderbouwing &amp; Triangulatie</th>
+       <th id="erThStatus" style="width:155px">Status / Actie</th>
+      </tr>
+     </thead>
+     <tbody id="erTableBody"></tbody>
+    </table>
+   </div>
+   <div id="erPager">
+    <button id="erPrevBtn" class="kgBtn" onclick="erPage(-1)">Vorige</button>
+    <span id="erPageInfo">—</span>
+    <button id="erNextBtn" class="kgBtn" onclick="erPage(1)">Volgende</button>
+   </div>
+  </div>
+
+  <aside id="erInspectorWrap">
+   <div id="erInspectorHead">
+    <span id="erInspectorTitle">Bewijs &amp; Triangulatie-inspecteur</span>
+   </div>
+   <div id="erInspectorBody"></div>
+  </aside>
+ </div>
+</div>
+
+<script id="erEngineScript">
+// ============================================================================
+// Probabilistic Name Matching & Triangulation Workbench UI (Zero-Emoji)
+// ============================================================================
+const ER_I18N = {
+  nl: {
+    nav_btn: 'Naamkoppeling',
+    nav_title: 'Naamkoppeling en triangulatie over alle 4 notarissen',
+    title: 'Probabilistische Naamkoppeling & Graaftriangulatie',
+    sub: 'Automatisch bevestigd bij score >= 80% of >= 3 onafhankelijke datapunten · Twijfelgevallen (55-79% of conflict) worden duidelijk gemarkeerd voor menselijke controle',
+    run_btn: 'Herbereken matches',
+    apply_btn: 'Pas koppelingen toe op Kennisgraaf',
+    lbl_auto: 'Automatisch bevestigd (All Good)',
+    sub_auto: 'Score >= 80% of >= 3 datapunten',
+    lbl_review: 'Controle gewenst (Onzeker)',
+    sub_review: 'Kan menselijke controle gebruiken',
+    lbl_approved: 'Handmatig goedgekeurd',
+    sub_approved: 'Bevestigd door onderzoeker',
+    lbl_aliases: 'Actieve samengevoegde aliassen',
+    sub_aliases: 'Ruwe spellingen blijven op aktes bewaard',
+    b_review: 'Controle gewenst (Twijfelgevallen)',
+    b_auto: 'Automatisch bevestigd (All Good)',
+    b_app: 'Handmatig goedgekeurd',
+    b_rej: 'Handmatig gescheiden houden',
+    b_sep: 'Automatisch gescheiden (< 55%)',
+    b_all: 'Alle paren',
+    t_all: 'Alle entiteitstypen',
+    t_ship: 'Schepen',
+    t_skipper: 'Schippers',
+    t_loc: 'Havens & Plaatsen',
+    t_person: 'Personen',
+    search_ph: 'Zoek naam, regel of bewijs…',
+    btn_filter: 'Filter',
+    th_score: 'Score',
+    th_type: 'Type',
+    th_pair: 'Naamvariant A <-> Naamvariant B',
+    th_why: 'Regels & Triangulatie',
+    th_act: 'Status / Actie',
+    prev: 'Vorige',
+    next: 'Volgende',
+    insp_title: 'Bewijs & Triangulatie-inspecteur',
+    approve: 'Koppelen',
+    reject: 'Gescheiden',
+    reset: 'Herstel',
+    click_hint: 'Klik op een paar in de tabel om de score-opbouw, graaftriangulatie en originele aktescans te bekijken.',
+    score_name: 'Naam & Historische Regels',
+    score_graph: 'Graaftriangulatie',
+    score_pen: 'Conflict / Correctie',
+    score_tot: 'Totaalzekerheid',
+    rules_h: 'Toegepaste taalregels',
+    ev_h: 'Triangulatiebewijs uit graaf',
+    deeds_h: 'Bronaktes (klik om scan & transcriptie te openen)',
+    badge_auto: 'Auto-bevestigd',
+    badge_review: 'Controle gewenst',
+    badge_approved: 'Goedgekeurd',
+    badge_rejected: 'Gescheiden',
+    badge_sep: 'Gescheiden'
+  },
+  en: {
+    nav_btn: 'Name Matching',
+    nav_title: 'Probabilistic Name Matching and Graph Triangulation across all 4 notaries',
+    title: 'Probabilistic Name Matching & Graph Triangulation',
+    sub: 'Auto-confirmed at >= 80% confidence or >= 3 independent triangulated data points · Uncertain cases (55-79% or conflict) clearly flagged for human review',
+    run_btn: 'Re-run Matcher',
+    apply_btn: 'Apply Merges to Knowledge Graph',
+    lbl_auto: 'Auto-Confirmed (All Good)',
+    sub_auto: 'Score >= 80% or >= 3 data points',
+    lbl_review: 'Could Use Human Review',
+    sub_review: 'Flagged as uncertain edge cases',
+    lbl_approved: 'Human Approved',
+    sub_approved: 'Confirmed during review',
+    lbl_aliases: 'Active Canonical Aliases',
+    sub_aliases: 'Original spellings preserved on deed links',
+    b_review: 'Could Use Human Review (Uncertain)',
+    b_auto: 'Auto-Confirmed (All Good)',
+    b_app: 'Human Approved',
+    b_rej: 'Human Rejected (Keep Separate)',
+    b_sep: 'Auto-Kept Separate (< 55%)',
+    b_all: 'All Stored Pairs',
+    t_all: 'All Entity Types',
+    t_ship: 'Ships',
+    t_skipper: 'Skippers',
+    t_loc: 'Ports & Places',
+    t_person: 'Persons',
+    search_ph: 'Search name, rule or evidence…',
+    btn_filter: 'Filter',
+    th_score: 'Score',
+    th_type: 'Type',
+    th_pair: 'Variant A <-> Variant B',
+    th_why: 'Rules & Triangulation',
+    th_act: 'Decision / Action',
+    prev: 'Previous',
+    next: 'Next',
+    insp_title: 'Evidence & Triangulation Proof',
+    approve: 'Approve',
+    reject: 'Keep Separate',
+    reset: 'Reset',
+    click_hint: 'Select any candidate pair on the left to inspect its score breakdown, graph triangulation signals, and archival scans.',
+    score_name: 'Name & Historical Dutch Rules',
+    score_graph: 'Graph Triangulation Boost',
+    score_pen: 'Conflict / Distinct Guard',
+    score_tot: 'Combined Certainty',
+    rules_h: 'Normalization & Spelling Rules',
+    ev_h: 'Triangulation Signals Across Records',
+    deeds_h: 'Corroborating Deeds (click any deed to view scan)',
+    badge_auto: 'Auto-Confirmed',
+    badge_review: 'Needs Review',
+    badge_approved: 'Approved',
+    badge_rejected: 'Kept Separate',
+    badge_sep: 'Separate'
+  }
+};
+
+function erLang(){ return (typeof getActiveAppLanguage==='function' && getActiveAppLanguage()==='en') ? 'en' : 'nl'; }
+function erT(k){ const L=erLang(); return (ER_I18N[L] && ER_I18N[L][k]) || ER_I18N.nl[k] || k; }
+
+let erOffset = 0;
+const erLimit = 60;
+let erTotal = 0;
+let erRows = [];
+let erSelectedPairId = null;
+
+async function showEntityResolution(){
+  if(window.pageView) pageView.style.display='none';
+  if(window.deedView) deedView.style.display='none';
+  if(window.graphView) graphView.style.display='none';
+  if(window.projectBox) projectBox.style.display='none';
+  document.getElementById('erView').style.display='flex';
+  applyErLanguage();
+  await erRefreshAll();
+}
+
+async function erRefreshAll(){
+  await erLoadSummary();
+  await erLoadPairs(erOffset);
+}
+
+async function erLoadSummary(){
+  const L = erLang();
+  const fmt = n => Number(n||0).toLocaleString(L==='en'?'en-US':'nl-NL');
+  try{
+    const r = await fetch('/api/er/summary');
+    const z = await r.json();
+    if(!z.available){
+      document.getElementById('erValAuto').textContent = '0';
+      document.getElementById('erValReview').textContent = '0';
+      document.getElementById('erValApproved').textContent = '0';
+      document.getElementById('erValAliases').textContent = '0';
+      document.getElementById('erActionStatus').textContent = L==='en' ? 'Database not built yet — click Re-run Matcher' : 'Nog niet berekend — klik Herbereken matches';
+      return;
+    }
+    document.getElementById('erValAuto').textContent = fmt(z.auto_merged) + ` (${z.auto_pct}%)`;
+    document.getElementById('erValReview').textContent = fmt(z.pending_review);
+    document.getElementById('erValApproved').textContent = fmt(z.approved);
+    document.getElementById('erValAliases').textContent = fmt(z.aliases_total);
+    document.getElementById('erActionStatus').textContent = `${fmt(z.total_entities)} ${L==='en'?'entities':'entiteiten'} · ${z.duration_sec}s`;
+  }catch(e){
+    document.getElementById('erActionStatus').textContent = String(e);
+  }
+}
+
+function erSetBucket(bucket){
+  const sel = document.getElementById('erBucketSelect');
+  if(bucket === 'all_merged') sel.value = 'auto_confirmed';
+  else sel.value = bucket;
+  document.querySelectorAll('.erKpiCard').forEach(c => {
+    c.classList.toggle('active', c.dataset.erBucket === bucket);
+  });
+  erLoadPairs(0);
+}
+
+async function erLoadPairs(offset=0){
+  erOffset = Math.max(0, offset);
+  const bucket = document.getElementById('erBucketSelect').value;
+  const type = document.getElementById('erTypeSelect').value;
+  const q = document.getElementById('erSearchInput').value.trim();
+  const qs = new URLSearchParams({ bucket, type, q, limit: String(erLimit), offset: String(erOffset) });
+  try{
+    const r = await fetch('/api/er/pairs?' + qs.toString());
+    const z = await r.json();
+    erRows = z.rows || [];
+    erTotal = z.total || 0;
+    erRenderTable();
+    if(erRows.length && (!erSelectedPairId || !erRows.some(x => x.pair_id === erSelectedPairId))){
+      erSelectPair(erRows[0].pair_id);
+    }else if(!erRows.length){
+      erSelectedPairId = null;
+      document.getElementById('erInspectorBody').innerHTML = `<p style="color:#64748b">${kgEsc(erT('click_hint'))}</p>`;
+    }
+  }catch(e){
+    document.getElementById('erTableBody').innerHTML = `<tr><td colspan="5">${kgEsc(e)}</td></tr>`;
+  }
+}
+
+function erPage(delta){
+  const next = erOffset + delta * erLimit;
+  if(next < 0 || next >= erTotal) return;
+  erLoadPairs(next);
+}
+
+function erStatusBadge(row){
+  if(row.status === 'auto_merged') return `<span class="erBadge erB_auto">${kgEsc(erT('badge_auto'))}</span>`;
+  if(row.status === 'pending_review') return `<span class="erBadge erB_review">${kgEsc(erT('badge_review'))}</span>`;
+  if(row.status === 'approved') return `<span class="erBadge erB_approved">${kgEsc(erT('badge_approved'))}</span>`;
+  if(row.status === 'rejected') return `<span class="erBadge erB_rejected">${kgEsc(erT('badge_rejected'))}</span>`;
+  return `<span class="erBadge erB_sep">${kgEsc(erT('badge_sep'))}</span>`;
+}
+
+function erRenderTable(){
+  const L = erLang();
+  const tbody = document.getElementById('erTableBody');
+  document.getElementById('erResultCount').textContent = `${erTotal.toLocaleString(L==='en'?'en-US':'nl-NL')} ${L==='en'?'pairs':'paren'}`;
+  const start = erTotal ? (erOffset + 1) : 0;
+  const end = Math.min(erTotal, erOffset + erRows.length);
+  document.getElementById('erPageInfo').textContent = `${start}–${end} / ${erTotal}`;
+  document.getElementById('erPrevBtn').disabled = (erOffset <= 0);
+  document.getElementById('erNextBtn').disabled = (erOffset + erLimit >= erTotal);
+
+  if(!erRows.length){
+    tbody.innerHTML = `<tr><td colspan="5" style="padding:20px;color:#64748b;text-align:center">${L==='en'?'No candidate pairs in this filter.':'Geen kandidaatparen in deze selectie.'}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = erRows.map(row => {
+    const scColor = row.total_score >= 80 && !row.has_conflict ? '#166534' : (row.total_score >= 55 ? '#92400e' : '#475569');
+    const scBg = row.total_score >= 80 && !row.has_conflict ? '#dcfce7' : (row.total_score >= 55 ? '#fef3c7' : '#f1f5f9');
+    const whyParts = [...(row.rules||[]).slice(0,2), ...(row.evidence||[]).slice(0,2)];
+    const selCls = row.pair_id === erSelectedPairId ? ' class="erRowSel"' : '';
+    const actBtns = (row.status === 'pending_review')
+      ? `<button class="kgBtn" style="padding:3px 7px;font-size:11.5px;background:#e0f2fe;border-color:#0284c7" onclick="event.stopPropagation();erDecide(${row.pair_id},'approved')">${kgEsc(erT('approve'))}</button> <button class="kgBtn" style="padding:3px 7px;font-size:11.5px" onclick="event.stopPropagation();erDecide(${row.pair_id},'rejected')">${kgEsc(erT('reject'))}</button>`
+      : `<button class="kgBtn" style="padding:3px 7px;font-size:11.5px" onclick="event.stopPropagation();erDecide(${row.pair_id},'reset')">${kgEsc(erT('reset'))}</button>`;
+    return `<tr${selCls} onclick="erSelectPair(${row.pair_id})">
+      <td><span style="display:inline-block;padding:3px 8px;border-radius:4px;font-weight:800;background:${scBg};color:${scColor}">${row.total_score}%</span>${row.triangulation_count>=3?`<div style="font-size:11px;color:#0f766e;font-weight:700;margin-top:2px">${row.triangulation_count} signals</div>`:''}</td>
+      <td><b>${kgEsc(row.entity_type)}</b></td>
+      <td><b>${kgEsc(row.name_a)}</b> <small style="color:#64748b">(${row.mentions_a}x)</small><br><span style="color:#0284c7;font-weight:700">&lt;-&gt;</span> <b>${kgEsc(row.name_b)}</b> <small style="color:#64748b">(${row.mentions_b}x)</small></td>
+      <td style="font-size:12px;color:#334155">${whyParts.map(x=>kgEsc(x)).join(' · ') || 'Fuzzy similarity'}</td>
+      <td><div style="margin-bottom:4px">${erStatusBadge(row)}</div><div>${actBtns}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+async function erSelectPair(pairId){
+  erSelectedPairId = pairId;
+  erRenderTable();
+  const body = document.getElementById('erInspectorBody');
+  try{
+    const r = await fetch('/api/er/pair-detail?pair_id=' + encodeURIComponent(pairId));
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    const L = erLang();
+    const namePts = d.name_score + d.rule_bonus;
+    const renderDeedBtns = (list, label) => {
+      if(!list || !list.length) return `<div style="color:#64748b;font-size:12px">${kgEsc(label)}: —</div>`;
+      return `<div style="margin-top:6px"><b style="font-size:12px;color:#0f2c4c">${kgEsc(label)}</b>` +
+        list.map(x => `<button class="erDeedBtn" onclick="openErDeedScan('${kgEsc(x.deed_id)}')"><b>${kgEsc(x.deed_id)}</b> · Notaris ${kgEsc(x.notary_no)} (${x.year||'?'})<br><span style="color:#475569">${kgEsc((x.summary||'').slice(0,115))}</span></button>`).join('') + `</div>`;
+    };
+    body.innerHTML = `
+      <div class="kgCard" style="background:#f8fafc">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span style="font-size:11.5px;font-weight:700;color:#475569;text-transform:uppercase">${kgEsc(d.entity_type)}</span>
+          ${erStatusBadge(d)}
+        </div>
+        <div style="font-size:15px;font-weight:800;color:#0f172a;margin:6px 0 4px">${kgEsc(d.name_a)} <span style="color:#0284c7">&lt;-&gt;</span> ${kgEsc(d.name_b)}</div>
+        <div style="font-size:12.5px;color:#334155">${L==='en'?'Canonical label if merged:':'Voorkeursnaam bij samenvoegen:'} <b>${kgEsc(d.canonical_name)}</b></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="kgBtn kgBtnPrimary" onclick="erDecide(${d.pair_id},'approved')">${kgEsc(erT('approve'))}</button>
+          <button class="kgBtn" onclick="erDecide(${d.pair_id},'rejected')">${kgEsc(erT('reject'))}</button>
+          <button class="kgBtn" onclick="erDecide(${d.pair_id},'reset')">${kgEsc(erT('reset'))}</button>
+        </div>
+      </div>
+
+      <div class="kgCard">
+        <div style="display:flex;justify-content:space-between"><b>${kgEsc(erT('score_tot'))}</b><b>${d.total_score}% (${d.triangulation_count} ${L==='en'?'triangulated signals':'datapunten'})</b></div>
+        <div class="erBarTrack"><div class="erBarFill" style="width:${d.total_score}%;background:${d.total_score>=80&&!d.has_conflict?'#16a34a':'#d97706'}"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12px">
+          <div><b>${kgEsc(erT('score_name'))}:</b> +${namePts} pts</div>
+          <div><b>${kgEsc(erT('score_graph'))}:</b> +${d.graph_score} pts</div>
+        </div>
+        ${d.penalty ? `<div style="margin-top:6px;color:#be123c;font-size:12px;font-weight:700">${kgEsc(erT('score_pen'))}: -${d.penalty} pts</div>` : ''}
+      </div>
+
+      <div class="kgCard">
+        <b>${kgEsc(erT('rules_h'))}</b>
+        <div style="margin-top:6px">${(d.rules||[]).length ? d.rules.map(r=>`<span class="erTag">${kgEsc(r)}</span>`).join('') : '<span style="color:#64748b">—</span>'}</div>
+        <b style="display:block;margin-top:10px">${kgEsc(erT('ev_h'))}</b>
+        <div style="margin-top:6px">${(d.evidence||[]).length ? d.evidence.map(ev=>`<span class="erTag${ev.startsWith('CONFLICT')?' erTagWarn':''}">${kgEsc(ev)}</span>`).join('') : '<span style="color:#64748b">—</span>'}</div>
+      </div>
+
+      <div class="kgCard">
+        <b>${kgEsc(erT('deeds_h'))}</b>
+        ${renderDeedBtns(d.deeds_a, d.name_a)}
+        ${renderDeedBtns(d.deeds_b, d.name_b)}
+      </div>
+    `;
+  }catch(e){
+    body.innerHTML = `<span style="color:#b91c1c">${kgEsc(e)}</span>`;
+  }
+}
+
+async function openErDeedScan(deedId){
+  try{
+    const r = await fetch('/api/graph/deed-preview?id=' + encodeURIComponent(deedId));
+    const z = await r.json();
+    if(!r.ok) throw new Error(z.error || ('HTTP ' + r.status));
+    kgCurrentDeedPreview = z;
+    openKgDeedReader();
+  }catch(e){
+    alert(String(e));
+  }
+}
+
+async function erDecide(pairId, decision){
+  try{
+    const r = await fetch('/api/er/decision', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ pair_id: pairId, decision })
+    });
+    const z = await r.json();
+    if(!r.ok) throw new Error(z.error || ('HTTP ' + r.status));
+    await erRefreshAll();
+  }catch(e){
+    alert(String(e));
+  }
+}
+
+async function erRunMatcher(){
+  const L = erLang();
+  const st = document.getElementById('erActionStatus');
+  st.textContent = L==='en' ? 'Running matcher across 4 databases…' : 'Matches herberekenen over alle 4 databases…';
+  try{
+    const r = await fetch('/api/er/run', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+    const z = await r.json();
+    if(!r.ok) throw new Error(z.error || ('HTTP ' + r.status));
+    await erRefreshAll();
+  }catch(e){
+    st.textContent = String(e);
+  }
+}
+
+async function erApplyToGraph(){
+  const L = erLang();
+  const st = document.getElementById('erActionStatus');
+  st.textContent = L==='en' ? 'Rebuilding Kuzu Knowledge Graph with confirmed merges…' : 'Kennisgraaf opnieuw opbouwen met bevestigde koppelingen…';
+  try{
+    const r = await fetch('/api/er/apply-to-graph', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+    const z = await r.json();
+    if(!r.ok) throw new Error(z.error || ('HTTP ' + r.status));
+    kgStatsData = null;
+    kgNodes = [];
+    kgNodeMap.clear();
+    kgEdges = [];
+    kgEdgeSet.clear();
+    const ships = z.graph_stats?.counts?.ships ?? '';
+    st.textContent = L==='en' ? `Knowledge Graph rebuilt (${z.duration_sec}s · ${ships} unique ships)` : `Kennisgraaf bijgewerkt (${z.duration_sec}s · ${ships} unieke schepen)`;
+  }catch(e){
+    st.textContent = String(e);
+  }
+}
+
+function applyErLanguage(){
+  const btn = document.getElementById('erNavBtn');
+  if(btn){ btn.textContent = erT('nav_btn'); btn.title = erT('nav_title'); }
+  const setTxt = (id, k) => { const el=document.getElementById(id); if(el) el.textContent = erT(k); };
+  setTxt('erTitle','title'); setTxt('erSubTitle','sub');
+  setTxt('erRunBtn','run_btn'); setTxt('erApplyBtn','apply_btn');
+  setTxt('erLblAuto','lbl_auto'); setTxt('erSubAuto','sub_auto');
+  setTxt('erLblReview','lbl_review'); setTxt('erSubReview','sub_review');
+  setTxt('erLblApproved','lbl_approved'); setTxt('erSubApproved','sub_approved');
+  setTxt('erLblAliases','lbl_aliases'); setTxt('erSubAliases','sub_aliases');
+  setTxt('erSearchBtn','btn_filter');
+  setTxt('erThScore','th_score'); setTxt('erThType','th_type'); setTxt('erThPair','th_pair');
+  setTxt('erThWhy','th_why'); setTxt('erThStatus','th_act');
+  setTxt('erPrevBtn','prev'); setTxt('erNextBtn','next');
+  setTxt('erInspectorTitle','insp_title');
+  const si = document.getElementById('erSearchInput'); if(si) si.placeholder = erT('search_ph');
+  const bs = document.getElementById('erBucketSelect');
+  if(bs && bs.options.length >= 6){
+    bs.options[0].text = erT('b_review');
+    bs.options[1].text = erT('b_auto');
+    bs.options[2].text = erT('b_app');
+    bs.options[3].text = erT('b_rej');
+    bs.options[4].text = erT('b_sep');
+    bs.options[5].text = erT('b_all');
+  }
+  const ts = document.getElementById('erTypeSelect');
+  if(ts && ts.options.length >= 5){
+    ts.options[0].text = erT('t_all');
+    ts.options[1].text = erT('t_ship');
+    ts.options[2].text = erT('t_skipper');
+    ts.options[3].text = erT('t_loc');
+    ts.options[4].text = erT('t_person');
+  }
+  const ev = document.getElementById('erView');
+  if(ev && ev.style.display !== 'none'){
+    erLoadSummary();
+    erRenderTable();
+    if(erSelectedPairId) erSelectPair(erSelectedPairId);
+  }
+}
+applyErLanguage();
 </script>
 </body></html>

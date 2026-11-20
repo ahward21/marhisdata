@@ -5,6 +5,9 @@ projecten/*
 *.db-shm
 *.db-wal
 *.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite.tmp
 !datum_kennisbank.sqlite
 *.kuzu
 *.kuzu.wal

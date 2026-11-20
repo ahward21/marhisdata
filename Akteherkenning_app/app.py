@@ -4779,6 +4779,38 @@ def kg_api_deed_scan(notary_no, jpg_name, maxw=900):
   except Exception:pass
   return data
 
+# ==============================================================================
+# PROBABILISTIC NAME MATCHING & TRIANGULATION (ENTITY RESOLUTION) API
+# ==============================================================================
+_ER_LOCK=threading.RLock()
+
+def _load_er_module():
+ """Importeer entity_resolution.py vanuit de hoofdmap zonder vaste schijfletter."""
+ import importlib,sys
+ er_dir=str(ROOT)
+ if er_dir not in sys.path:sys.path.insert(0,er_dir)
+ if 'entity_resolution' in sys.modules:
+  return sys.modules['entity_resolution']
+ return importlib.import_module('entity_resolution')
+
+def er_apply_to_graph():
+ """Herbouw Kùzu kennisgraaf met bevestigde en goedgekeurde naam-aliassen."""
+ import importlib,sys
+ er_dir=str(ROOT)
+ if er_dir not in sys.path:sys.path.insert(0,er_dir)
+ with _ER_LOCK:
+  with _KUZU_LOCK:
+   if 'ingest_kuzu_graph' in sys.modules:
+    ing=importlib.reload(sys.modules['ingest_kuzu_graph'])
+   else:
+    ing=importlib.import_module('ingest_kuzu_graph')
+   t0=time.time()
+   ing.run_ingestion()
+   _KG_STATS_CACHE['mtime']=None
+   _KG_STATS_CACHE['data']=None
+   stats=kg_api_stats()
+   return {'ok':True,'duration_sec':round(time.time()-t0,2),'graph_stats':stats}
+
 class H(BaseHTTPRequestHandler):
  def out(self,b,t='text/html; charset=utf-8',code=200,cache=False):
   self.send_response(code);self.send_header('Content-Type',t)
@@ -4832,6 +4864,32 @@ class H(BaseHTTPRequestHandler):
     data=kg_api_deed_scan(nno,jname,mw)
     return self.out(data,'image/jpeg',cache=True) if data is not None else self.out(b'not found','text/plain',404)
    except Exception as e:return self.out(('scan fout: '+str(e)).encode(),'text/plain',500)
+  if u.path=='/api/er/summary':
+   try:
+    er=_load_er_module()
+    with _ER_LOCK:res=er.get_er_summary(ROOT)
+    return self.out(json.dumps(res,ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'available':False,'error':str(e)},ensure_ascii=False).encode(),'application/json',500)
+  if u.path=='/api/er/pairs':
+   try:
+    er=_load_er_module()
+    etype=q.get('type',['all'])[0].strip()
+    bucket=q.get('bucket',['needs_review'])[0].strip()
+    term=q.get('q',[''])[0]
+    min_sc=int(q.get('min_score',['0'])[0] or 0)
+    lim=int(q.get('limit',['80'])[0] or 80)
+    off=int(q.get('offset',['0'])[0] or 0)
+    with _ER_LOCK:res=er.query_er_pairs(ROOT,entity_type=etype,bucket=bucket,q=term,min_score=min_sc,limit=lim,offset=off)
+    return self.out(json.dumps(res,ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'available':False,'error':str(e)},ensure_ascii=False).encode(),'application/json',400)
+  if u.path=='/api/er/pair-detail':
+   try:
+    er=_load_er_module()
+    pid=int(q.get('pair_id',['0'])[0] or 0)
+    with _ER_LOCK:res=er.get_er_pair_detail(pid,ROOT)
+    if res is None:return self.out(json.dumps({'error':'Pair niet gevonden'}).encode(),'application/json',404)
+    return self.out(json.dumps(res,ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'error':str(e)},ensure_ascii=False).encode(),'application/json',400)
   if u.path=='/api/app-version':return self.out(json.dumps({'version':'29.345','port':self.server.server_address[1],'session_id':SESSION_ID,'pid':os.getpid()}).encode(),'application/json')
   if u.path=='/api/reports':
    c=con();vr=c.execute('select variant_id,title,base_report from report_variants order by title collate nocase').fetchall();c.close();items=[{'id':k,'title':v[0],'base':k,'custom':False} for k,v in REPORT_DEFS.items()]+[{'id':x[0],'title':x[1],'base':x[2],'custom':True} for x in vr];return self.out(json.dumps({'reports':items},ensure_ascii=False).encode(),'application/json')
@@ -5752,6 +5810,26 @@ class H(BaseHTTPRequestHandler):
   finally:_project_request_exit(False)
  def _do_POST_impl(self):
   u=urlparse(self.path);n=int(self.headers.get('Content-Length','0'));d=json.loads(self.rfile.read(n) or b'{}')
+  if u.path=='/api/er/decision':
+   try:
+    er=_load_er_module()
+    pid=int(d.get('pair_id') or 0)
+    dec=str(d.get('decision') or '').strip()
+    note=str(d.get('note') or '')
+    with _ER_LOCK:res=er.set_er_decision(pid,dec,note,ROOT)
+    return self.out(json.dumps(res,ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'error':str(e)},ensure_ascii=False).encode(),'application/json',400)
+  if u.path=='/api/er/run':
+   try:
+    er=_load_er_module()
+    with _ER_LOCK:stats=er.run_entity_resolution(ROOT)
+    return self.out(json.dumps({'ok':True,'stats':stats},ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'error':str(e)},ensure_ascii=False).encode(),'application/json',500)
+  if u.path=='/api/er/apply-to-graph':
+   try:
+    res=er_apply_to_graph()
+    return self.out(json.dumps(res,ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'error':str(e)},ensure_ascii=False).encode(),'application/json',500)
   if u.path=='/api/report-settings':
    try:
     kind=str(d.get('report') or '').strip();settings=d.get('settings') or {}
