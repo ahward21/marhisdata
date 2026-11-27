@@ -18,12 +18,22 @@ Decision Gate:
   - KEPT SEPARATE:
       total_score < 55
 
+House rules (deterministic, see "House Merge Rules" below) merge a pair regardless of score:
+  1. same words in a different order, 2. repeated letters, 3. dotted/colon abbreviation,
+  4. one writing error (weighted cost <= 1.0).
+Rare variants: a 1-3x spelling close to a 20x+ name in the same notary/period merges
+(misread titles, shortened words and particles tolerated).
+Safeguards hold a pair for review (score shown in the 55-70 band) when it would chain two unlike
+groups, an abbreviation is ambiguous, or the mentions conflict in time. Review pairs whose two
+names already ended up in the same group are closed automatically.
+
 Stores non-destructive results and human review overrides in:
   <BASE_DIR>/entity_resolution.sqlite
 so ingest_kuzu_graph.py preserves raw archival spellings on deed edges while
 merging confirmed aliases cleanly in the Kùzu Knowledge Graph.
 """
 
+import bisect
 import collections
 import csv
 import datetime
@@ -192,6 +202,12 @@ _RE_ARTICLES = re.compile(
     re.IGNORECASE,
 )
 
+# Notarial titles after a name ("Vincent Swanenburgh Nots. publ. &tc.") are not part of the name
+_RE_TRAIL_TITLE = re.compile(
+    r"(?:\s+(?:nots?|notaris|notarius|notaire|notarys|pub|publ|publicus|publique|&c|&tc|&|etc|tc|en))+$",
+    re.IGNORECASE,
+)
+
 _RE_TRAIL_LOC = re.compile(r"(?:,\s*nederland|\(nederland\)|\s+dezer\s+stede)$", re.IGNORECASE)
 
 
@@ -305,6 +321,12 @@ def normalize_entity(raw_name, entity_type):
                     rules.append(f"strip_prep('{m2.group(0).strip()}')")
                     s = s[m2.end():].strip()
 
+    if entity_type in ("Skipper", "Person"):
+        trimmed = _RE_TRAIL_TITLE.sub("", s).strip()
+        if trimmed != s and len(trimmed) >= 3:
+            rules.append("strip_trailing_title")
+            s = trimmed
+
     no_prep = s
 
     # Strip leading Dutch articles ('t, het, de, den, d') -> no_prefix
@@ -329,7 +351,22 @@ def normalize_entity(raw_name, entity_type):
     collapsed = "".join(folded_tokens) if folded_tokens else no_prefix.replace(" ", "")
     phon = _phonetic_key(collapsed)
 
+    # Dot-preserving tokens of the same (prefix-stripped) name, for house rule 3 (abbreviations like "Corn.").
+    # The clean form drops dots, so tokenize the raw text the same way but keep them, then line it up.
+    # 17th-century scribes abbreviate with ':' as often as '.' ("Vin: Swanenburgh"), so both count
+    dot_src = re.sub(r"[,;!?()\[\]{}\"“”`]+", " ", _strip_accents(raw).lower().replace(":", ".").replace(".", ". "))
+    dot_all = [t for t in dot_src.split() if t.strip(".")]
+    clean_toks, np_toks = clean_base.split(), no_prefix.split()
+    dotted = np_toks
+    if [t.rstrip(".") for t in dot_all] == clean_toks and np_toks:
+        for k in range(len(clean_toks) - len(np_toks) + 1):
+            if clean_toks[k:k + len(np_toks)] == np_toks:
+                dotted = dot_all[k:k + len(np_toks)]
+                break
+    dotted = [piece for t in dotted for piece in re.split(r"[-/]+", t) if piece.strip(".")]
+
     return {
+        "dotted": dotted,
         "raw": raw,
         "clean": clean_base,
         "no_prep": no_prep,
@@ -406,6 +443,409 @@ def edit_distance_bounded(a, b, max_dist=2):
             return max_dist + 1
         prev = curr
     return prev[lb]
+
+
+# ---------------------------------------------------------------------------
+# House Merge Rules (deterministic): when one fires, the pair merges
+# ---------------------------------------------------------------------------
+#   1. Same words, different order   De Vergulde Draeck / Vergulde Draeck De
+#   2. Repeated letters              Cattharina / Catharina (squash any letter repeated in a row)
+#   3. Abbreviation                  Corn. / Cornelis (short form has a dot and starts the long form)
+#   4. One writing error             weighted difference <= 1.0, where
+#        one letter changed 1.0 | one letter added or removed 1.0 | two letters swapped round 0.5
+#        a doubled letter added or removed 0.25 | a known lookalike letter 0.25
+#        (n/u, c/e, c/t, l/i, f/s, b/h, t/r, v/u) | one vowel for a different vowel 0.5
+#
+# Safeguards: a fired rule is held for human review (not auto-merged) when the two names are
+# > 25 years apart with nothing shared (the existing conflict check), or when an abbreviation
+# matches more than one different full name in the data (Corn. -> Cornelis AND Cornelia).
+# Rule 4 needs both names to have >= WRITING_ERROR_MIN_LETTERS letters, so very short names
+# (Jan / Jas) don't merge on one letter. Rule 3 needs >= ABBREV_MIN_STEM letters before the
+# dot; bare initials ("J.") stay with the existing initial-vs-full-name handling.
+
+WRITING_ERROR_BUDGET = 1.0
+WRITING_ERROR_MIN_LETTERS = 4
+ABBREV_MIN_STEM = 2
+_VOWELS = frozenset("aeiou")
+_LOOKALIKES = frozenset(frozenset(p) for p in ("nu", "ce", "ct", "li", "fs", "bh", "tr", "vu"))
+_EPS = 1e-9
+
+# (entity_type, raw_name) -> set of full words an abbreviation in that name matched (filled during blocking)
+_ABBREV_EXPANSIONS = {}
+_HOUSE_RULE_CACHE = {}
+
+# Chain guard: a house-rule-4 link may join two groups only if the groups' main names are within
+# CHAIN_GROUP_BUDGET of each other (two writing errors). Vuicent ~ Vincent (1.5) joins;
+# Naarden ~ Haarlem (3.0) is held for review.
+CHAIN_GROUP_BUDGET = 2.0
+
+# A pair a safeguard holds back is shown with a score inside the review band (55-79), never as 80-100%
+HELD_SCORE_MIN, HELD_SCORE_MAX = 55, 70
+
+
+def _held_score(penalty, total_score, rule_bonus):
+    """Clamp a held pair's score into the review band; the reduction is booked as penalty."""
+    if total_score > HELD_SCORE_MAX:
+        penalty += total_score - HELD_SCORE_MAX
+        total_score = HELD_SCORE_MAX
+    elif total_score < HELD_SCORE_MIN:
+        rule_bonus += HELD_SCORE_MIN - total_score
+        total_score = HELD_SCORE_MIN
+    return penalty, total_score, rule_bonus
+
+
+def _squash_repeats(s):
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def _letter_count(s):
+    return sum(ch.isalpha() for ch in s)
+
+
+def _sub_cost(x, y):
+    if x == y:
+        return 0.0
+    if frozenset((x, y)) in _LOOKALIKES:
+        return 0.25
+    if x in _VOWELS and y in _VOWELS:
+        return 0.5
+    return 1.0
+
+
+def _indel_costs(s):
+    """Cost of adding/removing each letter of s: 0.25 when it is one of a doubled pair, else 1.0."""
+    out = []
+    for i, c in enumerate(s):
+        doubled = c.isalpha() and ((i > 0 and s[i - 1] == c) or (i + 1 < len(s) and s[i + 1] == c))
+        out.append(0.25 if doubled else 1.0)
+    return out
+
+
+def writing_error_cost(a, b, budget=WRITING_ERROR_BUDGET):
+    """House rule 4: weighted Damerau (adjacent swap) distance from a to b.
+
+    Returns (cost, [explanation, ...]) when cost <= budget, else None.
+    """
+    if a == b:
+        return 0.0, []
+    la, lb = len(a), len(b)
+    if abs(la - lb) * 0.25 > budget + _EPS:
+        return None
+    band = int(budget / 0.25) + 1
+    inf = float("inf")
+    dcost, icost = _indel_costs(a), _indel_costs(b)
+    d = [[inf] * (lb + 1) for _ in range(la + 1)]
+    op = [[None] * (lb + 1) for _ in range(la + 1)]
+    d[0][0] = 0.0
+    for j in range(1, min(lb, band) + 1):
+        d[0][j] = d[0][j - 1] + icost[j - 1]
+        op[0][j] = "ins"
+    for i in range(1, la + 1):
+        if i <= band:
+            d[i][0] = d[i - 1][0] + dcost[i - 1]
+            op[i][0] = "del"
+        row_min = d[i][0]
+        ca = a[i - 1]
+        for j in range(max(1, i - band), min(lb, i + band) + 1):
+            cb = b[j - 1]
+            best, bop = d[i - 1][j - 1] + _sub_cost(ca, cb), "sub"
+            v = d[i - 1][j] + dcost[i - 1]
+            if v < best:
+                best, bop = v, "del"
+            v = d[i][j - 1] + icost[j - 1]
+            if v < best:
+                best, bop = v, "ins"
+            if i > 1 and j > 1 and ca != cb and ca == b[j - 2] and a[i - 2] == cb:
+                v = d[i - 2][j - 2] + 0.5
+                if v < best:
+                    best, bop = v, "swap"
+            d[i][j] = best
+            op[i][j] = bop
+            if best < row_min:
+                row_min = best
+        if row_min > budget + _EPS:
+            return None
+    total = d[la][lb]
+    if total > budget + _EPS:
+        return None
+
+    ops = []
+    i, j = la, lb
+    while i > 0 or j > 0:
+        kind = op[i][j]
+        if kind == "sub":
+            x, y = a[i - 1], b[j - 1]
+            c = _sub_cost(x, y)
+            if c:
+                label = "lookalike letter" if c == 0.25 else ("vowel changed" if c == 0.5 else "letter changed")
+                ops.append(f"{label} {x}->{y} ({c:g})")
+            i, j = i - 1, j - 1
+        elif kind == "del":
+            c = dcost[i - 1]
+            ops.append(f"{'doubled ' if c < 1 else ''}letter '{a[i - 1]}' removed ({c:g})")
+            i -= 1
+        elif kind == "ins":
+            c = icost[j - 1]
+            ops.append(f"{'doubled ' if c < 1 else ''}letter '{b[j - 1]}' added ({c:g})")
+            j -= 1
+        else:
+            ops.append(f"swapped {a[i - 2]}{a[i - 1]}->{b[j - 2]}{b[j - 1]} (0.5)")
+            i, j = i - 2, j - 2
+    ops.reverse()
+    return total, ops
+
+
+def _abbrev_match(ta, tb):
+    """House rule 3: same number of words; every word equal except where one side is a dotted
+    abbreviation that starts the other side's (longer, undotted) word. Returns [(side, abbrev, full)]."""
+    if not ta or len(ta) != len(tb):
+        return None
+    used = []
+    for x, y in zip(ta, tb):
+        xs, ys = x.rstrip("."), y.rstrip(".")
+        if xs == ys:
+            continue
+        if x.endswith(".") and not y.endswith(".") and len(xs) >= ABBREV_MIN_STEM and len(ys) > len(xs) and ys.startswith(xs):
+            used.append(("a", x, ys))
+        elif y.endswith(".") and not x.endswith(".") and len(ys) >= ABBREV_MIN_STEM and len(xs) > len(ys) and xs.startswith(ys):
+            used.append(("b", y, xs))
+        else:
+            return None
+    return used or None
+
+
+def _eval_house_rules(na, nb, etype):
+    pa, pb = na["no_prefix"], nb["no_prefix"]
+    if not pa or not pb or pa == pb or na["clean"] == nb["clean"]:
+        return None  # exact matches are already handled (and auto-merged) by the normal scorer
+
+    # Rule 2: squash letters repeated in a row
+    if _squash_repeats(pa) == _squash_repeats(pb):
+        return {"rules": ["house_rule_2_repeated_letters"],
+                "explain": f"HOUSE RULE 2 repeated letters: '{pa}' = '{pb}' once repeated letters are squashed"}
+
+    # Rule 1: same words in a different order (also after squashing repeats)
+    for xa, xb in ((na["clean"], nb["clean"]), (pa, pb)):
+        ta, tb = xa.split(), xb.split()
+        if len(ta) >= 2 and len(ta) == len(tb):
+            if sorted(ta) == sorted(tb):
+                return {"rules": ["house_rule_1_same_words_different_order"],
+                        "explain": f"HOUSE RULE 1 same words, different order: '{xa}' / '{xb}'"}
+            if sorted(map(_squash_repeats, ta)) == sorted(map(_squash_repeats, tb)):
+                return {"rules": ["house_rule_1_same_words_different_order", "house_rule_2_repeated_letters"],
+                        "explain": f"HOUSE RULES 1+2 same words in a different order once repeated letters are squashed: '{xa}' / '{xb}'"}
+
+    # Rule 3: abbreviation with a dot
+    ab = _abbrev_match(na["dotted"], nb["dotted"])
+    if ab:
+        desc = ", ".join(f"{abbr} = {full}" for _, abbr, full in ab)
+        return {"rules": ["house_rule_3_abbreviation"],
+                "explain": f"HOUSE RULE 3 abbreviation: {desc}",
+                "abbrev_sides": sorted({side for side, _, _ in ab})}
+
+    # Rule 4: one writing error within the 1.0 budget (also tried with the words sorted)
+    if min(_letter_count(pa), _letter_count(pb)) >= WRITING_ERROR_MIN_LETTERS:
+        res = writing_error_cost(pa, pb)
+        reordered = False
+        if res is None:
+            sa, sb = " ".join(sorted(pa.split())), " ".join(sorted(pb.split()))
+            if (sa, sb) != (pa, pb):
+                res = writing_error_cost(sa, sb)
+                reordered = res is not None
+        if res is not None:
+            cost, ops = res
+            rules = ["house_rule_4_one_writing_error"] + (["house_rule_1_same_words_different_order"] if reordered else [])
+            return {"rules": rules,
+                    "explain": f"HOUSE RULE 4 one writing error: cost {cost:g} <= {WRITING_ERROR_BUDGET:g} ({'; '.join(ops)})"
+                               + (" after putting the words in the same order" if reordered else "")}
+    return None
+
+
+def house_merge_rule(a, b):
+    """Return the house rule that merges profiles a and b (dict with rules/explain), or None."""
+    key = (a.entity_type, a.raw_name, b.raw_name) if a.raw_name < b.raw_name else (a.entity_type, b.raw_name, a.raw_name)
+    if key in _HOUSE_RULE_CACHE:
+        return _HOUSE_RULE_CACHE[key]
+    na, nb = (a.norm, b.norm) if a.raw_name < b.raw_name else (b.norm, a.norm)
+    res = _eval_house_rules(na, nb, a.entity_type)
+    if res and "abbrev_sides" in res:
+        first, second = (a, b) if a.raw_name < b.raw_name else (b, a)
+        res["abbrev_names"] = [first.raw_name if s == "a" else second.raw_name for s in res.pop("abbrev_sides")]
+    if res:
+        _HOUSE_RULE_CACHE[key] = res
+    return res
+
+
+# ---------------------------------------------------------------------------
+# Rare variant of a frequent name
+# ---------------------------------------------------------------------------
+# A spelling seen only 1-3 times that sits close to a name seen 20+ times (and >= 20x as often),
+# in the same notary's records or within 10 years, is an HTR misreading of that name:
+#   Vincentio Swanenburg (1x) ~ Vincent Swanenburgh (4728x), Willem banningoo (1x) ~ Willem Banningh (806x),
+#   Floris van de Winde (3x) ~ Floris van Winde (861x).
+# The allowed difference grows with name length: 2.0 (house-rule costs), up to 20% of the length, max 3.0.
+# Name particles (van, de, der, den, ter, ten, 't) are ignored. Not used for places: short place names
+# that differ by two letters are usually different places (Muiden / Huijden).
+RARE_VARIANT_MAX_MENTIONS = 3
+RARE_VARIANT_MIN_FREQUENT = 20
+RARE_VARIANT_MIN_RATIO = 20
+RARE_VARIANT_MAX_YEAR_GAP = 10
+RARE_VARIANT_TYPES = ("Person", "Skipper", "Ship")
+_NAME_PARTICLES = frozenset({"van", "de", "der", "den", "ter", "ten", "het", "'t", "t", "d'", "vande", "vander"})
+
+
+def _strip_particles(s):
+    toks = [t for t in s.split() if t not in _NAME_PARTICLES]
+    return " ".join(toks) if toks else s
+
+
+_TITLE_WORDS = ("nots", "not", "nts", "notaris", "notarius", "publ", "pub", "publicus", "etc", "ecc", "ec", "tc", "notsetc")
+
+
+def _strip_fuzzy_titles(s):
+    """Drop trailing tokens that are (misread) notarial titles, keeping at least two name words.
+    Only used for rare variants next to a frequent name, never as general normalization
+    (Bots is also a real surname)."""
+    toks = s.split()
+    removed = []
+    while len(toks) > 2:
+        t = toks[-1].strip("&.")
+        fuzzy = len(t) >= 3 and any(writing_error_cost(t, w, 1.0) is not None for w in _TITLE_WORDS if len(w) >= 3)
+        if not t or t in _TITLE_WORDS or fuzzy:
+            removed.append(toks.pop())
+            continue
+        break
+    return " ".join(toks), removed
+
+
+def _rare_variant_wordwise(rare, freq, budget):
+    """Word-by-word comparison that lets a rare name's word be a shortened form of the frequent
+    name's word: 'Vinrent Swanenb.' ~ 'Vincent Swanenburgh'. A shortened word (dotted, or undotted
+    with >= 6 letters covering >= 60% of the full word) costs only the writing errors in the part
+    that is there. Returns (cost, ops) within budget, else None."""
+    rt = [t for t in rare.norm["dotted"] if t.rstrip(".") not in _NAME_PARTICLES]
+    while len(rt) > 2:  # misread trailing titles
+        w = rt[-1].strip("&.")
+        if not w or w in _TITLE_WORDS or (len(w) >= 3 and any(writing_error_cost(w, x, 1.0) is not None for x in _TITLE_WORDS if len(x) >= 3)):
+            rt.pop()
+            continue
+        break
+    ft = [t for t in freq.norm["no_prefix"].split() if t not in _NAME_PARTICLES]
+    if len(rt) != len(ft) or len(rt) < 2:
+        return None
+    total, ops = 0.0, []
+    for r, f in zip(rt, ft):
+        stem = r.rstrip(".")
+        if not stem:
+            return None
+        shortened = len(stem) < len(f) and (
+            (r.endswith(".") and len(stem) >= 2) or (len(stem) >= 6 and len(stem) >= 0.6 * len(f))
+        )
+        if shortened:
+            res = writing_error_cost(stem, f[:len(stem)], WRITING_ERROR_BUDGET)
+            if res is None:
+                return None
+            ops.append(f"'{r}' is short for '{f}'")
+        else:
+            res = writing_error_cost(stem, f, budget - total)
+            if res is None:
+                return None
+        total += res[0]
+        ops.extend(res[1])
+        if total > budget + _EPS:
+            return None
+    # at least one word must be spelled out in full, so "Jo. Ja." can't match everything
+    if all(len(r.rstrip(".")) < len(f) for r, f in zip(rt, ft)):
+        return None
+    return total, ops
+
+
+def _rare_variant_match(a, b):
+    """Explanation string when the rarer of a/b looks like a misreading of the much more frequent one."""
+    if a.entity_type not in RARE_VARIANT_TYPES:
+        return None
+    rare, freq = (a, b) if a.mentions <= b.mentions else (b, a)
+    if (
+        rare.mentions > RARE_VARIANT_MAX_MENTIONS
+        or freq.mentions < RARE_VARIANT_MIN_FREQUENT
+        or freq.mentions < RARE_VARIANT_MIN_RATIO * max(1, rare.mentions)
+    ):
+        return None
+    sr, sf = rare.norm["no_prefix"], freq.norm["no_prefix"]
+    # Particles are ignored. When only one of the two names has a particle, the rest must be within one
+    # writing error: Vincent van Swanenburch ~ Vincent Swanenburgh (1.0) merges,
+    # Steven de Geer ~ Steven Gelre (1.5) does not.
+    pr, pf = any(t in _NAME_PARTICLES for t in sr.split()), any(t in _NAME_PARTICLES for t in sf.split())
+    sr, sf = _strip_particles(sr), _strip_particles(sf)
+    if not sr or not sf or min(_letter_count(sr), _letter_count(sf)) < 5:
+        return None
+    budget = min(3.0, max(2.0, 0.2 * max(len(sr), len(sf))))
+    if pr != pf:
+        budget = WRITING_ERROR_BUDGET
+    res = writing_error_cost(sr, sf, budget)
+    if res is None:
+        # Misread notarial titles trailing the rare name ("Vincent Swanenburg Bots", "... Aotaris", "... mts ecc.")
+        sr2, removed = _strip_fuzzy_titles(sr)
+        if removed:
+            res = writing_error_cost(sr2, sf, budget if pr != pf else min(3.0, max(2.0, 0.2 * max(len(sr2), len(sf)))))
+            if res is not None:
+                res = (res[0], res[1] + [f"misread title '{' '.join(reversed(removed))}' ignored"])
+    if res is None:
+        res = _rare_variant_wordwise(rare, freq, budget)
+    if res is None:
+        return None
+    cost, ops = res
+    return (
+        f"RARE VARIANT: '{rare.raw_name}' ({rare.mentions}x) is a {cost:g}-cost misreading of "
+        f"'{freq.raw_name}' ({freq.mentions}x)" + (f" ({'; '.join(ops)})" if ops else " (only name particles differ)")
+    )
+
+
+def _house_review_reason(house, etype):
+    """Why a fired house rule must still go to human review instead of auto-merging (or None)."""
+    for nm in house.get("abbrev_names", []):
+        counts = _ABBREV_EXPANSIONS.get((etype, nm), {})
+        groups = _distinct_word_groups(set(counts))
+        # Rank readings by how often they occur; rare one-off readings (HTR noise such as 'vincom')
+        # don't make an abbreviation ambiguous. A real alternative needs >= 3 mentions and
+        # >= 10% of the most common reading (Corn. -> Cornelis and Cornelia both common: ambiguous).
+        weights = sorted(((sum(counts[w] for w in g), g[0]) for g in groups), reverse=True)
+        if len(weights) > 1:
+            top = weights[0][0]
+            rivals = [w for m, w in weights[1:] if m >= 3 and m >= 0.10 * top]
+            if rivals:
+                return f"abbreviation in '{nm}' fits several different names: {' / '.join([weights[0][1]] + rivals[:4])}"
+    return None
+
+
+_WORD_GROUP_CACHE = {}
+
+
+def _distinct_word_groups(words):
+    """Group full words that are spelling variants of each other (rule 2 or rule 4 between them);
+    an abbreviation is only ambiguous when its expansions fall into more than one group."""
+    key = frozenset(words)
+    if key in _WORD_GROUP_CACHE:
+        return _WORD_GROUP_CACHE[key]
+    words = sorted(words)
+    parent = {w: w for w in words}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for i, x in enumerate(words):
+        for y in words[i + 1:]:
+            if _squash_repeats(x) == _squash_repeats(y) or writing_error_cost(x, y) is not None:
+                parent[find(y)] = find(x)
+    groups = collections.defaultdict(list)
+    for w in words:
+        groups[find(w)].append(w)
+    out = sorted(groups.values(), key=lambda g: g[0])
+    _WORD_GROUP_CACHE[key] = out
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -767,6 +1207,106 @@ def _generate_candidate_pairs(prof_map, etype):
                         if a.norm["collapsed"][:2] == b.norm["collapsed"][:2]:
                             add_pair(a, b)
 
+    # 3. House-rule blocking: make sure every pair the deterministic merge rules catch is compared.
+    #    Only pairs where a house rule actually fires are added here.
+    house_checked = set()
+
+    def add_if_house(a, b):
+        if a is b or a.raw_name == b.raw_name:
+            return
+        k = (a.raw_name, b.raw_name) if a.raw_name < b.raw_name else (b.raw_name, a.raw_name)
+        if k in house_checked or k in seen_pairs:
+            return
+        house_checked.add(k)
+        if house_merge_rule(a, b):
+            seen_pairs.add(k)
+
+    def uniq(bucket):
+        return list({id(p): p for p in bucket}.values())
+
+    by_word_set = collections.defaultdict(list)   # rules 1+2: same words in any order, repeats squashed
+    by_error_key = collections.defaultdict(list)  # rules 2+4: one-letter-deletion keys of a vowel-merged, squashed form
+    full_by_slot = collections.defaultdict(list)  # rule 3: other words fixed, one word open -> sorted full words
+    abbrev_slots = []
+    for p in items:
+        nm = p.norm
+        for src in (nm["clean"], nm["no_prefix"]):
+            toks = src.split()
+            if len(toks) >= 2:
+                by_word_set[" ".join(sorted(_squash_repeats(t) for t in toks))].append(p)
+        base = _squash_repeats(re.sub(r"[aeiou]", "a", nm["no_prefix"].replace(" ", "")))
+        if len(base) >= 4:
+            for k in {base} | {base[:i] + base[i + 1:] for i in range(len(base))}:
+                by_error_key[k].append(p)
+        dt = nm["dotted"]
+        if 1 <= len(dt) <= 6:
+            plain = [t.rstrip(".") for t in dt]
+            for i, t in enumerate(dt):
+                slot = (tuple(plain[:i]), tuple(plain[i + 1:]))
+                if t.endswith("."):
+                    if len(plain[i]) >= ABBREV_MIN_STEM:
+                        abbrev_slots.append((p, slot, plain[i]))
+                else:
+                    full_by_slot[slot].append((plain[i], p.raw_name))
+
+    for bucket in by_word_set.values():
+        bucket = uniq(bucket)
+        if len(bucket) <= 40:
+            for i in range(len(bucket)):
+                for j in range(i + 1, len(bucket)):
+                    add_if_house(bucket[i], bucket[j])
+        else:
+            for other in bucket[1:]:
+                add_if_house(bucket[0], other)
+
+    for bucket in by_error_key.values():
+        bucket = uniq(bucket)
+        if 2 <= len(bucket) <= 80:
+            for i in range(len(bucket)):
+                la = len(bucket[i].norm["no_prefix"])
+                for j in range(i + 1, len(bucket)):
+                    if abs(la - len(bucket[j].norm["no_prefix"])) <= 4:
+                        add_if_house(bucket[i], bucket[j])
+
+    for lst in full_by_slot.values():
+        lst.sort()
+    for p, slot, stem in abbrev_slots:
+        lst = full_by_slot.get(slot)
+        if not lst:
+            continue
+        i = bisect.bisect_left(lst, (stem, ""))
+        expansions = collections.Counter()  # full word -> mentions
+        while i < len(lst) and lst[i][0].startswith(stem):
+            full, q_name = lst[i]
+            if len(full) > len(stem) and q_name != p.raw_name:
+                expansions[_squash_repeats(full)] += prof_map[q_name].mentions
+                add_if_house(p, prof_map[q_name])
+            i += 1
+        if expansions:
+            _ABBREV_EXPANSIONS.setdefault((etype, p.raw_name), collections.Counter()).update(expansions)
+
+    # 4. Rare-variant blocking: compare every rare spelling (<= 3x) with the frequent names (>= 20x)
+    #    that share the first three letters of its first or last name word.
+    if etype in RARE_VARIANT_TYPES:
+        def word_keys(p):
+            toks = _strip_fuzzy_titles(_strip_particles(p.norm["no_prefix"]))[0].split()
+            return {("f", toks[0][:3]), ("l", toks[-1][:3])} if toks else set()
+
+        frequent_by_key = collections.defaultdict(list)
+        for p in items:
+            if p.mentions >= RARE_VARIANT_MIN_FREQUENT:
+                for k in word_keys(p):
+                    frequent_by_key[k].append(p)
+        for p in items:
+            if p.mentions <= RARE_VARIANT_MAX_MENTIONS:
+                for k in word_keys(p):
+                    for q in frequent_by_key.get(k, ()):
+                        kk = (p.raw_name, q.raw_name) if p.raw_name < q.raw_name else (q.raw_name, p.raw_name)
+                        if kk not in seen_pairs and kk not in house_checked:
+                            house_checked.add(kk)
+                            if _rare_variant_match(p, q):
+                                seen_pairs.add(kk)
+
     return [(prof_map[a], prof_map[b]) for (a, b) in seen_pairs]
 
 
@@ -801,6 +1341,11 @@ def score_candidate_pair(a: EntityProfile, b: EntityProfile):
     toks_a, toks_b = na["tokens"], nb["tokens"]
     col_a, col_b = na["collapsed"], nb["collapsed"]
     min_len = min(len(col_a), len(col_b))
+
+    # House merge rules (deterministic): when one fires the pair is never pruned and merges below
+    house = house_merge_rule(a, b)
+    # Rare misreading of a very frequent name (Vincentio Swanenburg 1x ~ Vincent Swanenburgh 4728x)
+    rare_variant = None if house else _rare_variant_match(a, b)
 
     # --- Distinct-Head / Bare-Initial Guards (applied cleanly on fuzzy paths) ---
     is_bare_initial_mismatch = False
@@ -907,7 +1452,7 @@ def score_candidate_pair(a: EntityProfile, b: EntityProfile):
 
     # Early fast prune: if base name score minus penalty is way too weak
     base_name_total = name_score + rule_bonus - penalty
-    if base_name_total < 36:
+    if base_name_total < 36 and not house and not rare_variant:
         return None
 
     # --- Graph Triangulation Signals ---
@@ -937,7 +1482,7 @@ def score_candidate_pair(a: EntityProfile, b: EntityProfile):
         evidence.append(f"co_occur_in_deed: {sorted(same_deed)[0]}")
 
     # Require credible base name similarity (>= 46) unless strong command/deed identity link exists
-    if rule_bonus < 14 and base_name_total < 46 and not has_command_link and not same_deed:
+    if rule_bonus < 14 and base_name_total < 46 and not has_command_link and not same_deed and not house and not rare_variant:
         return None
 
     # Year proximity
@@ -1014,10 +1559,42 @@ def score_candidate_pair(a: EntityProfile, b: EntityProfile):
 
     total_score = max(0, min(100, (name_score + rule_bonus) + capped_graph - penalty))
 
+    # --- House Rule Gate: a fired rule merges, unless a safeguard holds it for review ---
+    if house:
+        rules_fired = house["rules"] + rules_fired
+        evidence.insert(0, house["explain"])
+        hold = _house_review_reason(house, etype)
+        if not hold and has_conflict:
+            hold = "mentions are far apart in time with nothing shared"
+        if hold:
+            # Held pairs are uncertain by definition: keep their score inside the review band
+            penalty, total_score, rule_bonus = _held_score(penalty, total_score, rule_bonus)
+        elif total_score < 80:
+            rule_bonus += 80 - total_score
+            total_score = 80
+        if hold:
+            evidence.insert(1, f"HOUSE RULE held for review: {hold}")
+            tier, status = "needs_review", "pending_review"
+        else:
+            tier, status = "auto_confirmed", "auto_merged"
+
+    # --- Rare-variant Gate: a 1-3x spelling of a 20x+ name, in the same notary's records or period ---
+    elif (
+        rare_variant
+        and not has_conflict
+        and (shared_notaries or same_deed or (min_year_gap is not None and min_year_gap <= RARE_VARIANT_MAX_YEAR_GAP))
+    ):
+        rules_fired = ["rare_variant_of_frequent_name"] + rules_fired
+        evidence.insert(0, rare_variant)
+        if total_score < 80:
+            rule_bonus += 80 - total_score
+            total_score = 80
+        tier, status = "auto_confirmed", "auto_merged"
+
     # --- Exact User Decision Gate ---
     # Auto-Confirmed: >= 80% OR >= 3 triangulated signals (with credible text >= 52), and NO conflict
     # Note: bare initials (e.g. "H. Jaspersz" vs "Hendrick Jaspersz") require >= 3 triangulated signals to auto-merge
-    if (
+    elif (
         (total_score >= 80 or triang_auto_eligible)
         and not has_conflict
         and not (is_bare_initial_mismatch and triangulation_count < 3)
@@ -1132,17 +1709,22 @@ def rebuild_aliases(conn: sqlite3.Connection):
     now = datetime.datetime.now().isoformat(timespec="seconds")
     rows = conn.execute(
         """
-        SELECT entity_type, name_a, name_b, canonical_name, mentions_a, mentions_b, total_score, status
+        SELECT entity_type, name_a, name_b, canonical_name, mentions_a, mentions_b, total_score, status, rules_json, pair_id
         FROM er_pairs
         WHERE status IN ('auto_merged', 'approved')
         ORDER BY total_score DESC, pair_id ASC
         """
     ).fetchall()
+    chain_held = []  # (pair_id, explanation) for house-rule-4 links that would chain two unlike groups
 
     # Connected components per entity type
     by_type = collections.defaultdict(list)
     for r in rows:
         by_type[r[0]].append(r)
+    # House-rule-4 auto links go last, so they are checked against fully formed groups (see groups_compatible)
+    for items in by_type.values():
+        items.sort(key=lambda r: r[7] == "auto_merged" and (
+            "house_rule_4_one_writing_error" in (r[8] or "") or "rare_variant_of_frequent_name" in (r[8] or "")))
 
     alias_rows = []
     cluster_counts = {}
@@ -1158,22 +1740,56 @@ def rebuild_aliases(conn: sqlite3.Connection):
                 x = parent[x]
             return x
 
+        anchor = {}  # root -> most-mentioned member (the group's main name)
+        norm_cache = {}
+
         def union(a, b):
             ra, rb = find(a), find(b)
             if ra != rb:
                 parent[rb] = ra
+                if mentions.get(anchor[rb], 0) > mentions.get(anchor[ra], 0):
+                    anchor[ra] = anchor[rb]
 
-        for _, na, nb, _, ma, mb, sc, st in items:
-            if na not in parent:
-                parent[na] = na
-            if nb not in parent:
-                parent[nb] = nb
+        def _norm(n):
+            if n not in norm_cache:
+                norm_cache[n] = normalize_entity(n, etype)
+            return norm_cache[n]
+
+        def groups_compatible(x, y):
+            # One writing error is judged between the two groups' main names, not just the linking pair,
+            # so Leiden ~ Heiden ~ Huiden ~ Haarden cannot chain Leiden into Haarlem one letter at a time.
+            nx, ny = _norm(x), _norm(y)
+            if nx["no_prefix"] == ny["no_prefix"] or nx["folded"] == ny["folded"]:
+                return True
+            if _eval_house_rules(nx, ny, etype) is not None:
+                return True
+            return writing_error_cost(nx["no_prefix"], ny["no_prefix"], CHAIN_GROUP_BUDGET) is not None
+
+        for _, na, nb, _, ma, mb, sc, st, rules_json, pair_id in items:
             mentions[na] = max(mentions.get(na, 0), int(ma or 0))
             mentions[nb] = max(mentions.get(nb, 0), int(mb or 0))
+            for n in (na, nb):
+                if n not in parent:
+                    parent[n] = n
+                    anchor[n] = n
             max_conf[na] = max(max_conf.get(na, 0), int(sc or 0))
             max_conf[nb] = max(max_conf.get(nb, 0), int(sc or 0))
             src_map[na] = st if st == "approved" else src_map.get(na, st)
             src_map[nb] = st if st == "approved" else src_map.get(nb, st)
+            ra, rb = find(na), find(nb)
+            if ra == rb:
+                continue
+            if st == "auto_merged" and "house_rule_4_one_writing_error" in (rules_json or ""):
+                xa, xb = anchor[ra], anchor[rb]
+                if not groups_compatible(xa, xb):
+                    chain_held.append((pair_id, f"HOUSE RULE held for review: merging would join group '{xa}' with group '{xb}', whose main names are more than two writing errors apart"))
+                    continue
+            if st == "auto_merged" and "rare_variant_of_frequent_name" in (rules_json or ""):
+                # The rare spelling may join one frequent group only; it must never bridge two of them
+                xa, xb = anchor[ra], anchor[rb]
+                if min(mentions.get(xa, 0), mentions.get(xb, 0)) >= RARE_VARIANT_MIN_FREQUENT and not groups_compatible(xa, xb):
+                    chain_held.append((pair_id, f"RARE VARIANT held for review: it fits both group '{xa}' and group '{xb}'"))
+                    continue
             union(na, nb)
 
         groups = collections.defaultdict(list)
@@ -1209,6 +1825,43 @@ def rebuild_aliases(conn: sqlite3.Connection):
             """,
             alias_rows,
         )
+    # Links blocked by the chain guard move to the review list (a human approval still merges them)
+    for pair_id, why in chain_held:
+        row = conn.execute("SELECT evidence_json, penalty, total_score, rule_bonus FROM er_pairs WHERE pair_id=?", (pair_id,)).fetchone()
+        if not row:
+            continue
+        ev = json.loads(row[0] or "[]")
+        if why not in ev:
+            ev.insert(1 if ev else 0, why)
+        pen, tot, bonus = _held_score(int(row[1] or 0), int(row[2] or 0), int(row[3] or 0))
+        conn.execute(
+            "UPDATE er_pairs SET status='pending_review', tier='needs_review', evidence_json=?, penalty=?, total_score=?, rule_bonus=?, updated_at=? WHERE pair_id=?",
+            (json.dumps(ev, ensure_ascii=False), pen, tot, bonus, now, pair_id),
+        )
+    cluster_counts["chain_held_for_review"] = len(chain_held)
+
+    # Review pairs whose two names already ended up in the same group (through other links) are settled:
+    # take them off the review list instead of asking a human about a merge that has already happened.
+    canon = {}
+    for et, raw, best, *_ in alias_rows:
+        canon[(et, raw)] = best
+        canon[(et, best)] = best
+    settled = []
+    for pair_id, et, na, nb, ev_json, tot, bonus in conn.execute(
+        "SELECT pair_id, entity_type, name_a, name_b, evidence_json, total_score, rule_bonus FROM er_pairs WHERE status='pending_review'"
+    ):
+        ca, cb = canon.get((et, na)), canon.get((et, nb))
+        if ca is not None and ca == cb:
+            ev = json.loads(ev_json or "[]")
+            ev.insert(0, f"ALREADY MERGED: both names belong to the group '{ca}' through other links")
+            lift = max(0, 80 - int(tot or 0))
+            settled.append((json.dumps(ev, ensure_ascii=False), int(tot or 0) + lift, int(bonus or 0) + lift, now, pair_id))
+    if settled:
+        conn.executemany(
+            "UPDATE er_pairs SET status='auto_merged', tier='auto_confirmed', evidence_json=?, total_score=?, rule_bonus=?, updated_at=? WHERE pair_id=?",
+            settled,
+        )
+    cluster_counts["review_pairs_already_merged"] = len(settled)
     conn.commit()
     return cluster_counts
 
@@ -1345,6 +1998,10 @@ def run_entity_resolution(base_dir: Path = BASE_DIR):
 
     conn.execute("CREATE INDEX IF NOT EXISTS idx_er_pairs_filter ON er_pairs(status, tier, entity_type, total_score DESC)")
     cluster_counts = rebuild_aliases(conn)
+    if cluster_counts.get("review_pairs_already_merged"):
+        print(f"  Review pairs closed because both names are already in the same group: {cluster_counts['review_pairs_already_merged']:,}")
+    if cluster_counts.get("chain_held_for_review"):
+        print(f"  House rule 4 links held for review (would chain unlike groups): {cluster_counts['chain_held_for_review']:,}")
     dur = round(time.time() - t0, 2)
 
     alias_total = conn.execute("SELECT COUNT(*) FROM er_aliases").fetchone()[0]

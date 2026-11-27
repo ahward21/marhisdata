@@ -721,7 +721,7 @@ def init():
  if not PROJECT_INFO.exists():
   PROJECT_INFO.write_text(json.dumps({'notary_no':NOTARY_NO,'notary_name':NOTARY_DISPLAY,'status':'actief','database':str(DB)},ensure_ascii=False,indent=2),encoding='utf-8')
  ov,li=ANA/'pagina_overzicht.csv',ANA/'regels.csv'
- c=con();c.executescript('CREATE TABLE IF NOT EXISTS pages(id INTEGER PRIMARY KEY,scan TEXT,side TEXT,jpg TEXT,xml TEXT,textlines INT,inventory_id TEXT);CREATE TABLE IF NOT EXISTS lines(id INTEGER PRIMARY KEY,page_id INT,seq INT,region_id TEXT,line_id TEXT,x1 REAL,y1 REAL,x2 REAL,y2 REAL,gap REAL,text TEXT);CREATE TABLE IF NOT EXISTS corrections(page_id INT,region_id TEXT,kind TEXT,PRIMARY KEY(page_id,region_id));CREATE TABLE IF NOT EXISTS inventory(identifier TEXT PRIMARY KEY,series_code TEXT,series_title TEXT,link TEXT,source_id TEXT,van TEXT,tot TEXT,rubriek TEXT,aktetype TEXT,register_code TEXT);CREATE TABLE IF NOT EXISTS deeds(id INTEGER PRIMARY KEY AUTOINCREMENT,inventory_id TEXT,deed_no INT,start_page_id INT,end_page_id INT,start_scan TEXT,start_side TEXT,end_scan TEXT,end_side TEXT,start_file TEXT,work_date TEXT,date_status TEXT,date_basis TEXT,line_count INT,page_count INT,closing_lines INT,has_closing INT,first_text TEXT,UNIQUE(inventory_id,deed_no));CREATE TABLE IF NOT EXISTS deed_pages(inventory_id TEXT,deed_no INT,page_id INT,seq INT,PRIMARY KEY(inventory_id,deed_no,page_id));CREATE TABLE IF NOT EXISTS deed_cache(inventory_id TEXT PRIMARY KEY,built_at TEXT,dirty INT DEFAULT 1,deed_count INT DEFAULT 0);CREATE TABLE IF NOT EXISTS project_meta(key TEXT PRIMARY KEY,value TEXT);CREATE TABLE IF NOT EXISTS page_tags(jpg TEXT PRIMARY KEY,repertoire INT DEFAULT 0,tabel INT DEFAULT 0,updated_at TEXT);CREATE TABLE IF NOT EXISTS jpg_tags(jpg TEXT NOT NULL,tag_type TEXT NOT NULL,tag_value TEXT NOT NULL DEFAULT '',updated_at TEXT,PRIMARY KEY(jpg,tag_type,tag_value));')
+ c=con();c.executescript('CREATE TABLE IF NOT EXISTS pages(id INTEGER PRIMARY KEY,scan TEXT,side TEXT,jpg TEXT,xml TEXT,textlines INT,inventory_id TEXT);CREATE TABLE IF NOT EXISTS lines(id INTEGER PRIMARY KEY,page_id INT,seq INT,region_id TEXT,line_id TEXT,x1 REAL,y1 REAL,x2 REAL,y2 REAL,gap REAL,text TEXT);CREATE TABLE IF NOT EXISTS corrections(page_id INT,region_id TEXT,kind TEXT,PRIMARY KEY(page_id,region_id));CREATE TABLE IF NOT EXISTS inventory(identifier TEXT PRIMARY KEY,series_code TEXT,series_title TEXT,link TEXT,source_id TEXT,van TEXT,tot TEXT,rubriek TEXT,aktetype TEXT,register_code TEXT);CREATE TABLE IF NOT EXISTS deeds(id INTEGER PRIMARY KEY AUTOINCREMENT,inventory_id TEXT,deed_no INT,start_page_id INT,end_page_id INT,start_scan TEXT,start_side TEXT,end_scan TEXT,end_side TEXT,start_file TEXT,work_date TEXT,date_status TEXT,date_basis TEXT,line_count INT,page_count INT,closing_lines INT,has_closing INT,first_text TEXT,UNIQUE(inventory_id,deed_no));CREATE TABLE IF NOT EXISTS deed_pages(inventory_id TEXT,deed_no INT,page_id INT,seq INT,PRIMARY KEY(inventory_id,deed_no,page_id));CREATE TABLE IF NOT EXISTS deed_cache(inventory_id TEXT PRIMARY KEY,built_at TEXT,dirty INT DEFAULT 1,deed_count INT DEFAULT 0);CREATE TABLE IF NOT EXISTS project_meta(key TEXT PRIMARY KEY,value TEXT);CREATE TABLE IF NOT EXISTS page_tags(jpg TEXT PRIMARY KEY,repertoire INT DEFAULT 0,tabel INT DEFAULT 0,updated_at TEXT);CREATE TABLE IF NOT EXISTS jpg_tags(jpg TEXT NOT NULL,tag_type TEXT NOT NULL,tag_value TEXT NOT NULL DEFAULT \'\',updated_at TEXT,PRIMARY KEY(jpg,tag_type,tag_value));')
  c.executescript('CREATE TABLE IF NOT EXISTS page_analysis_cache(page_id INTEGER PRIMARY KEY,inventory_id TEXT,analysis_version TEXT,analyzed_at TEXT,result_json TEXT);CREATE INDEX IF NOT EXISTS idx_page_analysis_inventory ON page_analysis_cache(inventory_id);CREATE TABLE IF NOT EXISTS project_meta(key TEXT PRIMARY KEY,value TEXT);')
  cols=[x[1] for x in c.execute('pragma table_info(pages)')]
  if 'inventory_id' not in cols:c.execute('alter table pages add column inventory_id TEXT')
@@ -780,6 +780,7 @@ def init():
 def find(folder,name,scan,exts):
  p=folder/Path(name).name
  if p.exists():return p
+ if not folder.is_dir():return None  # original scans/PAGE XML not present on this machine
  a=[x for x in folder.iterdir() if x.suffix.lower() in exts and sk(x.stem)==scan];return a[0] if len(a)==1 else None
 def xmlinfo(p):
  """PAGE XML geometrie + fysieke leesvolgorde van TextRegions.
@@ -5726,7 +5727,12 @@ class H(BaseHTTPRequestHandler):
     c.close()
    return self.out(json.dumps(data,ensure_ascii=False).encode(),'application/json')
   if u.path=='/api/inventory-registers':
-   c=con();reg=q.get('register',[''])[0].strip();term=q.get('q',[''])[0].strip();sql='select * from inventory_register_rows where 1=1';args=[]
+   c=con()
+   # Projects that were never re-imported lack this table; build it from the bundled invnr-*.xlsx on first use.
+   if not c.execute("select 1 from sqlite_master where type='table' and name='inventory_register_rows'").fetchone():
+    with _SCHEMA_MIGRATION_LOCK:
+     sync_inventory_registers(c);c.commit()
+   reg=q.get('register',[''])[0].strip();term=q.get('q',[''])[0].strip();sql='select * from inventory_register_rows where 1=1';args=[]
    if reg:sql+=' and upper(register_code)=upper(?)';args.append(reg)
    if term:
     sql+=" and (coalesce(register_code,'') like ? or coalesce(identifier,'') like ? or coalesce(series_code,'') like ? or coalesce(series_title,'') like ? or coalesce(van,'') like ? or coalesce(tot,'') like ? or coalesce(rubriek,'') like ? or coalesce(aktetype,'') like ?)";args.extend(['%'+term+'%']*8)
