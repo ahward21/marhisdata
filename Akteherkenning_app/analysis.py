@@ -209,7 +209,10 @@ MONTHS = {
  'april':4,'aprill':4,'apr':4,
  'mei':5,'meij':5,'maij':5,'may':5,
  'juni':6,'junij':6,'juny':6,'junii':6,'juny':6,'juny':6,'jun':6,
- 'juli':7,'julij':7,'july':7,'julii':7,'july':7,'jul':7,
+ 'juli':7,'julij':7,'july':7,'julii':7,'jul':7,
+ # v29.579: veelvoorkomende HTR/OCR-lezing waarbij de l van Julij als r wordt gelezen.
+ # Voorbeeld: '11 Jurij 1636. Compareerde'. Dit moet dag+maand+jaar als bronbewijs opleveren.
+ 'jurij':7,'jurii':7,'juri':7,'jury':7,
  'augustus':8,'augusti':8,'augustij':8,'augusty':8,'aug':8,
  'september':9,'septemb':9,'sept':9,
  'october':10,'oktober':10,'octob':10,'oct':10,
@@ -339,7 +342,11 @@ def detect_dates(text):
  if m:out.append({'raw':m.group(0),'iso':m.group(1),'year':int(m.group(1)),
    'level':'alleen jaar','complete':False,'year_confidence':'middel'})
  if out:return out
- # Losse componenten in de openingsregel zijn óók bewijs voor de beginmatrix.
+ # v29.579: datumcomponenten zijn VOLLEDIG onafhankelijk bewijs.
+ # Een onbekende/verminkte maand mag nooit verhinderen dat dag en jaar worden
+ # herkend.  Dit is belangrijk bij HTR zoals '11 Xxxxx 1636. Compareerde'.
+ # We blijven bewust in een datumachtige openingscontext: dag + een woordslot +
+ # jaartal, of een los jaartal vlak bij een klassiek notarieel beginwoord.
  mon=None; monraw=None
  mm=re.search(r'\b('+months+r')\b',clean)
  if mm: mon=MONTHS.get(mm.group(1)); monraw=mm.group(0)
@@ -348,9 +355,35 @@ def detect_dates(text):
  if dm:
   ds=dm.group(1);day=int(ds) if ds.isdigit() else (ORDINAL_DAYS.get(ds) if ds in ORDINAL_DAYS else roman_int(ds));dayraw=dm.group(0)
  wy=_written_year(clean)
+ yearraw=str(wy) if wy else None
+
+ # Onafhankelijke fallback: dag <onbekende maandlezing> jaar. De maand hoeft
+ # dus NIET in MONTHS te staan. Dag en jaar worden afzonderlijk bewaard.
+ unknown_slot=re.search(r'\b([0-3]?\d|[ivxj]{1,12}e?|'+ordinals+r')\s+([a-z]{3,18})\s+(1[456789]\d{2})\b',clean)
+ if unknown_slot:
+  ds=unknown_slot.group(1)
+  d2=int(ds) if ds.isdigit() else (ORDINAL_DAYS.get(ds) if ds in ORDINAL_DAYS else roman_int(ds))
+  if d2 and day is None: day=d2;dayraw=ds
+  if wy is None: wy=int(unknown_slot.group(3));yearraw=unknown_slot.group(3)
+
+ # Jaar is eveneens zelfstandig bewijs. Beperk een kaal jaartal tot de
+ # openings-/datumcontext zodat een willekeurig jaartal verderop niet meetelt.
+ if wy is None:
+  ym=re.search(r'\b(1[456789]\d{2})\b',clean)
+  if ym and (re.search(r'\b(?:compareerde|compareren|verscheen|verschenen|huijden|huyden|huiden|heden|dato|ao|anno|jare|jaere)\b',clean) or day or mon):
+   wy=int(ym.group(1));yearraw=ym.group(1)
+
+ # Dag kan ook zelfstandig uit een duidelijke datumopening komen wanneer maand
+ # én jaar niet leesbaar zijn. Alleen de eerste dagpositie na heden/den/dato telt.
+ if day is None:
+  dd=re.search(r'\b(?:huijden|huyden|huiden|heden|dato)\s+(?:den\s+)?([0-3]?\d|[ivxj]{1,12}e?|'+ordinals+r')\b',clean)
+  if dd:
+   ds=dd.group(1);d2=int(ds) if ds.isdigit() else (ORDINAL_DAYS.get(ds) if ds in ORDINAL_DAYS else roman_int(ds))
+   if d2:day=d2;dayraw=ds
+
  if mon or day or wy:
   iso=(f'{wy:04d}' if wy else '--')+(f'-{mon:02d}' if mon else '')+(f'-{day:02d}' if day else '')
-  out.append({'raw':' '.join(x for x in (dayraw,monraw,str(wy) if wy else None) if x),'iso':iso,'day':day,'month':mon,'year':wy,
+  out.append({'raw':' '.join(x for x in (dayraw,monraw,yearraw) if x),'iso':iso,'day':day,'month':mon,'year':wy,
    'level':'componenten','complete':False,'day_confidence':'middel' if day else 'ontbreekt','month_confidence':'hoog' if mon else 'ontbreekt','year_confidence':'middel' if wy else 'ontbreekt'})
  return out
 
@@ -425,6 +458,13 @@ def detect_beginnings(lines, region_order, region_kinds, pattern_path):
   for x in head:
    for dt in detect_dates(x.get('text','')):
     dt=dict(dt);dt['seq']=x.get('seq');dates.append(dt)
+  # v29.365: een notariële datum kan door PAGE/HTR over twee regels zijn verdeeld.
+  # Analyseer daarom ook de samengevoegde openingsregels; dedupliceer componenten later.
+  for dt in detect_dates(headtxt):
+   dt=dict(dt);dt['seq']=head[0].get('seq') if head else None
+   sig=(dt.get('day'),dt.get('month'),dt.get('year'),dt.get('raw'))
+   if not any((x.get('day'),x.get('month'),x.get('year'),x.get('raw'))==sig for x in dates):
+    dates.append(dt)
 
   first_seq=int(rs[0].get('seq',999999))
   at_page_start=(first_seq-page_seq)<=2
