@@ -2,6 +2,9 @@ werf#H#
 scheepstimmerman
 scheepsverklaring
 scheeps
+gedestineert
+vaeren
+Oost indie
 reeders
 reders
 reeder#H#
