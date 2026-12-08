@@ -8,3 +8,4 @@ boot
 scheep
 Capiteijn ter Zee
 schuijt
+sch*pper#H

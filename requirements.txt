@@ -7,3 +7,6 @@ kuzu==0.11.3
 # Language analysis (optional, used by "Taalanalyse"; model is ~1.7 GB)
 fasttext-wheel==0.9.2
 huggingface_hub
+
+# DeepSeek bulk analysis keep-alive pool (optional; falls back to urllib without it)
+urllib3
