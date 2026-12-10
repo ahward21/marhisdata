@@ -158,7 +158,7 @@
 .dashboard-deed-list {border-collapse:collapse;min-width:min(420px,100%);text-align:left}
 .dashboard-deed-list th,.dashboard-deed-list td {border-bottom:1px solid #ddd;padding:7px 12px}
 .dashboard-deed-list th {background:#f3f5f7}
-</style></head><body><header><b>Akteherkenning v29.713</b><span id="projectLabel" style="font-size:12px">Project laden…</span><span id="headerCounts" style="font-size:12px;white-space:nowrap"></span><button onclick="openProjects()">Projecten</button><button onclick="openDashboard()" style="font-weight:bold;background:#d9eefc">Dashboard</button><button onclick="openInventoryRegisters()">Inventarisregisters</button><button onclick="showPages()">Pagina's</button><button class="header-akten-btn" onclick="showDeeds()">Akten</button><button class="patch-toggle" onclick="togglePatchMenu(event)" aria-controls="patchMenu" aria-expanded="false" title="Patches en aanvullende processtappen"><b>Patch</b></button><button onclick="openQuickViewer()"><b>Snel JPG</b></button><button id="kgNavBtn" onclick="showKnowledgeGraph()" style="background:#1c6e8c;color:#fff;border:1px solid #6ec1e4;border-radius:4px;font-weight:bold;cursor:pointer" title="Interactieve Maritieme Kennisgraaf over alle 4 notarissen">Kennisgraaf</button><button id="erNavBtn" onclick="showEntityResolution()" style="background:#2d5a4c;color:#fff;border:1px solid #6bb89f;border-radius:4px;font-weight:bold;cursor:pointer" title="Naamkoppeling en triangulatie over alle 4 notarissen">Naamkoppeling</button><button id="pagePrevBtn" onclick="prev()" title="Vorige pagina binnen huidige selectie">◀</button><span id="pos" style="display:inline-flex;align-items:center;justify-content:center;min-width:185px;padding:5px 9px;border:1px solid #60758a;border-radius:7px;background:#22364a;color:#fff;font-weight:700;white-space:nowrap"></span><button id="pageNextBtn" onclick="next()" title="Volgende pagina binnen huidige selectie">▶</button><input id="jump" size="6" placeholder="scan"><button onclick="go()">Ga</button><select id="filter" onchange="loadList()"><option value="">Alle scans</option><option value="two">2-pagina scans</option></select><button class="header-filters-btn" onclick="toggleFilters()">Filters <span id="filterCount" style="display:none">0</span></button><button onclick="openDeepSeekSettings()">AI API</button><button onclick="openReports()"><b>Rapporten</b></button><button onclick="openDeedQuality()"><b>Kwaliteit</b></button><button onclick="openIntegrity()"><b>Integriteit</b></button>
+</style></head><body><header><b>Akteherkenning v29.713</b><span id="projectLabel" style="font-size:12px">Project laden…</span><span id="headerCounts" style="font-size:12px;white-space:nowrap"></span><button onclick="openProjects()">Projecten</button><button onclick="openDashboard()" style="font-weight:bold;background:#d9eefc">Dashboard</button><button onclick="openInventoryRegisters()">Inventarisregisters</button><button onclick="showPages()">Pagina's</button><button class="header-akten-btn" onclick="showDeeds()">Akten</button><button class="patch-toggle" onclick="togglePatchMenu(event)" aria-controls="patchMenu" aria-expanded="false" title="Patches en aanvullende processtappen"><b>Patch</b></button><button onclick="openQuickViewer()"><b>Snel JPG</b></button><button id="vjNavBtn" onclick="showVisualJourney()" style="background:#6d3fb5;color:#fff;border:1px solid #a98be0;border-radius:4px;font-weight:bold;cursor:pointer" title="Scheepsreizen uit de akten op een zeekaart">Visual Journey</button><button id="kgNavBtn" onclick="showKnowledgeGraph()" style="background:#1c6e8c;color:#fff;border:1px solid #6ec1e4;border-radius:4px;font-weight:bold;cursor:pointer" title="Interactieve Maritieme Kennisgraaf over alle 4 notarissen">Kennisgraaf</button><button id="erNavBtn" onclick="showEntityResolution()" style="background:#2d5a4c;color:#fff;border:1px solid #6bb89f;border-radius:4px;font-weight:bold;cursor:pointer" title="Naamkoppeling en triangulatie over alle 4 notarissen">Naamkoppeling</button><button id="pagePrevBtn" onclick="prev()" title="Vorige pagina binnen huidige selectie">◀</button><span id="pos" style="display:inline-flex;align-items:center;justify-content:center;min-width:185px;padding:5px 9px;border:1px solid #60758a;border-radius:7px;background:#22364a;color:#fff;font-weight:700;white-space:nowrap"></span><button id="pageNextBtn" onclick="next()" title="Volgende pagina binnen huidige selectie">▶</button><input id="jump" size="6" placeholder="scan"><button onclick="go()">Ga</button><select id="filter" onchange="loadList()"><option value="">Alle scans</option><option value="two">2-pagina scans</option></select><button class="header-filters-btn" onclick="toggleFilters()">Filters <span id="filterCount" style="display:none">0</span></button><button onclick="openDeepSeekSettings()">AI API</button><button onclick="openReports()"><b>Rapporten</b></button><button onclick="openDeedQuality()"><b>Kwaliteit</b></button><button onclick="openIntegrity()"><b>Integriteit</b></button>
 <datalist id="dlInv"></datalist><datalist id="dlNotary"></datalist><datalist id="dlType"></datalist><datalist id="dlRubriek"></datalist><span class="grow"></span><span id="metaShort"></span><button onclick="openMeta()">Info</button><button id="fullscreenBtn" onclick="toggleFullscreen()" title="Schakel volledig scherm in of uit">⛶ Heel scherm</button><button id="researchBtn" onclick="openDetail()">Onderzoeken</button><button id="langToggleBtn" onclick="toggleAppLanguage()" style="margin-left:8px;font-weight:bold;cursor:pointer;background:#eef;color:#115;border:1px solid #77b;border-radius:4px;padding:3px 8px" title="Wissel interface taal / Switch interface language">EN | NL</button>
 <div id="naamkoppelingVoortgang" hidden>
  <progress id="naamkoppelingBalk" aria-label="Voortgang naamkoppeling"></progress>
@@ -1238,7 +1238,7 @@ function sel(r){document.querySelectorAll('.poly').forEach(x=>x.classList.remove
 }
 
 let deeds=[],inventoryDeeds=[],languageProjectMode=false,deedSort='deed_no',deedAsc=true,deedMode=null,allIds=null;let pendingSearchHit=null;
-function showPages(){if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';deedView.style.display='none';pageView.style.display='grid';requestAnimationFrame(restorePageSplit)}
+function showPages(){if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';if(window.journeyView)journeyView.style.display='none';deedView.style.display='none';pageView.style.display='grid';requestAnimationFrame(restorePageSplit)}
 function lockUI(msg='Akten opnieuw berekenen…'){busyOverlay.style.display='flex';busyText.textContent=msg;busyWorkers.innerHTML='';let h=document.getElementById('busyRebuildHelp');if(h)h.style.display=''}
 function unlockUI(){busyOverlay.style.display='none';busyWorkers.innerHTML=''}
 let patchMenuTrigger=null,patchMenuRequest=0;
@@ -1499,7 +1499,7 @@ async function openKnowledgeDeed(inv,no){
 async function returnToDateKnowledge(){
  if(deedMode){ids=deedMode.original;allIds=null;deedMode=null}
  ['backDeeds','prevDeedNav','nextDeedNav'].forEach(id=>{let q=document.getElementById(id);if(q)q.remove()});
- if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';pageView.style.display='none';deedView.style.display='block';
+ if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';if(window.journeyView)journeyView.style.display='none';pageView.style.display='none';deedView.style.display='block';
  knowledgeModal.style.display='block';
  let st=knowledgeReturnState;unknownComponent.value=st?.component||unknownComponent.value;
  await loadUnknownDates(true,st,false);knowledgeRestore(st,false);
@@ -1703,7 +1703,7 @@ function datePartsHighlight(text,dayRaw,monthRaw){
 }
 function monthSourceInfo(x){let r=String(x.source_month_raw||'').trim(),o=String(x.source_month_origin||'').trim();return r?`<div style="font-size:10px;color:#176b2c;margin-top:2px" title="Maandbron">${esc(r)} · ${esc(o||'bron')}</div>`:''}
 async function showDeeds(){
- if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';pageView.style.display='none';deedView.style.display='block';
+ if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';if(window.journeyView)journeyView.style.display='none';pageView.style.display='none';deedView.style.display='block';
  try{
   let iz=await (await fetch('/api/inventory-ids')).json(),cur=deedSearchInv.value;
   deedSearchInv.innerHTML='<option value="">Alle inventarisnummers</option>'+((iz.inventory_ids||[]).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(''));
@@ -2714,7 +2714,7 @@ async function enterDeedPage(pageId,deedNo,fromDetail=false,explicitInv=null){
  // Gebruik de aktepagina's voor pijltjes, maar laad ze in de gewone Pagina's-layout.
  ids=x.page_ids.map(id=>({id:id}));
  deedMode={no:deedNo,inventory:inv,original:allIds,fromDetail:fromDetail};
- if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';deedModal.style.display='none';deedView.style.display='none';
+ if(window.graphView)graphView.style.display='none';if(window.erView)erView.style.display='none';if(window.journeyView)journeyView.style.display='none';deedModal.style.display='none';deedView.style.display='none';
  forceNormalPageLayout();
  let target=pageId||ids[0].id;
  await load(target);
@@ -4560,6 +4560,7 @@ if (document.readyState === 'loading') {
 @media(max-width:1050px){#graphView{grid-template-columns:1fr;grid-template-rows:auto minmax(340px,1fr) 320px}}
 </style>
 
+<div id="journeyView" style="display:none;height:calc(100vh - 72px)"><iframe id="journeyFrame" title="Visual Journey" style="border:0;width:100%;height:100%;display:block"></iframe></div>
 <div id="graphView">
  <div id="kgToolbar">
   <input id="kgSearchInput" type="text" style="min-width:250px;flex:1;max-width:370px" placeholder="Zoek schip, schipper, koopman, haven, lading…" onkeydown="if(event.key==='Enter')runKgSearch()">
@@ -4840,6 +4841,7 @@ document.getElementById('kgLegend')?.addEventListener('click', e => {
 });
 
 async function showKnowledgeGraph(){
+  if(window.journeyView) journeyView.style.display='none';
   if(window.pageView) pageView.style.display='none';
   if(window.deedView) deedView.style.display='none';
   if(window.erView) erView.style.display='none';
@@ -5955,6 +5957,7 @@ let erRows = [];
 let erSelectedPairId = null;
 
 async function showEntityResolution(){
+  if(window.journeyView) journeyView.style.display='none';
   if(window.pageView) pageView.style.display='none';
   if(window.deedView) deedView.style.display='none';
   if(window.graphView) graphView.style.display='none';
@@ -6232,5 +6235,32 @@ function applyErLanguage(){
   }
 }
 applyErLanguage();
+</script>
+
+<script>
+// ===================== Visual Journey tab =====================
+// The chart itself lives in /journey (journeys/journey.html) and is shown here in a frame.
+function showVisualJourney(){
+  ['pageView','deedView','graphView','erView','projectBox'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display='none'; });
+  const v = document.getElementById('journeyView'), f = document.getElementById('journeyFrame');
+  const key = (document.getElementById('projectLabel')||{}).textContent || '';
+  if(f.dataset.key !== key){ f.dataset.key = key; f.src = '/journey?p=' + encodeURIComponent(key); }
+  v.style.display = 'block';
+}
+// Any other view becoming visible closes the journey view.
+(function(){
+  const watch = new MutationObserver(() => {
+    const v = document.getElementById('journeyView'); if(!v || v.style.display === 'none') return;
+    if(['pageView','deedView','graphView','erView','projectBox'].some(id => { const el = document.getElementById(id); return el && el.style.display && el.style.display !== 'none'; })) v.style.display = 'none';
+  });
+  ['pageView','deedView','graphView','erView','projectBox'].forEach(id => { const el = document.getElementById(id); if(el) watch.observe(el, {attributes:true, attributeFilter:['style']}); });
+})();
+// "Open deed in the viewer" from the chart.
+window.addEventListener('message', async e => {
+  if(e.origin !== location.origin || !e.data || e.data.type !== 'mh-open-deed') return;
+  document.getElementById('journeyView').style.display = 'none';
+  try { await enterDeedPage(e.data.page_id, Number(e.data.deed), false, String(e.data.inv)); }
+  catch(err){ console.error('Visual Journey: could not open deed', err); }
+});
 </script>
 </body></html>
