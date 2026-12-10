@@ -10226,6 +10226,27 @@ def er_apply_to_graph():
    stats=kg_api_stats()
    return {'ok':True,'duration_sec':round(time.time()-t0,2),'graph_stats':stats}
 
+# ===================== Visual Journey =====================
+# Ship voyages from the open project's AI deed analysis, drawn on a 3D sea chart (journeys/journey.html).
+JOURNEY_DIR=APP_DIR/'journeys'
+_JOURNEY_CACHE={}
+_JOURNEY_LOCK=threading.Lock()
+def journey_api():
+ if not SESSION_PROJECT_OPEN:raise ValueError('Open a project first.')
+ db=Path(_context_db())
+ if not db.is_file():raise ValueError('Project database not found.')
+ wal=db.with_name(db.name+'-wal')
+ stamp=(db.stat().st_mtime_ns,wal.stat().st_mtime_ns if wal.exists() else 0)
+ key=str(db.resolve())
+ with _JOURNEY_LOCK:
+  hit=_JOURNEY_CACHE.get(key)
+  if hit and hit[0]==stamp:return hit[1]
+ import journeys
+ data=journeys.build(str(db),str(NOTARY_NO),str(NOTARY_DISPLAY or NOTARY_NAME))
+ body=json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()
+ with _JOURNEY_LOCK:_JOURNEY_CACHE[key]=(stamp,body)
+ return body
+
 class H(BaseHTTPRequestHandler):
  def out(self,b,t='text/html; charset=utf-8',code=200,cache=False):
   self.send_response(code);self.send_header('Content-Type',t)
@@ -10247,6 +10268,16 @@ class H(BaseHTTPRequestHandler):
   if u.path=='/':
    try:return self.out(Path(__file__).with_name('viewer.html').read_bytes())
    except Exception:return self.out(HTML.encode())
+  if u.path=='/journey':
+   return self.out((JOURNEY_DIR/'journey.html').read_bytes())
+  if u.path.startswith('/journey/static/'):
+   name=u.path.rsplit('/',1)[-1];f=JOURNEY_DIR/'static'/name
+   if not re.fullmatch(r'[A-Za-z0-9_.-]+',name) or not f.is_file():return self.out(b'not found','text/plain',404)
+   return self.out(f.read_bytes(),{'.js':'application/javascript; charset=utf-8','.json':'application/json'}.get(f.suffix,'application/octet-stream'),cache=True)
+  if u.path=='/api/journeys':
+   try:return self.out(journey_api(),'application/json')
+   except ValueError as e:return self.out(json.dumps({'error':str(e)},ensure_ascii=False).encode(),'application/json',409)
+   except Exception as e:return self.out(json.dumps({'error':'Could not build voyages: '+str(e)},ensure_ascii=False).encode(),'application/json',500)
   if u.path=='/api/graph/stats':
    try:return self.out(json.dumps(kg_api_stats(),ensure_ascii=False).encode(),'application/json')
    except Exception as e:return self.out(json.dumps({'available':False,'error':str(e)},ensure_ascii=False).encode(),'application/json',500)

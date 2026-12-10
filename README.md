@@ -63,6 +63,19 @@ unzip them into the `projecten\` folder so you get e.g.
 | 7 | Rebuild the knowledge graph from the 4 SQLite databases |
 | 8 | Run probabilistic name matching & triangulation across all 4 notaries (~25s) |
 
+### Visual Journey
+
+Open a project in the web application and click **Visual Journey**. Every deed whose AI analysis has a route
+(`deed_ai_analysis.reisroute`) or a ship incident is drawn on a 3D sea chart: a ship sails the route, numbered pins
+mark the ports, wrecks get a red ✕, and the panel on the right lists the ports, cargo and the route as written in the
+deed. **Open deed** jumps to the deed's scans.
+
+- Charter parties (*bevrachting*) are drawn dotted: they record the voyage as agreed, not proof it was sailed.
+- Places are matched with a hand-made gazetteer of historic names (`Akteherkenning_app/journeys/gazetteer.py`).
+  Add missing names or correct coordinates there; regions such as *Lijfland* are shown as approximate.
+- Ships follow precomputed sea lanes. After adding places or waypoints, rebuild them with
+  `journeys/tools/build_static.py` (needs `shapely`; instructions in the file). The app itself needs no extra packages.
+
 ## Folder layout
 
 ```
@@ -70,6 +83,7 @@ INSTALL.bat                  one-time setup
 START_MARITIME_SYSTEM.bat    launcher menu
 requirements.txt             Python packages
 Akteherkenning_app/          web application (app.py, viewer.html, analysis.py, patronen/)
+Akteherkenning_app/journeys/ Visual Journey: voyages from the deeds on a 3D sea chart
 entity_resolution.py         probabilistic name matching & graph triangulation engine
 ingest_kuzu_graph.py         builds maritime_knowledge_graph.kuzu from projecten/*/project.db
 query_graph.py               command-line graph queries
