@@ -47,15 +47,20 @@ import time
 import unicodedata
 from pathlib import Path
 
+from projects import discover_projects, appie_person_names, canonical_person, appie_skipper_names, deed_id_resolver
+
 BASE_DIR = Path(__file__).resolve().parent
 ER_DB_FILENAME = "entity_resolution.sqlite"
 
+# Notary projects are found in projecten/ (see projects.discover_projects); these four were the original set.
 NOTARY_DBS = [
     ("55", "Frans Bruijningh", "55_frans_bruijningh"),
     ("59", "Pieter Capoen", "59_pieter_capoen"),
     ("85", "Jacob van Loosdrecht", "85_jacob_van_loosdrecht"),
     ("119", "Vincent Swanenburgh", "119_vincent_swanenburgh"),
 ]
+# Set MARHIS_IGNORE_APPIE_CANONICAL=1 to match on raw spellings only (for comparison runs).
+USE_APPIE_CANONICAL = os.environ.get("MARHIS_IGNORE_APPIE_CANONICAL", "") != "1"
 
 ENTITY_TYPES = ("Ship", "Skipper", "Location", "Person")
 
@@ -856,7 +861,7 @@ class EntityProfile:
         "entity_type", "raw_name", "norm", "mentions", "deeds",
         "notaries", "years", "linked_ships", "linked_skippers",
         "linked_locations", "linked_cargos", "linked_persons",
-        "roles", "sample_deeds",
+        "roles", "sample_deeds", "appie_notaries",
     )
 
     def __init__(self, entity_type, raw_name, norm):
@@ -874,6 +879,7 @@ class EntityProfile:
         self.linked_persons = set()
         self.roles = collections.Counter()
         self.sample_deeds = []
+        self.appie_notaries = set()  # notaries where this name is Appie's canonical name
 
 
 def _extract_year(date_str, fallback_year):
@@ -888,6 +894,30 @@ def _extract_year(date_str, fallback_year):
         return y if 1500 <= y <= 1900 else 0
     except Exception:
         return 0
+
+
+def _notary_name_markers(projects):
+    """Lower-case markers that identify the notary himself among the persons of a deed.
+    A surname is enough (bruijningh, capoen); a patronymic like Cornelisz is too common, so the full name is used."""
+    markers = set(NOTARY_SURNAMES)
+    for _no, name, _folder, _db in projects:
+        words = [w for w in re.split(r"\s+", (name or "").lower()) if w]
+        if not words:
+            continue
+        last = words[-1]
+        markers.add(" ".join(words) if re.search(r"(sz|sen|szoon|zoon|se)$", last) or len(words) == 1 else last)
+    return tuple(sorted(markers))
+
+
+def _appie_kept_apart(a, b):
+    """Reason text if Appie's canonical names already keep these two apart within one notary, else None.
+    His per-notary linking uses deed context and roles; cross-notary links are left to this module."""
+    if a.entity_type not in ("Person", "Skipper"):
+        return None
+    both = sorted(a.appie_notaries & b.appie_notaries, key=lambda n: (len(n), n))
+    if both:
+        return f"Appie's canonical names keep these apart within notary {', '.join(both)}"
+    return None
 
 
 def _resolve_db_path(base_dir: Path, folder: str):
@@ -906,19 +936,25 @@ def extract_entity_profiles(base_dir: Path = BASE_DIR):
     raw_counts = {t: collections.Counter() for t in ENTITY_TYPES}
     raw_roles = collections.defaultdict(collections.Counter)
     cmd_pairs = []  # (deed_id, skipper_name, ship_name)
+    appie_names = {t: collections.defaultdict(set) for t in ENTITY_TYPES}  # name -> notaries where it is Appie's canonical
 
-    for not_no, not_name, folder in NOTARY_DBS:
-        db_path = _resolve_db_path(base_dir, folder)
-        if not db_path:
-            continue
-        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    projects = discover_projects(base_dir)
+    notary_names = _notary_name_markers(projects)
+    for not_no, not_name, folder, db_path in projects:
+        conn = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)
         cur = conn.cursor()
         tables = {r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        appie_p = appie_person_names(cur) if USE_APPIE_CANONICAL else {}
+        appie_s = appie_skipper_names(cur) if USE_APPIE_CANONICAL else {}
+        resolve_deed = deed_id_resolver(cur)
+        if appie_p:
+            print(f"  Notary {not_no}: using Appie's canonical names ({len(appie_p):,} person mentions, {len(appie_s):,} skippers)")
 
         ai_map = {}
         if "deed_ai_analysis" in tables:
             for inv_id, d_no, summ in cur.execute("SELECT inventory_id, deed_no, samenvatting FROM deed_ai_analysis"):
-                ai_map[(str(inv_id), str(d_no))] = clean_str(summ)[:110]
+                did_ai = resolve_deed(inv_id, d_no) or f"AMS_5075_{inv_id}_{d_no}"
+                ai_map[did_ai] = clean_str(summ)[:110]
 
         has_ai_ships = "deed_ai_ships" in tables
         deed_sql = (
@@ -930,7 +966,7 @@ def extract_entity_profiles(base_dir: Path = BASE_DIR):
             inv_s, dno_s = str(inv_id), str(d_no)
             did = f"AMS_5075_{inv_s}_{dno_s}"
             year = _extract_year(w_date, s_year)
-            summ = ai_map.get((inv_s, dno_s)) or clean_str(first_txt)[:100]
+            summ = ai_map.get(did) or clean_str(first_txt)[:100]
             deed_info[did] = {
                 "deed_id": did,
                 "notary_no": not_no,
@@ -962,18 +998,22 @@ def extract_entity_profiles(base_dir: Path = BASE_DIR):
             for inv_id, d_no, s_raw, s_mod in cur.execute(
                 "SELECT inventory_id, deed_no, scheepsnaam, moderne_scheepsnaam FROM deed_ai_ships WHERE scheepsnaam IS NOT NULL AND trim(scheepsnaam) != ''"
             ):
-                did = f"AMS_5075_{inv_id}_{d_no}"
+                did = resolve_deed(inv_id, d_no) or f"AMS_5075_{inv_id}_{d_no}"
                 nm = clean_str(s_mod or s_raw)
                 if nm and len(nm) > 1:
                     deed_entities["Ship"][did].add(nm)
                     raw_counts["Ship"][nm] += 1
 
         if "deed_ai_skippers" in tables:
-            for inv_id, d_no, sk_raw, sk_mod, sh_name in cur.execute(
-                "SELECT inventory_id, deed_no, naam, moderne_naam, scheepsnaam FROM deed_ai_skippers WHERE naam IS NOT NULL AND trim(naam) != ''"
+            for inv_id, d_no, sk_no, sk_raw, sk_mod, sh_name in cur.execute(
+                "SELECT inventory_id, deed_no, skipper_no, naam, moderne_naam, scheepsnaam FROM deed_ai_skippers WHERE naam IS NOT NULL AND trim(naam) != ''"
             ):
-                did = f"AMS_5075_{inv_id}_{d_no}"
+                did = resolve_deed(inv_id, d_no) or f"AMS_5075_{inv_id}_{d_no}"
                 nm = clean_str(sk_mod or sk_raw)
+                sk_canon = appie_s.get((str(inv_id), str(d_no), str(sk_no)))
+                if sk_canon:
+                    nm = clean_str(sk_canon)
+                    appie_names["Skipper"][nm].add(not_no)
                 if nm and len(nm) > 2:
                     deed_entities["Skipper"][did].add(nm)
                     raw_counts["Skipper"][nm] += 1
@@ -984,25 +1024,29 @@ def extract_entity_profiles(base_dir: Path = BASE_DIR):
                         cmd_pairs.append((did, nm, sh_clean))
 
         if "deed_ai_persons" in tables:
-            for inv_id, d_no, p_raw, p_role, p_mod, p_mod_role in cur.execute(
-                "SELECT inventory_id, deed_no, naam, rol, moderne_naam, moderne_rol FROM deed_ai_persons WHERE naam IS NOT NULL AND trim(naam) != ''"
+            for inv_id, d_no, p_no, p_raw, p_role, p_mod, p_mod_role in cur.execute(
+                "SELECT inventory_id, deed_no, person_no, naam, rol, moderne_naam, moderne_rol FROM deed_ai_persons WHERE naam IS NOT NULL AND trim(naam) != ''"
             ):
-                did = f"AMS_5075_{inv_id}_{d_no}"
+                did = resolve_deed(inv_id, d_no) or f"AMS_5075_{inv_id}_{d_no}"
                 nm = clean_str(p_mod or p_raw)
+                p_canon = canonical_person(appie_p, inv_id, d_no, p_no, p_raw) if appie_p else None
+                if p_canon:
+                    nm = clean_str(p_canon)
+                    appie_names["Person"][nm].add(not_no)
                 role = clean_str(p_mod_role or p_role or "Partij")
                 if nm and 2 < len(nm) < 60:
                     deed_entities["Person"][did].add(nm)
                     raw_counts["Person"][nm] += 1
                     raw_roles[nm][role] += 1
                     rlow = role.lower()
-                    if "notaris" not in rlow and not any(ns in nm.lower() for ns in NOTARY_SURNAMES):
+                    if "notaris" not in rlow and not any(ns in nm.lower() for ns in notary_names):
                         deed_merchant_persons[did].add(nm)
 
         if "deed_ai_locations" in tables:
             for inv_id, d_no, l_raw, l_mod in cur.execute(
                 "SELECT inventory_id, deed_no, naam, moderne_naam FROM deed_ai_locations WHERE naam IS NOT NULL AND trim(naam) != ''"
             ):
-                did = f"AMS_5075_{inv_id}_{d_no}"
+                did = resolve_deed(inv_id, d_no) or f"AMS_5075_{inv_id}_{d_no}"
                 nm = clean_str(l_mod or l_raw)
                 if nm and 1 < len(nm) < 50:
                     deed_entities["Location"][did].add(nm)
@@ -1012,7 +1056,7 @@ def extract_entity_profiles(base_dir: Path = BASE_DIR):
             for inv_id, d_no, g_raw, g_mod in cur.execute(
                 "SELECT inventory_id, deed_no, naam, moderne_naam FROM deed_ai_goods WHERE naam IS NOT NULL AND trim(naam) != ''"
             ):
-                did = f"AMS_5075_{inv_id}_{d_no}"
+                did = resolve_deed(inv_id, d_no) or f"AMS_5075_{inv_id}_{d_no}"
                 nm = clean_str(g_mod or g_raw)
                 if nm and 1 < len(nm) < 50:
                     deed_cargos[did].add(nm.lower())
@@ -1069,6 +1113,7 @@ def extract_entity_profiles(base_dir: Path = BASE_DIR):
                     prof = EntityProfile(etype, raw_nm, get_norm(etype, raw_nm))
                     if etype == "Person":
                         prof.roles = raw_roles.get(raw_nm, collections.Counter())
+                    prof.appie_notaries = appie_names[etype].get(raw_nm, set())
                     pmap[raw_nm] = prof
                 prof.deeds.add(did)
                 prof.mentions = len(prof.deeds)
@@ -1323,6 +1368,8 @@ def _pick_canonical_display(prof_a: EntityProfile, prof_b: EntityProfile):
             penalty += 10
         if "." in s:
             penalty -= 3
+        if p.appie_notaries:
+            penalty += 5  # prefer the name Appie's per-notary linking settled on
         return (penalty, p.mentions, -len(s), s)
 
     return prof_a.raw_name if rank_key(prof_a) >= rank_key(prof_b) else prof_b.raw_name
@@ -1608,6 +1655,13 @@ def score_candidate_pair(a: EntityProfile, b: EntityProfile):
         tier = "separate"
         status = "kept_separate"
 
+    # --- Appie Gate: within one notary his canonical names are leading ---
+    kept_apart = _appie_kept_apart(a, b)
+    if kept_apart and status != "kept_separate":
+        evidence.insert(0, kept_apart)
+        rules_fired = ["appie_canonical_kept_apart"] + rules_fired
+        tier, status = "separate", "kept_separate"
+
     canonical_name = _pick_canonical_display(a, b)
     n1, n2 = (a.raw_name, b.raw_name) if a.raw_name < b.raw_name else (b.raw_name, a.raw_name)
     m1, m2 = (a.mentions, b.mentions) if a.raw_name < b.raw_name else (b.mentions, a.mentions)
@@ -1716,6 +1770,15 @@ def rebuild_aliases(conn: sqlite3.Connection):
         """
     ).fetchall()
     chain_held = []  # (pair_id, explanation) for house-rule-4 links that would chain two unlike groups
+    appie_held = 0
+    # Appie's canonical names are distinct people within their notary, so one group may hold
+    # at most one canonical name per notary. name -> notaries where it is Appie's canonical name
+    appie_of = collections.defaultdict(lambda: collections.defaultdict(set))
+    try:
+        for et, nm, no in conn.execute("SELECT entity_type, name, notary_no FROM er_appie_names"):
+            appie_of[et][nm].add(no)
+    except sqlite3.OperationalError:
+        pass  # databases from before this guard existed
 
     # Connected components per entity type
     by_type = collections.defaultdict(list)
@@ -1742,6 +1805,8 @@ def rebuild_aliases(conn: sqlite3.Connection):
 
         anchor = {}  # root -> most-mentioned member (the group's main name)
         norm_cache = {}
+        appie_names = appie_of.get(etype, {})
+        appie_members = {}  # root -> {notary: Appie canonical name in this group}
 
         def union(a, b):
             ra, rb = find(a), find(b)
@@ -1749,6 +1814,16 @@ def rebuild_aliases(conn: sqlite3.Connection):
                 parent[rb] = ra
                 if mentions.get(anchor[rb], 0) > mentions.get(anchor[ra], 0):
                     anchor[ra] = anchor[rb]
+                merged = appie_members.pop(rb, {})
+                if merged:
+                    appie_members.setdefault(ra, {}).update(merged)
+
+        def appie_clash(ra, rb):
+            ga, gb = appie_members.get(ra, {}), appie_members.get(rb, {})
+            for no in ga.keys() & gb.keys():
+                if ga[no] != gb[no]:
+                    return no, ga[no], gb[no]
+            return None
 
         def _norm(n):
             if n not in norm_cache:
@@ -1772,12 +1847,20 @@ def rebuild_aliases(conn: sqlite3.Connection):
                 if n not in parent:
                     parent[n] = n
                     anchor[n] = n
+                    if n in appie_names:
+                        appie_members[n] = {no: n for no in appie_names[n]}
             max_conf[na] = max(max_conf.get(na, 0), int(sc or 0))
             max_conf[nb] = max(max_conf.get(nb, 0), int(sc or 0))
             src_map[na] = st if st == "approved" else src_map.get(na, st)
             src_map[nb] = st if st == "approved" else src_map.get(nb, st)
             ra, rb = find(na), find(nb)
             if ra == rb:
+                continue
+            clash = appie_clash(ra, rb) if st == "auto_merged" else None
+            if clash:
+                no, xa, xb = clash
+                chain_held.append((pair_id, f"APPIE GUARD held for review: merging would put '{xa}' and '{xb}' in one group, but Appie's canonical names keep them apart within notary {no}"))
+                appie_held += 1
                 continue
             if st == "auto_merged" and "house_rule_4_one_writing_error" in (rules_json or ""):
                 xa, xb = anchor[ra], anchor[rb]
@@ -1838,7 +1921,8 @@ def rebuild_aliases(conn: sqlite3.Connection):
             "UPDATE er_pairs SET status='pending_review', tier='needs_review', evidence_json=?, penalty=?, total_score=?, rule_bonus=?, updated_at=? WHERE pair_id=?",
             (json.dumps(ev, ensure_ascii=False), pen, tot, bonus, now, pair_id),
         )
-    cluster_counts["chain_held_for_review"] = len(chain_held)
+    cluster_counts["chain_held_for_review"] = len(chain_held) - appie_held
+    cluster_counts["appie_held_for_review"] = appie_held
 
     # Review pairs whose two names already ended up in the same group (through other links) are settled:
     # take them off the review list instead of asking a human about a merge that has already happened.
@@ -1996,12 +2080,22 @@ def run_entity_resolution(base_dir: Path = BASE_DIR):
             deed_rows,
         )
 
+    # Which names are Appie's canonical names, and in which notary (used by the group guard in rebuild_aliases)
+    conn.execute("CREATE TABLE IF NOT EXISTS er_appie_names(entity_type TEXT, name TEXT, notary_no TEXT, PRIMARY KEY(entity_type, name, notary_no))")
+    conn.execute("DELETE FROM er_appie_names")
+    conn.executemany(
+        "INSERT OR IGNORE INTO er_appie_names(entity_type, name, notary_no) VALUES (?,?,?)",
+        [(etype, prof.raw_name, n) for etype in ("Person", "Skipper") for prof in profiles[etype].values() for n in prof.appie_notaries],
+    )
+
     conn.execute("CREATE INDEX IF NOT EXISTS idx_er_pairs_filter ON er_pairs(status, tier, entity_type, total_score DESC)")
     cluster_counts = rebuild_aliases(conn)
     if cluster_counts.get("review_pairs_already_merged"):
         print(f"  Review pairs closed because both names are already in the same group: {cluster_counts['review_pairs_already_merged']:,}")
     if cluster_counts.get("chain_held_for_review"):
         print(f"  House rule 4 links held for review (would chain unlike groups): {cluster_counts['chain_held_for_review']:,}")
+    if cluster_counts.get("appie_held_for_review"):
+        print(f"  Links held because they would put two of Appie's canonical names from one notary in a group: {cluster_counts['appie_held_for_review']:,}")
     dur = round(time.time() - t0, 2)
 
     alias_total = conn.execute("SELECT COUNT(*) FROM er_aliases").fetchone()[0]

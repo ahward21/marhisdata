@@ -11,8 +11,8 @@ echo ======================================================================
 echo    MARITIME HISTORICAL DEEDS ^& KNOWLEDGE GRAPH (MarHisData)
 echo ======================================================================
 echo    Workspace : %~dp0
-echo    Notaries  : 55 (Bruijningh), 59 (Capoen), 85 (Loosdrecht), 119 (Swanenburgh)
-echo    Total     : 40,411 Deeds ^| 1,024 Deduplicated Ships (12,746 Aliases Resolved)
+echo    Notaries  : every project in projecten\ (24, 41, 54, 55, 59, 85, 119 with Appie's December data)
+echo    Names     : Appie's canonical names per notary, linked across notaries by option 8
 echo ======================================================================
 echo.
 echo    [1] Start Main Web Application (Viewer, Knowledge Graph, Name Matching - EN / NL)
@@ -21,8 +21,8 @@ echo    [3] Knowledge Graph: List Shipwreck Dossiers (Wrecks)
 echo    [4] Knowledge Graph: Search for a Ship
 echo    [5] Knowledge Graph: Search for a Skipper
 echo    [6] Knowledge Graph: Run a Custom Cypher Query
-echo    [7] Rebuild Knowledge Graph from all 4 SQLite Databases (~25s)
-echo    [8] Run Probabilistic Name Matching ^& Triangulation (~25s)
+echo    [7] Rebuild Knowledge Graph from all notary projects (~20s)
+echo    [8] Run Probabilistic Name Matching ^& Triangulation (~15 min for 7 notaries)
 echo    [Q] Quit
 echo.
 set /p choice="Select an option [1-8 or Q]: "

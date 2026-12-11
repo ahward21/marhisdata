@@ -9707,18 +9707,25 @@ def _resolve_notary_resources(notary_no):
  """Zoek database- en JPG-pad van een willekeurige notaris voor cross-notaris akte-inzage."""
  target_no=str(notary_no or '').strip()
  best_folder=None;meta={}
+ # Same choice as the knowledge graph build (projects.discover_projects): when a notary has more than
+ # one folder (e.g. 119_vincent_swanenburgh and 119_vincent_swanenburghsplit), use the newest project.db.
+ cands=[]
  if PROJECTS_DIR.is_dir():
   for d in sorted(PROJECTS_DIR.iterdir()):
    if not d.is_dir():continue
+   m={};hit=False
    jf=d/'project.json'
    if jf.exists():
     try:
      m=json.loads(jf.read_text(encoding='utf-8'))
-     if str(m.get('notary_no') or '').strip()==target_no:
-      best_folder=d;meta=m;break
-    except Exception:pass
-   if d.name.startswith(target_no+'_') and best_folder is None:
-    best_folder=d
+     hit=str(m.get('notary_no') or '').strip()==target_no
+    except Exception:m={}
+   if not hit and not m and d.name.startswith(target_no+'_'):hit=True
+   if hit:
+    db=d/'project.db'
+    cands.append((db.exists(),db.stat().st_mtime if db.exists() else 0,d,m))
+ if cands:
+  _,_,best_folder,meta=max(cands,key=lambda c:(c[0],c[1]))
  if best_folder is None:
   return None
  db_cand=best_folder/'project.db'
@@ -10025,7 +10032,12 @@ def kg_api_search(q_str='', entity_type='all', notary_filter='all', wrecks_only=
    gb.add_edge(gb.add_skipper(skn),'COMMANDED',gb.add_ship(sn))
 
  if et in ('all','Person'):
-  for r in _kuzu_exec(f"MATCH (d:Deed)-[rel:MENTIONS_PERSON]->(p:Person) WHERE lower(p.name) CONTAINS $q{d_and} RETURN d.id, d.notary_no, d.inventory_id, d.deed_no, d.work_date, d.year, d.summary, d.is_wreck, d.first_text, p.name, rel.role LIMIT {limit}",params):
+  # Graphs built since Appie's canonical names keep the original spelling on the edge (rel.raw_name),
+  # so an old spelling still finds the merged person. Older graphs lack that property.
+  _pq=f" RETURN d.id, d.notary_no, d.inventory_id, d.deed_no, d.work_date, d.year, d.summary, d.is_wreck, d.first_text, p.name, rel.role LIMIT {limit}"
+  try:_prows=_kuzu_exec(f"MATCH (d:Deed)-[rel:MENTIONS_PERSON]->(p:Person) WHERE (lower(p.name) CONTAINS $q OR lower(rel.raw_name) CONTAINS $q){d_and}"+_pq,params)
+  except Exception:_prows=_kuzu_exec(f"MATCH (d:Deed)-[rel:MENTIONS_PERSON]->(p:Person) WHERE lower(p.name) CONTAINS $q{d_and}"+_pq,params)
+  for r in _prows:
    gb.add_deed(*r[:9]);gb.add_edge(f'Deed:{r[0]}','MENTIONS_PERSON',gb.add_person(r[9],r[10]),r[10] or '');deed_ids.append(r[0])
 
  if et in ('all','Location'):

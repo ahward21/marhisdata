@@ -6,17 +6,18 @@ import time
 import shutil
 import sqlite3
 import kuzu
+from pathlib import Path
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE_DIR)
+from projects import discover_projects, appie_person_names, canonical_person, appie_skipper_names, deed_id_resolver
 GRAPH_DB_FILE = os.path.join(BASE_DIR, "maritime_knowledge_graph.kuzu")
 TEMP_CSV_DIR = os.path.join(BASE_DIR, "graph_staging_csv")
 
-dbs = [
-    ("55", "Frans Bruijningh", os.path.join(BASE_DIR, "projecten", "55_frans_bruijningh", "project.db")),
-    ("59", "Pieter Capoen", os.path.join(BASE_DIR, "projecten", "59_pieter_capoen", "project.db")),
-    ("85", "Jacob van Loosdrecht", os.path.join(BASE_DIR, "projecten", "85_jacob_van_loosdrecht", "project.db")),
-    ("119", "Vincent Swanenburgh", os.path.join(BASE_DIR, "projecten", "119_vincent_swanenburgh", "project.db"))
-]
+# Every notary project in projecten/ (see projects.py); a notary in two folders uses the newest database.
+dbs = [(no, name, path) for no, name, _folder, path in discover_projects(BASE_DIR)]
+# Set MARHIS_IGNORE_APPIE_CANONICAL=1 to build the graph from raw spellings only.
+USE_APPIE_CANONICAL = os.environ.get("MARHIS_IGNORE_APPIE_CANONICAL", "") != "1"
 
 WRECK_TERMS = ['verongeluck', 'verongeluk', 'gestrand', 'stranding', 'vermist', 'vergaan', 'vergaen', 'gesoncken', 'gesonken', 'schipbreuck', 'schipbreuk']
 
@@ -106,6 +107,7 @@ def run_ingestion():
     rel_involves_location = set() # deed_id, location_name
     rel_carried_cargo = set() # deed_id, cargo_name
 
+    appie_used = 0
     for not_no, not_name, db_path in dbs:
         print(f"\nProcessing Notary {not_no}: {not_name}...")
         notaries.add((not_no, not_name))
@@ -113,8 +115,15 @@ def run_ingestion():
             print(f"  Warning: {db_path} not found")
             continue
             
-        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        conn = sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)
         cur = conn.cursor()
+        # Appie's per-notary canonical names (person and skipper mentions), if this project has them
+        appie_p = appie_person_names(cur) if USE_APPIE_CANONICAL else {}
+        appie_s = appie_skipper_names(cur) if USE_APPIE_CANONICAL else {}
+        if appie_p:
+            print(f"  Using Appie's canonical names: {len(appie_p):,} person mentions, {len(appie_s):,} skippers")
+        resolve_deed = deed_id_resolver(cur)  # also finds deeds split with the scissors (temporary deed numbers)
+        orphans = 0
         
         # Check available tables
         cur.execute("SELECT name FROM sqlite_master WHERE type='table';")
@@ -129,7 +138,9 @@ def run_ingestion():
         if 'deed_ai_analysis' in tables:
             cur.execute("SELECT inventory_id, deed_no, samenvatting, ai_wrak FROM deed_ai_analysis")
             for r in cur.fetchall():
-                ai_analysis_map[(str(r[0]), str(r[1]))] = (r[2], r[3])
+                did_ai = resolve_deed(r[0], r[1])
+                if did_ai:
+                    ai_analysis_map[did_ai] = (r[2], r[3])
                 
         for inv_id, d_no, w_date, s_year, first_txt, s_txt in deed_rows:
             inv_str = str(inv_id)
@@ -140,8 +151,8 @@ def run_ingestion():
             summary = ""
             is_wreck = False
             
-            if (inv_str, dno_str) in ai_analysis_map:
-                summ, ai_w = ai_analysis_map[(inv_str, dno_str)]
+            if deed_id in ai_analysis_map:
+                summ, ai_w = ai_analysis_map[deed_id]
                 summary = summ or ""
                 is_wreck = (str(ai_w).upper() == 'Y')
             
@@ -193,7 +204,10 @@ def run_ingestion():
         if 'deed_ai_ships' in tables:
             cur.execute("SELECT inventory_id, deed_no, scheepsnaam, moderne_scheepsnaam FROM deed_ai_ships WHERE scheepsnaam IS NOT NULL AND trim(scheepsnaam) != ''")
             for inv_id, d_no, s_raw, s_mod in cur.fetchall():
-                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+                deed_id = resolve_deed(inv_id, d_no)
+                if deed_id is None:
+                    orphans += 1
+                    continue
                 raw_label = clean_str(s_mod or s_raw)
                 if raw_label and len(raw_label) > 1:
                     norm_name = canon("Ship", raw_label)
@@ -204,10 +218,17 @@ def run_ingestion():
 
         # 3. Ingest AI Skippers (if present)
         if 'deed_ai_skippers' in tables:
-            cur.execute("SELECT inventory_id, deed_no, naam, moderne_naam, scheepsnaam FROM deed_ai_skippers WHERE naam IS NOT NULL AND trim(naam) != ''")
-            for inv_id, d_no, sk_raw, sk_mod, sh_name in cur.fetchall():
-                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+            cur.execute("SELECT inventory_id, deed_no, skipper_no, naam, moderne_naam, scheepsnaam FROM deed_ai_skippers WHERE naam IS NOT NULL AND trim(naam) != ''")
+            for inv_id, d_no, sk_no, sk_raw, sk_mod, sh_name in cur.fetchall():
+                deed_id = resolve_deed(inv_id, d_no)
+                if deed_id is None:
+                    orphans += 1
+                    continue
                 raw_sk_label = clean_str(sk_mod or sk_raw)
+                sk_canon = appie_s.get((str(inv_id), str(d_no), str(sk_no)))
+                if sk_canon:
+                    raw_sk_label = clean_str(sk_canon)
+                    appie_used += 1
                 if raw_sk_label and len(raw_sk_label) > 2:
                     norm_sk = canon("Skipper", raw_sk_label)
                     skippers[norm_sk] = norm_sk
@@ -221,23 +242,33 @@ def run_ingestion():
 
         # 4. Ingest AI Persons (if present)
         if 'deed_ai_persons' in tables:
-            cur.execute("SELECT inventory_id, deed_no, naam, rol, moderne_naam, moderne_rol FROM deed_ai_persons WHERE naam IS NOT NULL AND trim(naam) != ''")
-            for inv_id, d_no, p_raw, p_role, p_mod, p_mod_role in cur.fetchall():
-                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+            cur.execute("SELECT inventory_id, deed_no, person_no, naam, rol, moderne_naam, moderne_rol FROM deed_ai_persons WHERE naam IS NOT NULL AND trim(naam) != ''")
+            for inv_id, d_no, p_no, p_raw, p_role, p_mod, p_mod_role in cur.fetchall():
+                deed_id = resolve_deed(inv_id, d_no)
+                if deed_id is None:
+                    orphans += 1
+                    continue
                 raw_p_label = clean_str(p_mod or p_raw)
+                p_canon = canonical_person(appie_p, inv_id, d_no, p_no, p_raw) if appie_p else None
+                if p_canon:
+                    raw_p_label = clean_str(p_canon)
+                    appie_used += 1
                 role = clean_str(p_mod_role or p_role or "Partij")
                 if raw_p_label and len(raw_p_label) > 2 and len(raw_p_label) < 60:
                     norm_p = canon("Person", raw_p_label)
                     persons[norm_p] = (norm_p, role)
                     if (deed_id, norm_p) not in seen_deed_person:
                         seen_deed_person.add((deed_id, norm_p))
-                        rel_mentions_person.append((deed_id, norm_p, role))
+                        rel_mentions_person.append((deed_id, norm_p, role, clean_str(p_raw)))
 
         # 5. Ingest AI Locations (if present)
         if 'deed_ai_locations' in tables:
             cur.execute("SELECT inventory_id, deed_no, naam, moderne_naam FROM deed_ai_locations WHERE naam IS NOT NULL AND trim(naam) != ''")
             for inv_id, d_no, loc_raw, loc_mod in cur.fetchall():
-                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+                deed_id = resolve_deed(inv_id, d_no)
+                if deed_id is None:
+                    orphans += 1
+                    continue
                 raw_loc_label = clean_str(loc_mod or loc_raw)
                 if raw_loc_label and len(raw_loc_label) > 1 and len(raw_loc_label) < 50:
                     norm_loc = canon("Location", raw_loc_label)
@@ -248,12 +279,17 @@ def run_ingestion():
         if 'deed_ai_goods' in tables:
             cur.execute("SELECT inventory_id, deed_no, naam, moderne_naam FROM deed_ai_goods WHERE naam IS NOT NULL AND trim(naam) != ''")
             for inv_id, d_no, g_raw, g_mod in cur.fetchall():
-                deed_id = f"AMS_5075_{inv_id}_{d_no}"
+                deed_id = resolve_deed(inv_id, d_no)
+                if deed_id is None:
+                    orphans += 1
+                    continue
                 norm_g = clean_str(g_mod or g_raw)
                 if norm_g and len(norm_g) > 1 and len(norm_g) < 50:
                     cargos.add(norm_g)
                     rel_carried_cargo.add((deed_id, norm_g))
 
+        if orphans:
+            print(f"  Skipped {orphans:,} AI rows whose deed no longer exists")
         conn.close()
 
     print("\n=== Summary of Extracted Graph Elements ===")
@@ -270,6 +306,7 @@ def run_ingestion():
     print(f"  Edges (MENTIONS_PERSON):  {len(rel_mentions_person):,}")
     print(f"  Edges (INVOLVES_LOCATION):{len(rel_involves_location):,}")
     print(f"  Edges (CARRIED_CARGO):    {len(rel_carried_cargo):,}")
+    print(f"  Appie canonical names used: {appie_used:,} mentions")
     if alias_map:
         print(f"  Entity aliases applied:   {aliases_applied:,}")
 
@@ -296,7 +333,7 @@ def run_ingestion():
     csv_m_ship = write_csv("rel_mentions_ship.csv", ["from", "to", "raw_name"], rel_mentions_ship)
     csv_m_skipper = write_csv("rel_mentions_skipper.csv", ["from", "to", "raw_name"], rel_mentions_skipper)
     csv_cmd = write_csv("rel_commanded.csv", ["from", "to"], list(rel_commanded))
-    csv_m_person = write_csv("rel_mentions_person.csv", ["from", "to", "role"], rel_mentions_person)
+    csv_m_person = write_csv("rel_mentions_person.csv", ["from", "to", "role", "raw_name"], rel_mentions_person)
     csv_inv_loc = write_csv("rel_involves_location.csv", ["from", "to"], list(rel_involves_location))
     csv_c_cargo = write_csv("rel_carried_cargo.csv", ["from", "to"], list(rel_carried_cargo))
 
@@ -321,7 +358,7 @@ def run_ingestion():
     conn.execute("CREATE REL TABLE MENTIONS_SHIP(FROM Deed TO Ship, raw_name STRING)")
     conn.execute("CREATE REL TABLE MENTIONS_SKIPPER(FROM Deed TO Skipper, raw_name STRING)")
     conn.execute("CREATE REL TABLE COMMANDED(FROM Skipper TO Ship)")
-    conn.execute("CREATE REL TABLE MENTIONS_PERSON(FROM Deed TO Person, role STRING)")
+    conn.execute("CREATE REL TABLE MENTIONS_PERSON(FROM Deed TO Person, role STRING, raw_name STRING)")
     conn.execute("CREATE REL TABLE INVOLVES_LOCATION(FROM Deed TO Location)")
     conn.execute("CREATE REL TABLE CARRIED_CARGO(FROM Deed TO Cargo)")
 

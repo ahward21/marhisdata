@@ -4,8 +4,8 @@ Local tool for searching, reviewing and cross-referencing 17th–18th century Am
 notarial deeds (Stadsarchief Amsterdam, archive 5075) with a focus on shipping,
 skippers, cargo and shipwrecks.
 
-- **Notaries:** 55 (Bruijningh), 59 (Capoen), 85 (Loosdrecht), 119 (Swanenburgh)
-- **Contents:** 40,411 deeds, 1,024 deduplicated ships (12,746 spelling aliases resolved), ~151,000 graph relationships
+- **Notaries:** every project in `projecten/`. With Appie's December data: 24 (Cornelisz), 41 (Bredan), 54 (Schaef), 55 (Bruijningh), 59 (Capoen), 85 (Loosdrecht), 119 (Swanenburgh)
+- **Contents (7 notaries):** 75,822 deeds; 121,091 people, 11,748 skippers and 6,967 ships after name matching; ~741,000 graph relationships
 - **Interface:** web viewer in your browser (EN / NL) with an interactive Kùzu knowledge graph, probabilistic name matching tab, and command-line menu
 
 Everything runs locally on your own computer. Nothing is uploaded anywhere.
@@ -60,8 +60,24 @@ unzip them into the `projecten\` folder so you get e.g.
 | 3 | List shipwreck dossiers |
 | 4 / 5 | Search for a ship / a skipper |
 | 6 | Run a custom Cypher query |
-| 7 | Rebuild the knowledge graph from the 4 SQLite databases |
-| 8 | Run probabilistic name matching & triangulation across all 4 notaries (~25s) |
+| 7 | Rebuild the knowledge graph from all notary projects in `projecten/` (~20s) |
+| 8 | Run probabilistic name matching & triangulation across all notaries (~15 min for 7 notaries) |
+
+### Name matching with Appie's canonical names
+
+Akteherkenning (v29.712+) can give every person mention a canonical name within its notary
+(*Patch > Canonieke namen en rollabels berekenen*). Name matching (option 8) and the knowledge graph (option 7) use
+those names when a project has them:
+
+- Within one notary, Appie's canonical name decides which mentions are the same person. Skippers use his link to a
+  canonical person when its status is *Gekoppeld*. Links he rates *Laag* (low) keep their own spelling.
+- Our matching then links canonical names **across** notaries. A group may hold at most one of Appie's canonical
+  names per notary; links that would break that go to the review list instead of merging.
+- The original spelling stays on every deed link in the graph, so searching an old spelling still finds the person.
+- Re-run Appie's patch in Akteherkenning after re-analysing or splitting deeds, then options 8 and 7.
+- `MARHIS_IGNORE_APPIE_CANONICAL=1` runs both on raw spellings only, for comparison.
+- When two folders hold the same notary (e.g. `119_vincent_swanenburgh` and `119_vincent_swanenburghsplit`), the one
+  with the newest `project.db` is used.
 
 ### Visual Journey
 
@@ -85,6 +101,7 @@ requirements.txt             Python packages
 Akteherkenning_app/          web application (app.py, viewer.html, analysis.py, patronen/)
 Akteherkenning_app/journeys/ Visual Journey: voyages from the deeds on a 3D sea chart
 entity_resolution.py         probabilistic name matching & graph triangulation engine
+projects.py                  finds the notary projects; reads Appie's canonical names
 ingest_kuzu_graph.py         builds maritime_knowledge_graph.kuzu from projecten/*/project.db
 query_graph.py               command-line graph queries
 projecten/                   project databases (not in git)
