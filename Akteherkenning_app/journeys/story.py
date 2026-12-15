@@ -208,4 +208,4 @@ def cargo_events(text, stops, cargo, find_places):
     return events
 
 
-UNNAMED = 'goods not named in the deed'
+UNNAMED = 'unknown goods'

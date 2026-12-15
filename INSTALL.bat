@@ -5,7 +5,7 @@ title MarHisData - Installer
 cd /d "%~dp0"
 
 echo ======================================================================
-echo    MarHisData - Installer
+echo    MarHisData - Installer (code, Python packages, project data, graph)
 echo ======================================================================
 echo.
 
@@ -54,7 +54,7 @@ echo [OK] Virtual environment: .venv
 echo.
 echo Installing Python packages ...
 "%PY%" -m pip install --upgrade pip --quiet
-"%PY%" -m pip install openpyxl Pillow kuzu==0.11.3
+"%PY%" -m pip install openpyxl Pillow kuzu==0.11.3 urllib3
 if errorlevel 1 goto fail
 echo [OK] Core packages installed.
 
@@ -76,56 +76,36 @@ if errorlevel 1 goto fail
 rem ------------------------------------------------------ 4. Project data
 :data
 echo.
-set "MISSING=0"
-for %%P in (55_frans_bruijningh 59_pieter_capoen 85_jacob_van_loosdrecht 119_vincent_swanenburgh) do (
-  if not exist "projecten\%%P\project.db" set "MISSING=1"
-)
-if "%MISSING%"=="0" (
-  echo [OK] All 4 project databases present.
-  goto graph
-)
-echo Project databases are missing (about 1.7 GB in total).
-where gh >nul 2>nul || goto data_manual
-gh auth status >nul 2>nul || (
-  echo GitHub CLI is installed but not logged in. Run:  gh auth login
-  goto data_manual
-)
-set /p dodata="Download them now from the GitHub release? [Y/N]: "
-if /i not "%dodata%"=="Y" goto data_manual
-if not exist "projecten\_download" mkdir "projecten\_download"
-gh release download data-v1 --repo ahward21/marhisdata --pattern "*.zip" --dir "projecten\_download" --skip-existing
-if errorlevel 1 goto data_manual
-echo Extracting ...
-powershell -NoProfile -Command "Get-ChildItem 'projecten\_download\*.zip' | ForEach-Object { Expand-Archive -LiteralPath $_.FullName -DestinationPath 'projecten' -Force }"
+echo ----------------------------------------------------------------------
+echo  Project data: reuse what is already on this computer, download the rest
+echo ----------------------------------------------------------------------
+"%PY%" tools\setup_data.py
 if errorlevel 1 goto fail
-rmdir /s /q "projecten\_download"
-echo [OK] Project databases installed.
-goto graph
-
-:data_manual
-echo.
-echo   Manual option: copy the notary folders into  projecten\
-echo   (see projecten\README.md). You can re-run INSTALL.bat afterwards.
-goto done
 
 rem --------------------------------------------- 5. Name matching & graph
 :graph
-if exist "entity_resolution.sqlite" (
-  echo [OK] Name matching database present.
-) else (
-  echo.
-  echo Running probabilistic name matching ^& triangulation ^(~30 s^) ...
-  "%PY%" entity_resolution.py
-  if errorlevel 1 goto fail
-)
-if exist "maritime_knowledge_graph.kuzu" (
-  echo [OK] Knowledge graph present.
+echo.
+set "REBUILD=0"
+if exist "projecten\.data_changed" set "REBUILD=1"
+if not exist "entity_resolution.sqlite" set "REBUILD=1"
+if not exist "maritime_knowledge_graph.kuzu" set "REBUILD=1"
+if "%REBUILD%"=="0" (
+  echo [OK] Name matching and knowledge graph are up to date.
   goto done
 )
-echo.
-echo Building knowledge graph from the project databases ^(~25 s^) ...
+echo Building name matching and the knowledge graph for all projects.
+echo This takes about 15 minutes with all notaries; it only runs when the data changed.
+set /p dobuild="Build now? [Y/N]: "
+if /i not "%dobuild%"=="Y" (
+  echo Skipped. Run option 8 and then 7 in START_MARITIME_SYSTEM.bat later.
+  goto done
+)
+"%PY%" entity_resolution.py
+if errorlevel 1 goto fail
 "%PY%" ingest_kuzu_graph.py
 if errorlevel 1 goto fail
+del "projecten\.data_changed" >nul 2>nul
+echo [OK] Name matching and knowledge graph built.
 
 :done
 echo.

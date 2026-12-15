@@ -28,20 +28,21 @@ Everything runs locally on your own computer. Nothing is uploaded anywhere.
 
 ## Installation
 
-1. Get the code (you need access to this private repository):
-   ```bash
-   gh repo clone ahward21/marhisdata
-   ```
-   or use **Code → Download ZIP** on GitHub and unzip it.
+1. Open the **latest release** on GitHub (Releases, right-hand side), download **Source code (zip)** and unzip it
+   anywhere, for example `Documents\MarHisData`. (Or `gh repo clone ahward21/marhisdata`.)
 2. Double-click **`INSTALL.bat`**. It will:
    1. check for Python (and offer to install it),
    2. create a private environment in `.venv\` and install the packages,
    3. optionally download the GlotLID language model,
-   4. download and unpack the project databases into `projecten\`,
-   5. run probabilistic name matching and build the deduplicated knowledge graph (~1 minute).
+   4. **look for notary databases already on this computer** (an older MarHisData install, Appie's
+      Akteherkenning folders, copies in Downloads, Documents, Desktop, OneDrive or on another drive) and link
+      them into `projecten\` without copying, so nothing is downloaded twice,
+   5. download from the `data-v1` release only the notaries that are still missing,
+   6. build name matching and the knowledge graph, only when the data changed (about 15 minutes for all notaries).
 3. Double-click **`START_MARITIME_SYSTEM.bat`** and choose **[1]** to open the web application.
 
-You can run `INSTALL.bat` again at any time; it skips whatever is already installed.
+You can run `INSTALL.bat` again at any time, for example after a new release: it keeps your data and skips
+whatever is already installed.
 
 ### Getting the data without `gh`
 

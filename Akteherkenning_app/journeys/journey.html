@@ -27,11 +27,12 @@ button,input,select{font:inherit;color:inherit}
 .top{height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;border-bottom:1px solid var(--line)}
 .top h1{font-size:16px}.top h1 span{font-weight:400;color:var(--mute);margin-left:8px}
 .top .stats{color:var(--mute);font-size:13px;white-space:nowrap}
+.langbtn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer;color:var(--mute)}.langbtn:hover{background:var(--hover)}
 @media(max-width:700px){.top{height:auto;padding:12px 16px;flex-direction:column;align-items:flex-start;gap:2px}.top h1 span{display:block;margin:0}}
 </style>
 <header class="top">
-  <h1>Visual Journey<span id="sub"></span></h1>
-  <div class="stats" id="stats"></div>
+  <h1><span id="ttl">Visual Journey</span><span id="sub"></span></h1>
+  <div style="display:flex;align-items:center;gap:14px"><div class="stats" id="stats"></div><button id="langBtn" class="langbtn" type="button">EN</button></div>
 </header>
 
 <style>
@@ -206,6 +207,44 @@ const ICONS = {
   colonial:'<path d="M12 3c5 4 5 14 0 18-5-4-5-14 0-18z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   goods:'<rect x="4" y="6" width="16" height="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 6l8 5 8-5M12 11v8" stroke="currentColor" stroke-width="1.6" fill="none"/>'
 };
+/* ---------- language: follows the app's NL/EN switch (same localStorage key as the viewer) ---------- */
+const I18N = {
+ en:{title:'Visual Journey', notary:'Notary', voyages:n=>`${n} voyages`, deeds:'deeds', wrecks:'wrecks', search:'Search ship, skipper, port, cargo',
+  all:'All', charters:'Charters', reported:'Reported', incidents:'Incidents', first400:'First 400 shown. Search to narrow down.',
+  unnamed:'Unnamed ship', wreck:'wreck', incident:'incident', whole:'Whole chart', planned:'Planned (charter)', wreckloss:'Wreck or loss',
+  hint:'Click the ship to look in its hold', reading:'Reading voyages from the open project…', novoy:'No voyages: ', loadfail:'the voyage data could not be loaded.',
+  noroute:'No deeds with a route in this project yet.', wrecklab:'Wreck / loss', alt:'Alternative named in the deed', dep:'Departure', dest:'Destination', call:'Port of call',
+  home:' · home port not named, shown at Amsterdam', approx:' · region, position approximate', wreckmark:'Marked as a wreck in the deed analysis.', noplace:' Place not recorded.',
+  skipper:'Skipper', charter:'Charter party: the voyage as agreed, not proof it was sailed', repvoy:'Reported voyage', deed:'deed',
+  journey:'The journey', cargo:'Cargo', route:'Route in the deed', summary:'Summary', open:(i,d)=>`Open deed ${i}/${d} in the viewer`,
+  ref:(i,d,sc)=>`Inventory ${i}, deed ${d}${sc ? ', scan ' + sc : ''}. Route, cargo and incident are AI readings of the deed; ports are placed from a historic gazetteer.`,
+  loads:'Loads', unloads:'Unloads', fromdeed:'from the deed', assumed:'assumed', more:n=>` and ${n} more`,
+  loadedhere:'Loaded here', unloadedhere:'Unloaded here', assumedwhere:'assumed, the deed does not say where',
+  empty:'The hold is empty at this point of the voyage.', nocargo:'The deed names no cargo.', next:(k,g,p)=>`Next: ${k === 'load' ? 'loads' : 'unloads'} ${g} at ${p}`, armed:'armed',
+  sizeL:(n,c)=>`About ${n} lasten (≈${n*2} tonnes) · ${c} ship`, sizeT:(c,t)=>`${c} ship, judged from its type (${t})`, sizeN:'Size not given in the deed',
+  sizeFrom:'Capacity as written in the deed', sizeNoCap:'No capacity in the deed', sizeNone:'The deed gives no capacity or ship type',
+  people:n=>`${n} people named in the deed (parties and witnesses, not the crew)`, cls:{small:'small', medium:'medium', large:'large', 'very large':'very large'},
+  unknown:'unknown goods', close:'Close', hold:"Ship's hold", lang:'NL', langTitle:'Nederlands'},
+ nl:{title:'Visuele reis', notary:'Notaris', voyages:n=>`${n} reizen`, deeds:'akten', wrecks:'wrakken', search:'Zoek schip, schipper, haven, lading',
+  all:'Alle', charters:'Bevrachtingen', reported:'Gemeld', incidents:'Incidenten', first400:'Eerste 400 getoond. Zoek om te verfijnen.',
+  unnamed:'Naamloos schip', wreck:'wrak', incident:'incident', whole:'Hele kaart', planned:'Gepland (bevrachting)', wreckloss:'Wrak of verlies',
+  hint:'Klik op het schip om in het ruim te kijken', reading:'Reizen worden gelezen uit het geopende project…', novoy:'Geen reizen: ', loadfail:'de reisgegevens konden niet worden geladen.',
+  noroute:'Nog geen akten met een route in dit project.', wrecklab:'Wrak / verlies', alt:'Alternatief genoemd in de akte', dep:'Vertrek', dest:'Bestemming', call:'Aanloophaven',
+  home:' · thuishaven niet genoemd, getoond bij Amsterdam', approx:' · gebied, positie bij benadering', wreckmark:'Als wrak gemarkeerd in de akte-analyse.', noplace:' Plaats niet vermeld.',
+  skipper:'Schipper', charter:'Bevrachting: de reis zoals afgesproken, geen bewijs dat ze gevaren is', repvoy:'Gemelde reis', deed:'akte',
+  journey:'De reis', cargo:'Lading', route:'Route in de akte', summary:'Samenvatting', open:(i,d)=>`Open akte ${i}/${d} in de viewer`,
+  ref:(i,d,sc)=>`Inventaris ${i}, akte ${d}${sc ? ', scan ' + sc : ''}. Route, lading en incident zijn AI-lezingen van de akte; havens zijn geplaatst met een historische plaatsnamenlijst.`,
+  loads:'Laadt', unloads:'Lost', fromdeed:'uit de akte', assumed:'aangenomen', more:n=>` en ${n} meer`,
+  loadedhere:'Hier geladen', unloadedhere:'Hier gelost', assumedwhere:'aangenomen, de akte zegt niet waar',
+  empty:'Het ruim is leeg op dit punt van de reis.', nocargo:'De akte noemt geen lading.', next:(k,g,p)=>`Volgende: ${k === 'load' ? 'laadt' : 'lost'} ${g} in ${p}`, armed:'bewapend',
+  sizeL:(n,c)=>`Ongeveer ${n} lasten (≈${n*2} ton) · ${c} schip`, sizeT:(c,t)=>`${c} schip, geschat op het scheepstype (${t})`, sizeN:'Grootte niet vermeld in de akte',
+  sizeFrom:'Laadvermogen zoals in de akte', sizeNoCap:'Geen laadvermogen in de akte', sizeNone:'De akte noemt geen laadvermogen of scheepstype',
+  people:n=>`${n} personen genoemd in de akte (partijen en getuigen, niet de bemanning)`, cls:{small:'klein', medium:'middelgroot', large:'groot', 'very large':'zeer groot'},
+  unknown:'onbekende goederen', close:'Sluiten', hold:'Scheepsruim', lang:'EN', langTitle:'English'}
+};
+let LANG = (() => { try { return localStorage.getItem('akte_app_lang') === 'en' ? 'en' : 'nl'; } catch (e) { return 'nl'; } })();
+const T = (k, ...a) => { const v = (I18N[LANG][k] ?? I18N.en[k]); return typeof v === 'function' ? v(...a) : v; };
+const goodName = g => g === 'unknown goods' ? T('unknown') : g;
 const CAT_NAME = {grain:'grain',wine:'wine & drink',salt:'salt',tar:'tar & pitch',timber:'timber',weapons:'arms & munitions',fish:'fish & whale oil',cloth:'cloth & rope',metal:'metal',gold:'gold & silver',money:'money',colonial:'colonial goods',goods:'goods'};
 
 let DATA, list = [], filter = 'all', current = null, scrubbing = false;
@@ -399,7 +438,7 @@ function showJourney(j){
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.1*s, 1.35*s, 40), new THREE.MeshBasicMaterial({color:0xa3121b, transparent:true, side:THREE.DoubleSide}));
     ring.rotation.x = -Math.PI/2; ring.name = 'pulse'; w.add(ring);
     w.position.copy(P(j.incident.lat, j.incident.lon, .4)); routeGroup.add(w);
-    addLabel(P(j.incident.lat, j.incident.lon, .4 + 1.2*s), esc(j.incident.wreck ? 'Wreck / loss' : 'Incident') + (j.incident.name ? ' · ' + esc(j.incident.name) : ''), 'wr');
+    addLabel(P(j.incident.lat, j.incident.lon, .4 + 1.2*s), esc(j.incident.wreck ? T('wrecklab') : T('incident').replace(/^./, c => c.toUpperCase())) + (j.incident.name ? ' · ' + esc(j.incident.name) : ''), 'wr');
   }
   scene.remove(ship); ship = makeShip(j.size); scene.add(ship);
   ship.visible = !!route; ship.scale.setScalar(s * 1.1);
@@ -427,13 +466,13 @@ function onBoard(tt){
 }
 function deckFor(tt){ setDeck(ship, [...new Set(onBoard(tt).values())]); }
 function toast(html){ const el = $('#toast'); if (html) el.innerHTML = html; el.classList.toggle('on', !!html); }
-const goodsText = goods => goods.slice(0, 3).join(', ') + (goods.length > 3 ? ` and ${goods.length - 3} more` : '');
+const goodsText = goods => goods.slice(0, 3).map(goodName).join(', ') + (goods.length > 3 ? T('more', goods.length - 3) : '');
 /* ---------- port scenes: the camera moves in, goods fly between quay and ship as labelled chips ---------- */
 let flyers = [], view = null, scene_id = 0;
 const short = n => n.length > 22 ? n.slice(0, 21) + '…' : n;
 const precious = c => c === 'gold' || c === 'money';
 function chip(name, cat, sign, cls = ''){
-  return `<span class="chip ${precious(cat) ? 'gold' : ''} ${sign === '+' ? 'in' : sign === '−' ? 'out' : ''} ${cls}">${sign ? `<b>${sign}</b>` : ''}<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[cat] || ICONS.goods}</svg>${esc(short(name))}</span>`;
+  return `<span class="chip ${precious(cat) ? 'gold' : ''} ${sign === '+' ? 'in' : sign === '−' ? 'out' : ''} ${cls}">${sign ? `<b>${sign}</b>` : ''}<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[cat] || ICONS.goods}</svg>${esc(short(goodName(name)))}</span>`;
 }
 function renderTag(){
   const el = $('#shiptag'), hold = [...onBoard(t).entries()];
@@ -441,14 +480,15 @@ function renderTag(){
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; el.classList.remove('bump'); void el.offsetWidth; if (html) el.classList.add('bump'); }
 }
 function screenOf(v){ const p = v.clone().project(camera); return [(p.x + 1) / 2 * stage.clientWidth, (1 - p.y) / 2 * stage.clientHeight, p.z < 1]; }
+let lastStory = null;
 function showStory(st, evs){
-  const el = $('#story');
+  const el = $('#story'); lastStory = st ? [st, evs] : null;
   if (!st) { el.classList.remove('on'); return; }
   const line = e => e.goods.map(g => chip(g, catOf(current, g), e.kind === 'load' ? '+' : '−')).join('');
-  const verb = e => e.kind === 'load' ? 'Loaded here' : 'Unloaded here';
+  const verb = e => e.kind === 'load' ? T('loadedhere') : T('unloadedhere');
   const q = evs.find(e => e.quote);
-  el.innerHTML = `<div class="where">${esc(current.year || current.date || '')} · ${esc(current.ship || 'Unnamed ship')}</div><h4>${esc(st.name)}</h4>
-    ${evs.map(e => `<div class="where" style="margin:6px 0 4px">${verb(e)}${e.source === 'assumed' ? '<span class="tag">assumed, the deed does not say where</span>' : ''}</div><div class="acts">${line(e)}</div>`).join('')}
+  el.innerHTML = `<div class="where">${esc(current.year || current.date || '')} · ${esc(current.ship || T('unnamed'))}</div><h4>${esc(st.name)}</h4>
+    ${evs.map(e => `<div class="where" style="margin:6px 0 4px">${verb(e)}${e.source === 'assumed' ? '<span class="tag">' + T('assumedwhere') + '</span>' : ''}</div><div class="acts">${line(e)}</div>`).join('')}
     ${q ? `<q>${esc(q.quote.replace(/^…\S*\s+|…$/g, '').trim().slice(0, 170))}…</q>` : ''}`;
   el.classList.add('on');
 }
@@ -538,20 +578,21 @@ canvas.addEventListener('pointerup', e => {
 });
 function nextEvent(){
   const e = story.events.filter(e => e.d != null && !story.done.has(e.k) && e.d >= t - 1e-6).sort((a, b) => a.d - b.d)[0];
-  return e ? `Next: ${e.kind === 'load' ? 'loads' : 'unloads'} ${esc(goodsText(e.goods))} at ${esc(current.stops[e.stop].name)}` : '';
+  return e ? esc(T('next', e.kind, goodsText(e.goods), current.stops[e.stop].name)) : '';
 }
 function sizeLine(sz){
   if (!sz) return '';
-  if (sz.lasten) return `About ${sz.lasten} lasten (≈${sz.lasten * 2} tonnes) · ${sz.cls} ship`;
-  if (sz.source === 'type') return `${sz.cls[0].toUpperCase() + sz.cls.slice(1)} ship, judged from its type (${esc(sz.type)})`;
-  return 'Size not given in the deed';
+  const cls = c => T('cls')[c] || c;
+  if (sz.lasten) return T('sizeL', sz.lasten, cls(sz.cls));
+  if (sz.source === 'type') { const c = cls(sz.cls); return T('sizeT', c[0].toUpperCase() + c.slice(1), esc(sz.type)); }
+  return T('sizeN');
 }
 function openHold(){
   const j = current, hold = onBoard(t), items = [...hold.entries()];
-  $('#hold').innerHTML = `<button class="x" aria-label="Close">×</button><h4>${esc(j.ship || 'Unnamed ship')}</h4>
-    <div class="sub">${sizeLine(j.size)}${j.size && j.size.warship ? ' · armed' : ''}</div>
-    ${items.length ? `<ul>${items.map(([g, c]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c] || ICONS.goods}</svg><span>${esc(g)}</span></li>`).join('')}</ul>`
-      : `<div class="empty">${j.cargo.length ? 'The hold is empty at this point of the voyage.' : 'The deed names no cargo.'}</div>`}
+  $('#hold').innerHTML = `<button class="x" aria-label="${T('close')}">×</button><h4>${esc(j.ship || T('unnamed'))}</h4>
+    <div class="sub">${sizeLine(j.size)}${j.size && j.size.warship ? ' · ' + T('armed') : ''}</div>
+    ${items.length ? `<ul>${items.map(([g, c]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c] || ICONS.goods}</svg><span>${esc(goodName(g))}</span></li>`).join('')}</ul>`
+      : `<div class="empty">${j.cargo.length ? T('empty') : T('nocargo')}</div>`}
     ${nextEvent() ? `<div class="next">${nextEvent()}</div>` : ''}`;
   $('#hold .x').addEventListener('click', closeHold);
   holdOpen = true; $('#hold').classList.add('on'); $('#hint').style.display = 'none'; placeHold();
@@ -633,11 +674,11 @@ function renderList(){
     if (!q) return true;
     return [j.ship, j.skipper, j.route_text, j.type, ...j.stops.map(s => s.name), ...j.cargo.map(c => c.name)].join(' ').toLowerCase().includes(q);
   }).sort((a, b) => (a.year || 9999) - (b.year || 9999));
-  $('#count').textContent = `${list.length} voyages`;
+  $('#count').textContent = T('voyages', list.length);
   $('#rows').innerHTML = list.slice(0, 400).map(j => `<button class="row" data-id="${esc(j.id)}" aria-current="${!!(current && current.id === j.id)}">
-    <div class="l1"><span class="s">${esc(j.ship || 'Unnamed ship')}</span><span class="y">${esc(j.year || '')}</span></div>
-    <div class="r">${esc(routeLine(j))}${j.incident ? ` <span class="w">· ${j.incident.wreck ? 'wreck' : 'incident'}</span>` : ''}</div></button>`).join('') +
-    (list.length > 400 ? `<div class="count">First 400 shown. Search to narrow down.</div>` : '');
+    <div class="l1"><span class="s">${esc(j.ship || T('unnamed'))}</span><span class="y">${esc(j.year || '')}</span></div>
+    <div class="r">${esc(routeLine(j))}${j.incident ? ` <span class="w">· ${j.incident.wreck ? T('wreck') : T('incident')}</span>` : ''}</div></button>`).join('') +
+    (list.length > 400 ? `<div class="count">${T('first400')}</div>` : '');
 }
 function markRow(j){
   document.querySelectorAll('.row').forEach(r => r.setAttribute('aria-current', r.dataset.id === j.id));
@@ -653,28 +694,28 @@ function stopDist(j, i){
 function renderLog(j){
   const main = j.stops.filter(s => !s.alt), first = main[0], last = main[main.length - 1];
   const incAt = j.incident && j.incident.lat != null ? j.stops.findIndex(s => !s.alt && s.lat === j.incident.lat && s.lon === j.incident.lon) : -1;
-  const role = s => s.alt ? 'Alternative named in the deed' : s === first ? 'Departure' : s === last && main.length > 1 ? 'Destination' : 'Port of call';
-  const note = s => s.kind === 'home' ? ' · home port not named, shown at Amsterdam' : s.approx ? ' · region, position approximate' : '';
-  const incItem = () => `<li class="wr" data-d="${incAt >= 0 ? stopDist(j, incAt) ?? '' : route ? route.len : ''}"><span class="n">${j.incident.wreck ? 'Wreck or loss' : 'Incident'}${j.incident.name ? ' · ' + esc(j.incident.name) : ''}</span>
-      <small>${esc(j.incident.text || 'Marked as a wreck in the deed analysis.')}${j.incident.lat == null ? ' Place not recorded.' : ''}</small></li>`;
+  const role = s => s.alt ? T('alt') : s === first ? T('dep') : s === last && main.length > 1 ? T('dest') : T('call');
+  const note = s => s.kind === 'home' ? T('home') : s.approx ? T('approx') : '';
+  const incItem = () => `<li class="wr" data-d="${incAt >= 0 ? stopDist(j, incAt) ?? '' : route ? route.len : ''}"><span class="n">${j.incident.wreck ? T('wreckloss') : T('incident').replace(/^./, c => c.toUpperCase())}${j.incident.name ? ' · ' + esc(j.incident.name) : ''}</span>
+      <small>${esc(j.incident.text || T('wreckmark'))}${j.incident.lat == null ? T('noplace') : ''}</small></li>`;
   let items = '';
   j.stops.forEach((s, i) => {
     const d = s.alt ? '' : stopDist(j, i);
-    const evs = (j.events || []).filter(e => e.stop === i).map(e => `<span class="ev">${e.kind === 'load' ? 'Loads' : 'Unloads'} ${esc(goodsText(e.goods))} <em>· ${e.source === 'deed' ? 'from the deed' : 'assumed'}</em>${e.quote ? `<q>${esc(e.quote.length > 150 ? e.quote.slice(0, 150) + '…' : e.quote)}</q>` : ''}</span>`).join('');
+    const evs = (j.events || []).filter(e => e.stop === i).map(e => `<span class="ev">${e.kind === 'load' ? T('loads') : T('unloads')} ${esc(goodsText(e.goods))} <em>· ${e.source === 'deed' ? T('fromdeed') : T('assumed')}</em>${e.quote ? `<q>${esc(e.quote.length > 150 ? e.quote.slice(0, 150) + '…' : e.quote)}</q>` : ''}</span>`).join('');
     items += `<li class="${s.alt ? 'alt' : ''}" data-d="${d ?? ''}"><span class="n"><i>${esc(s._n)}</i>${esc(s.name)}</span><small>${role(s)}${note(s)}</small>${evs}</li>`;
     if (j.incident && i === incAt) items += incItem();
   });
   if (j.incident && incAt < 0) items += incItem();
-  $('#log').innerHTML = `<h2>${esc(j.ship || 'Unnamed ship')}</h2>
-    <div class="meta">${[j.skipper && 'Skipper ' + esc(j.skipper), esc(j.date || j.year || ''), j.lasten && esc(j.lasten)].filter(Boolean).join(' · ')}</div>
-    <div class="kind">${j.mode === 'planned' ? 'Charter party: the voyage as agreed, not proof it was sailed' : 'Reported voyage'} · ${esc(j.type || 'deed')}</div>
-    <div class="size">${sizeIcon(j.size)}<div><b>${sizeLine(j.size)}</b><small>${j.size && j.size.source === 'lasten' ? 'Capacity as written in the deed' + (j.lasten ? ': “' + esc(j.lasten) + '”' : '') : j.size && j.size.source === 'type' ? 'No capacity in the deed' : 'The deed gives no capacity or ship type'}${j.people ? ` · ${j.people} people named in the deed (parties and witnesses, not the crew)` : ''}</small></div></div>
-    <h3>The journey</h3><ol class="tl" id="tl">${items}</ol>
-    ${j.cargo.length ? `<h3>Cargo</h3><ul class="cargo">${j.cargo.map(c => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.cat] || ICONS.goods}</svg><span>${esc(c.name)}</span></li>`).join('')}</ul>` : ''}
-    <h3>Route in the deed</h3><p class="quote">${esc(j.route_text)}</p>
-    ${j.summary ? `<h3>Summary</h3><p class="quote">${esc(j.summary)}</p>` : ''}
-    ${j.page_id != null && parent !== window ? `<button class="open" id="openDeed">Open deed ${esc(j.inv)}/${esc(j.deed)} in the viewer</button>` : ''}
-    <div class="ref">Inventory ${esc(j.inv)}, deed ${esc(j.deed)}${j.scan ? ', scan ' + esc(j.scan) : ''}. Route, cargo and incident are AI readings of the deed; ports are placed from a historic gazetteer.</div>`;
+  $('#log').innerHTML = `<h2>${esc(j.ship || T('unnamed'))}</h2>
+    <div class="meta">${[j.skipper && T('skipper') + ' ' + esc(j.skipper), esc(j.date || j.year || ''), j.lasten && esc(j.lasten)].filter(Boolean).join(' · ')}</div>
+    <div class="kind">${j.mode === 'planned' ? T('charter') : T('repvoy')} · ${esc(j.type || T('deed'))}</div>
+    <div class="size">${sizeIcon(j.size)}<div><b>${sizeLine(j.size)}</b><small>${j.size && j.size.source === 'lasten' ? T('sizeFrom') + (j.lasten ? ': “' + esc(j.lasten) + '”' : '') : j.size && j.size.source === 'type' ? T('sizeNoCap') : T('sizeNone')}${j.people ? ' · ' + T('people', j.people) : ''}</small></div></div>
+    <h3>${T('journey')}</h3><ol class="tl" id="tl">${items}</ol>
+    ${j.cargo.length ? `<h3>${T('cargo')}</h3><ul class="cargo">${j.cargo.map(c => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.cat] || ICONS.goods}</svg><span>${esc(goodName(c.name))}</span></li>`).join('')}</ul>` : ''}
+    <h3>${T('route')}</h3><p class="quote">${esc(j.route_text)}</p>
+    ${j.summary ? `<h3>${T('summary')}</h3><p class="quote">${esc(j.summary)}</p>` : ''}
+    ${j.page_id != null && parent !== window ? `<button class="open" id="openDeed">${esc(T('open', j.inv, j.deed))}</button>` : ''}
+    <div class="ref">${esc(T('ref', j.inv, j.deed, j.scan))}</div>`;
   const od = $('#openDeed'); if (od) od.addEventListener('click', () => parent.postMessage({type:'mh-open-deed', page_id:j.page_id, deed:j.deed, inv:j.inv}, location.origin));
   document.querySelectorAll('#tl li').forEach(li => li.addEventListener('click', () => { if (li.dataset.d !== '' && route) { jumpTo(+li.dataset.d); playing = false; ended = false; setPlay(); } }));
 }
@@ -695,6 +736,30 @@ function markProgress(tt){
   document.querySelectorAll('#tl li').forEach(li => li.classList.toggle('on', li.dataset.d !== '' && !li.classList.contains('wr') && +li.dataset.d <= tt + 1e-6));
 }
 
+/* ---------- static text in the chosen language ---------- */
+function renderChrome(){
+  document.documentElement.lang = LANG;
+  $('#ttl').textContent = T('title'); document.title = T('title') + ' — MarHisData';
+  if (DATA) { $('#sub').textContent = `${T('notary')} ${DATA.notary} · ${DATA.notary_name}`;
+    const wrecks = DATA.journeys.filter(j => j.incident && j.incident.wreck).length;
+    $('#stats').textContent = `${T('voyages', DATA.journeys.length)} · ${DATA.stats.deeds.toLocaleString(LANG)} ${T('deeds')} · ${wrecks} ${T('wrecks')}`; }
+  $('#q').placeholder = T('search');
+  [['all','all'],['planned','charters'],['reported','reported'],['wreck','incidents']].forEach(([f, k]) => { const b = document.querySelector(`.tab[data-f="${f}"]`); if (b) b.textContent = T(k); });
+  $('#overview').textContent = T('whole'); $('#hint').textContent = T('hint'); $('#hold').setAttribute('aria-label', T('hold'));
+  $('.legend').innerHTML = `<span><i class="k"></i>${T('planned')}</span><span><i class="k solid"></i>${T('reported')}</span><span><b class="x">✕</b>${T('wreckloss')}</span>`;
+  $('#langBtn').textContent = T('lang'); $('#langBtn').title = T('langTitle');
+}
+function setLang(l){
+  LANG = l === 'en' ? 'en' : 'nl';
+  try { localStorage.setItem('akte_app_lang', LANG); } catch (e) {}
+  renderChrome();
+  if (DATA && DATA.journeys.length) { renderList(); if (current) { const keep = t; renderLog(current); markRow(current); if (holdOpen) openHold(); if (lastStory) showStory(...lastStory); t = keep; } }
+}
+$('#langBtn').addEventListener('click', () => setLang(LANG === 'en' ? 'nl' : 'en'));
+addEventListener('storage', e => { if (e.key === 'akte_app_lang') setLang(e.newValue); });   // the viewer's NL/EN button
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'mh-lang') setLang(e.data.lang); });
+renderChrome();
+
 /* ---------- events ---------- */
 $('#rows').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) showJourney(DATA.journeys.find(j => j.id === b.dataset.id)); });
 $('#q').addEventListener('input', renderList);
@@ -713,16 +778,16 @@ addEventListener('keydown', e => { if (e.target.matches('input,select')) return;
 /* ---------- load ---------- */
 (async () => {
   try {
-    $('#loading').textContent = 'Reading voyages from the open project…';
+    $('#loading').textContent = T('reading');
     const [r1, r2] = await Promise.all([fetch('/api/journeys'), fetch('/journey/static/land.json')]);
     DATA = await r1.json(); DATA.land = await r2.json();
     if (!r1.ok) throw new Error(DATA.error || 'error');
-  } catch (err) { $('#loading').textContent = 'No voyages: ' + (err.message === 'error' ? 'the voyage data could not be loaded.' : err.message); return; }
-  $('#sub').textContent = `Notary ${DATA.notary} · ${DATA.notary_name}`;
-  if (!DATA.journeys.length) { $('#loading').textContent = DATA.note || 'No deeds with a route in this project yet.'; return; }
+  } catch (err) { $('#loading').textContent = T('novoy') + (err.message === 'error' ? T('loadfail') : err.message); return; }
+  renderChrome();
+  if (!DATA.journeys.length) { $('#loading').textContent = DATA.note || T('noroute'); return; }
   $('#loading').remove();
   const wrecks = DATA.journeys.filter(j => j.incident && j.incident.wreck).length;
-  $('#stats').textContent = `${DATA.journeys.length} voyages · ${DATA.stats.deeds.toLocaleString('en')} deeds · ${wrecks} wrecks`;
+  renderChrome();
   paint(); buildChart();
   camera.position.set(8, 70, 10); controls.target.set(8, 0, -60);
   renderList();
