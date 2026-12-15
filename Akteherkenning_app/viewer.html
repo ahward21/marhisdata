@@ -4436,6 +4436,8 @@ function applyAppLanguage(lang) {
   localStorage.setItem('akte_app_lang', lang);
   const isEn = lang === 'en';
   const dict = isEn ? AKTE_I18N.en : AKTE_I18N.nl;
+  try { const vb = document.getElementById('vjNavBtn'); if (vb) vb.textContent = isEn ? 'Visual Journey' : 'Visuele reis';
+        const jf = document.getElementById('journeyFrame'); if (jf && jf.contentWindow) jf.contentWindow.postMessage({type:'mh-lang', lang}, location.origin); } catch (e) {}
 
   const btn = document.getElementById('langToggleBtn');
   if (btn) {

@@ -8,11 +8,17 @@ import re, sqlite3, unicodedata
 from pathlib import Path
 from .gazetteer import PLACES, STOP_CONTEXT
 from . import routing
+from .story import ship_size, cargo_events
+
+
+_COMBINING = re.compile(r'[\u0300-\u036f\u1ab0-\u1aff\u20d0-\u20ff]')
 
 
 def fold(s):
-    s = unicodedata.normalize('NFKD', s or '')
-    return ''.join(ch for ch in s if not unicodedata.combining(ch)).lower()
+    s = s or ''
+    if s.isascii():
+        return s.lower()
+    return _COMBINING.sub('', unicodedata.normalize('NFKD', s)).lower()
 
 
 ALIASES = []  # (folded alias, key)
@@ -23,21 +29,23 @@ ALIASES.sort(key=lambda x: -len(x[0]))
 PATTERNS = [(re.compile(r'(?<![\w])' + re.escape(a) + r'(?![\w])'), a, k) for a, k in ALIASES]
 
 
+ALIAS_KEY = {}
+for _a, _k in ALIASES:
+    ALIAS_KEY.setdefault(_a, _k)
+# one alternation, longest alias first, so each position takes the longest name (as the per-alias loop did)
+ALL_PLACES = re.compile(r'(?<![\w])(' + '|'.join(re.escape(a) for a, _k in ALIASES) + r')(?![\w])')
+
+
 def find_places(text):
     t = fold(text)
-    taken = [False] * len(t)
     hits = []
-    for pat, alias, key in PATTERNS:
-        for m in pat.finditer(t):
-            s, e = m.span()
-            if any(taken[s:e]):
-                continue
-            ctx = t[max(0, s - 20):e + 20]
-            if any(bad in ctx for bad in STOP_CONTEXT.get(alias, [])):
-                continue
-            for i in range(s, e):
-                taken[i] = True
-            hits.append((s, e, key))
+    for m in ALL_PLACES.finditer(t):
+        s, e = m.span()
+        alias = m.group(1)
+        ctx = t[max(0, s - 20):e + 20]
+        if any(bad in ctx for bad in STOP_CONTEXT.get(alias, [])):
+            continue
+        hits.append((s, e, ALIAS_KEY[alias]))
     hits.sort()
     return t, hits
 
@@ -90,10 +98,12 @@ CARGO_CATS = [
     ('fish', r'haring|vis|kabeljauw|walvis|traan|spek'),
     ('cloth', r'laken|linnen|zijde|wol|garen|vlas|hennep|touw'),
     ('metal', r'ijzer|koper|lood|tin|staal'),
-    ('money', r'gulden|geld|realen|daalders|stuivers|wissel'),
+    ('gold', r'goud|gouden|zilver|zilveren|baren|staven|dukaten|juwelen|parels|edelgesteenten|realen|piasters'),
+    ('money', r'gulden|geld|daalders|stuivers|wissel|contanten'),
     ('colonial', r'suiker|peper|specerij|tabak|kruidnagel|nootmuskaat|indigo|katoen|brazielhout|huiden'),
 ]
-SKIP_CARGO = re.compile(r'anker|zeil|touwen en|takel|toebehoor|schip genaamd|victual|kost en|scheepsbehoeften', re.I)
+SKIP_CARGO = re.compile(r'anker|\bzeil(en)?\b|fokken|blind|kabels?\b|takel|toebehoor|gereedschap|schip genaamd|victual|kost en|scheepsbehoeften|'
+                        r'\bvracht(geld|loon)?\b|gage|maandgeld|huur|avarij|haverij|pilotage|lootsgeld|schade|betaling|boete', re.I)
 
 
 def cargo_cat(name):
@@ -137,10 +147,16 @@ def build(db, notary_no, notary_name):
                 'stats': {'deeds': 0, 'with_route': 0, 'mapped': 0, 'unmapped_route': 0},
                 'note': 'This project has no AI deed analysis yet, so there are no routes to draw.'}
 
-    rows = q("""select inventory_id,deed_no,datum,type_akte,reisroute,lasten,scheepsincident,incident_locatie,ai_wrak,samenvatting
-                from deed_ai_analysis""")
+    acols = {r[1] for r in q("PRAGMA table_info(deed_ai_analysis)")}
+    opt = lambda c: c if c in acols else "NULL"
+    rows = q(f"""select inventory_id,deed_no,datum,type_akte,reisroute,lasten,scheepsincident,incident_locatie,ai_wrak,samenvatting,
+                {opt('type_schip')},{opt('modern_nederlands')} from deed_ai_analysis""")
+    people = {}
+    if 'deed_ai_persons' in tables:
+        for inv, dno, n in q("select inventory_id,deed_no,count(*) from deed_ai_persons group by 1,2"):
+            people[(str(inv), str(dno))] = n
     journeys, stats = [], {'deeds': len(rows), 'with_route': 0, 'mapped': 0, 'unmapped_route': 0}
-    for inv, dno, datum, typ, route, lasten, inc, incloc, wrak, summ in rows:
+    for inv, dno, datum, typ, route, lasten, inc, incloc, wrak, summ, type_schip, modern in rows:
         k = (str(inv), str(dno))
         route = (route or '').strip()
         inc = (inc or '').strip()
@@ -169,7 +185,9 @@ def build(db, notary_no, notary_name):
         t = fold(typ or '')
         mode = 'planned' if any(p in t for p in PLANNED_TYPES) else 'reported'
         wd = wdate.get(k, (None, None, None))
-        cargo = goods.get(k, [])[:12]
+        cargo = [{'name': g, 'cat': cargo_cat(g)} for g in goods.get(k, [])[:12]]
+        size = ship_size(lasten, type_schip, modern)
+        events = cargo_events(modern or summ or '', stops, cargo, find_places)
         journeys.append({
             'id': f'{notary_no}-{inv}-{dno}', 'notary': notary_no, 'notary_name': notary_name,
             'inv': str(inv), 'deed': str(dno), 'date': (datum or wd[0] or '').strip()[:40],
@@ -177,7 +195,7 @@ def build(db, notary_no, notary_name):
             'ship': (ships.get(k) or [''])[0], 'skipper': (skippers.get(k) or [''])[0],
             'lasten': (lasten or '').strip()[:120], 'route_text': route[:400],
             'stops': [{x: s[x] for x in ('name', 'lat', 'lon', 'kind', 'approx', 'alt')} for s in stops],
-            'cargo': [{'name': g, 'cat': cargo_cat(g)} for g in cargo],
+            'cargo': cargo, 'size': size, 'events': events, 'people': people.get(k, 0),
             'incident': incident, 'summary': (summ or '').strip()[:500], 'scan': wd[1], 'page_id': wd[2],
         })
     c.close()

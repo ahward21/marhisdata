@@ -27,11 +27,12 @@ button,input,select{font:inherit;color:inherit}
 .top{height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;border-bottom:1px solid var(--line)}
 .top h1{font-size:16px}.top h1 span{font-weight:400;color:var(--mute);margin-left:8px}
 .top .stats{color:var(--mute);font-size:13px;white-space:nowrap}
+.langbtn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:600;cursor:pointer;color:var(--mute)}.langbtn:hover{background:var(--hover)}
 @media(max-width:700px){.top{height:auto;padding:12px 16px;flex-direction:column;align-items:flex-start;gap:2px}.top h1 span{display:block;margin:0}}
 </style>
 <header class="top">
-  <h1>Visual Journey<span id="sub"></span></h1>
-  <div class="stats" id="stats"></div>
+  <h1><span id="ttl">Visual Journey</span><span id="sub"></span></h1>
+  <div style="display:flex;align-items:center;gap:14px"><div class="stats" id="stats"></div><button id="langBtn" class="langbtn" type="button">EN</button></div>
 </header>
 
 <style>
@@ -91,6 +92,39 @@ button,input,select{font:inherit;color:inherit}
 .stopdot{position:absolute;top:11px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid var(--soft);pointer-events:none}
 .stopdot.on{border-color:var(--ink);background:var(--ink)}.stopdot.wr{border-color:var(--wreck)}
 .player select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff;color:var(--mute)}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;border-radius:6px;padding:6px 12px;font-size:13px;box-shadow:0 1px 3px #0002;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1}.toast b{font-weight:600}
+.hold{position:absolute;width:250px;background:#fff;border-radius:8px;box-shadow:0 4px 16px #0002,0 0 0 1px #0000000d;padding:12px 14px;font-size:13px;display:none;z-index:2}
+.hold.on{display:block}
+.hold h4{margin:0 0 2px;font-size:14px;font-weight:600}
+.hold .sub{color:var(--mute);font-size:12px;margin-bottom:10px}
+.hold ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hold li{display:flex;gap:8px;align-items:flex-start}
+.hold svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--mute)}
+.hold .empty{color:var(--mute)}
+.hold .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--soft);cursor:pointer;font-size:16px;line-height:1;padding:4px}
+.hold .next{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute);font-size:12px}
+.shiptag{position:absolute;transform:translate(-50%,calc(-100% - 26px));display:flex;gap:4px;pointer-events:none;transition:transform .15s}
+.shiptag.bump{animation:bump .45s}
+@keyframes bump{40%{transform:translate(-50%,calc(-100% - 34px)) scale(1.08)}}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:3px 9px 3px 6px;font-size:12px;font-weight:500;white-space:nowrap;box-shadow:0 1px 4px #0003;color:var(--ink)}
+.chip svg{width:15px;height:15px;color:#6b4426}
+.chip.gold{background:linear-gradient(180deg,#ffe58a,#e7b52c);color:#4a3300;box-shadow:0 0 0 1px #c8961e,0 2px 10px #e7b52c99}
+.chip.gold svg{color:#4a3300}
+.chip b{font-weight:700;margin-right:1px}
+.chip.in b{color:var(--green)}.chip.out b{color:var(--red)}.chip.gold.in b,.chip.gold.out b{color:#4a3300}
+.fly{position:absolute;pointer-events:none;transform:translate(-50%,-50%);z-index:3;font-size:13px;padding:5px 11px 5px 7px}
+.fly svg{width:18px;height:18px}
+.fly.gold::after{content:"";position:absolute;inset:-6px;border-radius:999px;box-shadow:0 0 18px 6px #ffd54a88;animation:glow 1s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 26px 10px #ffd54acc}}
+.story{position:absolute;left:50%;bottom:56px;transform:translate(-50%,12px);width:min(560px,calc(100% - 32px));background:#fff;border-radius:10px;box-shadow:0 6px 24px #0002;padding:14px 16px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.story.on{opacity:1;transform:translate(-50%,0)}
+.story .where{font-size:12px;color:var(--mute)}
+.story h4{margin:2px 0 8px;font-size:17px;font-weight:600}
+.story .acts{display:flex;flex-wrap:wrap;gap:6px}
+.story q{display:block;margin-top:9px;color:var(--mute);font-size:12px;quotes:"“" "”"}
+.story .tag{font-size:11px;color:var(--soft);margin-left:4px}
+.hint{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:6px;padding:6px 10px;font-size:12px;color:var(--mute);box-shadow:0 1px 3px #0002}
 </style>
 <section class="center">
   <div class="stage" aria-label="Sea chart">
@@ -98,6 +132,12 @@ button,input,select{font:inherit;color:inherit}
     <div class="labels" id="labels"></div>
     <button class="mapbtn" id="overview">Whole chart</button>
     <div class="legend"><span><i class="k"></i>Planned (charter)</span><span><i class="k solid"></i>Reported</span><span><b class="x">✕</b>Wreck or loss</span></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="shiptag" id="shiptag" aria-hidden="true"></div>
+    <div id="flyers" aria-hidden="true"></div>
+    <div class="story" id="story" role="status" aria-live="polite"></div>
+    <div class="hold" id="hold" role="dialog" aria-label="Ship's hold"></div>
+    <div class="hint" id="hint">Click the ship to look in its hold</div>
     <div class="loading" id="loading">Loading…</div>
   </div>
   <div class="player">
@@ -124,6 +164,12 @@ button,input,select{font:inherit;color:inherit}
 .tl .n{font-weight:500}.tl .n i{font-style:normal;color:var(--soft);font-weight:400;margin-right:6px;font-variant-numeric:tabular-nums}
 .tl small{display:block;color:var(--mute);font-size:12px}
 .tl li.wr .n{color:var(--wreck)}
+.ev{display:block;font-size:12px;margin-top:3px;color:var(--ink)}
+.ev em{font-style:normal;color:var(--soft)}
+.ev q{display:block;color:var(--mute);quotes:none;margin-top:1px}
+.size{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;background:var(--sel);border-radius:8px}
+.size svg{flex:none}
+.size b{font-weight:600}.size small{display:block;color:var(--mute);font-size:12px}
 .cargo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .cargo li{display:flex;gap:8px;align-items:flex-start}
 .cargo svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--mute)}
@@ -156,11 +202,50 @@ const ICONS = {
   fish:'<path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0zm15 0l3-4v8z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   cloth:'<path d="M4 6h12v12H4zM16 8h4v8h-4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   metal:'<path d="M3 17l3-8h12l3 8z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  gold:'<path d="M3 18l2.5-5h7L15 18zM9 12l2.5-5h7L21 12z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   money:'<circle cx="9" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="14" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   colonial:'<path d="M12 3c5 4 5 14 0 18-5-4-5-14 0-18z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   goods:'<rect x="4" y="6" width="16" height="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 6l8 5 8-5M12 11v8" stroke="currentColor" stroke-width="1.6" fill="none"/>'
 };
-const CAT_NAME = {grain:'grain',wine:'wine & drink',salt:'salt',tar:'tar & pitch',timber:'timber',weapons:'arms & munitions',fish:'fish & whale oil',cloth:'cloth & rope',metal:'metal',money:'money',colonial:'colonial goods',goods:'goods'};
+/* ---------- language: follows the app's NL/EN switch (same localStorage key as the viewer) ---------- */
+const I18N = {
+ en:{title:'Visual Journey', notary:'Notary', voyages:n=>`${n} voyages`, deeds:'deeds', wrecks:'wrecks', search:'Search ship, skipper, port, cargo',
+  all:'All', charters:'Charters', reported:'Reported', incidents:'Incidents', first400:'First 400 shown. Search to narrow down.',
+  unnamed:'Unnamed ship', wreck:'wreck', incident:'incident', whole:'Whole chart', planned:'Planned (charter)', wreckloss:'Wreck or loss',
+  hint:'Click the ship to look in its hold', reading:'Reading voyages from the open project…', novoy:'No voyages: ', loadfail:'the voyage data could not be loaded.',
+  noroute:'No deeds with a route in this project yet.', wrecklab:'Wreck / loss', alt:'Alternative named in the deed', dep:'Departure', dest:'Destination', call:'Port of call',
+  home:' · home port not named, shown at Amsterdam', approx:' · region, position approximate', wreckmark:'Marked as a wreck in the deed analysis.', noplace:' Place not recorded.',
+  skipper:'Skipper', charter:'Charter party: the voyage as agreed, not proof it was sailed', repvoy:'Reported voyage', deed:'deed',
+  journey:'The journey', cargo:'Cargo', route:'Route in the deed', summary:'Summary', open:(i,d)=>`Open deed ${i}/${d} in the viewer`,
+  ref:(i,d,sc)=>`Inventory ${i}, deed ${d}${sc ? ', scan ' + sc : ''}. Route, cargo and incident are AI readings of the deed; ports are placed from a historic gazetteer.`,
+  loads:'Loads', unloads:'Unloads', fromdeed:'from the deed', assumed:'assumed', more:n=>` and ${n} more`,
+  loadedhere:'Loaded here', unloadedhere:'Unloaded here', assumedwhere:'assumed, the deed does not say where',
+  empty:'The hold is empty at this point of the voyage.', nocargo:'The deed names no cargo.', next:(k,g,p)=>`Next: ${k === 'load' ? 'loads' : 'unloads'} ${g} at ${p}`, armed:'armed',
+  sizeL:(n,c)=>`About ${n} lasten (≈${n*2} tonnes) · ${c} ship`, sizeT:(c,t)=>`${c} ship, judged from its type (${t})`, sizeN:'Size not given in the deed',
+  sizeFrom:'Capacity as written in the deed', sizeNoCap:'No capacity in the deed', sizeNone:'The deed gives no capacity or ship type',
+  people:n=>`${n} people named in the deed (parties and witnesses, not the crew)`, cls:{small:'small', medium:'medium', large:'large', 'very large':'very large'},
+  unknown:'unknown goods', close:'Close', hold:"Ship's hold", lang:'NL', langTitle:'Nederlands'},
+ nl:{title:'Visuele reis', notary:'Notaris', voyages:n=>`${n} reizen`, deeds:'akten', wrecks:'wrakken', search:'Zoek schip, schipper, haven, lading',
+  all:'Alle', charters:'Bevrachtingen', reported:'Gemeld', incidents:'Incidenten', first400:'Eerste 400 getoond. Zoek om te verfijnen.',
+  unnamed:'Naamloos schip', wreck:'wrak', incident:'incident', whole:'Hele kaart', planned:'Gepland (bevrachting)', wreckloss:'Wrak of verlies',
+  hint:'Klik op het schip om in het ruim te kijken', reading:'Reizen worden gelezen uit het geopende project…', novoy:'Geen reizen: ', loadfail:'de reisgegevens konden niet worden geladen.',
+  noroute:'Nog geen akten met een route in dit project.', wrecklab:'Wrak / verlies', alt:'Alternatief genoemd in de akte', dep:'Vertrek', dest:'Bestemming', call:'Aanloophaven',
+  home:' · thuishaven niet genoemd, getoond bij Amsterdam', approx:' · gebied, positie bij benadering', wreckmark:'Als wrak gemarkeerd in de akte-analyse.', noplace:' Plaats niet vermeld.',
+  skipper:'Schipper', charter:'Bevrachting: de reis zoals afgesproken, geen bewijs dat ze gevaren is', repvoy:'Gemelde reis', deed:'akte',
+  journey:'De reis', cargo:'Lading', route:'Route in de akte', summary:'Samenvatting', open:(i,d)=>`Open akte ${i}/${d} in de viewer`,
+  ref:(i,d,sc)=>`Inventaris ${i}, akte ${d}${sc ? ', scan ' + sc : ''}. Route, lading en incident zijn AI-lezingen van de akte; havens zijn geplaatst met een historische plaatsnamenlijst.`,
+  loads:'Laadt', unloads:'Lost', fromdeed:'uit de akte', assumed:'aangenomen', more:n=>` en ${n} meer`,
+  loadedhere:'Hier geladen', unloadedhere:'Hier gelost', assumedwhere:'aangenomen, de akte zegt niet waar',
+  empty:'Het ruim is leeg op dit punt van de reis.', nocargo:'De akte noemt geen lading.', next:(k,g,p)=>`Volgende: ${k === 'load' ? 'laadt' : 'lost'} ${g} in ${p}`, armed:'bewapend',
+  sizeL:(n,c)=>`Ongeveer ${n} lasten (≈${n*2} ton) · ${c} schip`, sizeT:(c,t)=>`${c} schip, geschat op het scheepstype (${t})`, sizeN:'Grootte niet vermeld in de akte',
+  sizeFrom:'Laadvermogen zoals in de akte', sizeNoCap:'Geen laadvermogen in de akte', sizeNone:'De akte noemt geen laadvermogen of scheepstype',
+  people:n=>`${n} personen genoemd in de akte (partijen en getuigen, niet de bemanning)`, cls:{small:'klein', medium:'middelgroot', large:'groot', 'very large':'zeer groot'},
+  unknown:'onbekende goederen', close:'Sluiten', hold:'Scheepsruim', lang:'EN', langTitle:'English'}
+};
+let LANG = (() => { try { return localStorage.getItem('akte_app_lang') === 'en' ? 'en' : 'nl'; } catch (e) { return 'nl'; } })();
+const T = (k, ...a) => { const v = (I18N[LANG][k] ?? I18N.en[k]); return typeof v === 'function' ? v(...a) : v; };
+const goodName = g => g === 'unknown goods' ? T('unknown') : g;
+const CAT_NAME = {grain:'grain',wine:'wine & drink',salt:'salt',tar:'tar & pitch',timber:'timber',weapons:'arms & munitions',fish:'fish & whale oil',cloth:'cloth & rope',metal:'metal',gold:'gold & silver',money:'money',colonial:'colonial goods',goods:'goods'};
 
 let DATA, list = [], filter = 'all', current = null, scrubbing = false;
 
@@ -210,39 +295,74 @@ function buildChart(){
   scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(n), mats.net));
 }
 
-/* ship: hull, three masts, square sails, a flag — built from primitives */
-function makeShip(){
-  const ship = new THREE.Group();
+/* ship: size class sets length and masts (small 1, medium 2, large 3, very large 3 and taller); warships get gun ports */
+const SIZE = {small:{len:.72, masts:1}, medium:{len:.92, masts:2}, large:{len:1.1, masts:3}, 'very large':{len:1.3, masts:3}, null:{len:.9, masts:2}};
+function shipLength(sz){
+  if (sz && sz.lasten) return Math.max(.6, Math.min(1.45, Math.sqrt(sz.lasten / 120)));
+  return SIZE[sz && sz.cls || null].len;
+}
+function makeShip(sz){
+  const ship = new THREE.Group(), body = new THREE.Group(); ship.add(body);
+  const L = shipLength(sz), cls = sz && sz.cls || (sz && sz.lasten ? 'medium' : null);
+  const masts = sz && sz.lasten ? (sz.lasten < 60 ? 1 : sz.lasten < 150 ? 2 : 3) : SIZE[cls].masts;
   const wood = new THREE.MeshLambertMaterial({color:0x6b4426}), dark = new THREE.MeshLambertMaterial({color:0x3e2716});
   const sail = new THREE.MeshLambertMaterial({color:0xf6efdc, side:THREE.DoubleSide});
   const hs = new THREE.Shape([[-1.1,.25],[-1,-.1],[.8,-.1],[1.25,.35],[.95,.42],[-.7,.42],[-1.1,.6]].map(p => new THREE.Vector2(...p)));
   const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(hs, {depth:.5, bevelEnabled:true, bevelSize:.06, bevelThickness:.06, bevelSegments:1}), wood);
-  hull.position.z = -.25; ship.add(hull);
-  const stern = new THREE.Mesh(new THREE.BoxGeometry(.35,.35,.5), dark); stern.position.set(-.95,.72,0); ship.add(stern);
-  [[-.45,1.3],[.15,1.6],[.7,1.15]].forEach(([x,h]) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,h,6), dark); m.position.set(x,.42 + h/2,0); ship.add(m);
+  hull.position.z = -.25; body.add(hull);
+  const stern = new THREE.Mesh(new THREE.BoxGeometry(.35, masts > 1 ? .35 : .2, .5), dark); stern.position.set(-.95, masts > 1 ? .72 : .64, 0); body.add(stern);
+  if (sz && sz.warship) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(1.7,.07,.64), new THREE.MeshLambertMaterial({color:0xb08a2e})); band.position.set(.05,.3,0); body.add(band);
+    const port = new THREE.MeshBasicMaterial({color:0x1c140c});
+    for (let i = 0; i < 6; i++) [-.33, .33].forEach(z => { const g = new THREE.Mesh(new THREE.BoxGeometry(.11,.09,.02), port); g.position.set(-.7 + i*.27, .17, z); body.add(g); });
+  }
+  const spots = masts === 1 ? [[.05, 1.15]] : masts === 2 ? [[-.35, 1.3], [.45, 1.15]] : [[-.45, 1.3], [.15, 1.6], [.7, 1.15]];
+  const tall = cls === 'very large' ? 1.15 : 1;
+  spots.forEach(([x, h0]) => { const h = h0 * tall;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,h,6), dark); m.position.set(x,.42 + h/2,0); body.add(m);
     const sg = new THREE.PlaneGeometry(.62*h/1.3, .5*h/1.3, 4, 1);
     const pos = sg.attributes.position; for (let i = 0; i < pos.count; i++) pos.setZ(i, -0.08 * Math.cos(pos.getX(i) * 2.2));
     sg.computeVertexNormals();
-    [.55, .85].forEach(f => { const s = new THREE.Mesh(sg, sail); s.rotation.y = Math.PI/2; s.position.set(x, .42 + h*f - .1, 0); ship.add(s); });
+    (h > 1.2 ? [.5, .8] : [.62]).forEach(f => { const s = new THREE.Mesh(sg, sail); s.rotation.y = Math.PI/2; s.position.set(x, .42 + h*f - .1, 0); body.add(s); });
   });
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(.3,.18), new THREE.MeshBasicMaterial({color:0xc2452d, side:THREE.DoubleSide}));
-  flag.position.set(.3, 2.08, 0); ship.add(flag);
+  const top = Math.max(...spots.map(s => s[1])) * tall;
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(.3,.18), new THREE.MeshBasicMaterial({color:sz && sz.warship ? 0xc2452d : 0xd97c2b, side:THREE.DoubleSide}));
+  flag.position.set(spots.reduce((a, s) => s[1] >= a[1] ? s : a)[0], .5 + top, 0); body.add(flag);
+  body.scale.set(L, .8 + .2*L, .85 + .15*L);
   const cargo = new THREE.Group(); cargo.name = 'cargo'; ship.add(cargo);
+  ship.userData.deckX = [-.6*L, .6*L];
   return ship;
 }
-function loadCargo(ship, cats){
-  const g = ship.getObjectByName('cargo'); g.clear();
-  const barrel = new THREE.MeshLambertMaterial({color:0x8a5a2b}), crate = new THREE.MeshLambertMaterial({color:0xb58b4c}), sack = new THREE.MeshLambertMaterial({color:0xe9dcc0});
-  cats.slice(0, 3).forEach((c, i) => {
-    let m;
-    if (['wine','tar','fish'].includes(c)) m = new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.24,10), barrel);
-    else if (['grain','salt','colonial'].includes(c)) m = new THREE.Mesh(new THREE.SphereGeometry(.13,8,6), sack);
-    else m = new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.22), crate);
-    m.position.set(-.55 + i*.45, .55, 0); g.add(m);
+/* a single piece of cargo, by category */
+const CM = {barrel:new THREE.MeshLambertMaterial({color:0x8a5a2b}), crate:new THREE.MeshLambertMaterial({color:0xb58b4c}), sack:new THREE.MeshLambertMaterial({color:0xe9dcc0}),
+  gold:new THREE.MeshPhongMaterial({color:0xe0b22e, emissive:0x5a3f00, shininess:90}), silver:new THREE.MeshPhongMaterial({color:0xd5d8dc, emissive:0x2a2a2a, shininess:90}),
+  log:new THREE.MeshLambertMaterial({color:0x9a6b3f}), iron:new THREE.MeshLambertMaterial({color:0x6d7178}), cloth:new THREE.MeshLambertMaterial({color:0xcfc6e0}), arms:new THREE.MeshLambertMaterial({color:0x4a4f44})};
+function piece(cat){
+  let m;
+  if (['wine','tar','fish'].includes(cat)) m = new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.24,10), CM.barrel);
+  else if (['grain','salt','colonial'].includes(cat)) m = new THREE.Mesh(new THREE.SphereGeometry(.13,8,6), CM.sack), m.scale.y = .8;
+  else if (cat === 'gold') m = new THREE.Mesh(new THREE.BoxGeometry(.2,.07,.1), CM.gold);
+  else if (cat === 'money') m = new THREE.Mesh(new THREE.BoxGeometry(.18,.13,.13), CM.gold);
+  else if (cat === 'timber') m = new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.34,8), CM.log), m.rotation.z = Math.PI/2;
+  else if (cat === 'metal') m = new THREE.Mesh(new THREE.BoxGeometry(.24,.07,.09), CM.iron);
+  else if (cat === 'cloth') m = new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.16), CM.cloth);
+  else if (cat === 'weapons') m = new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.12), CM.arms);
+  else m = new THREE.Mesh(new THREE.BoxGeometry(.2,.18,.2), CM.crate);
+  m.userData.cat = cat; return m;
+}
+/* deck shows what is on board: one stack per kind of cargo */
+function setDeck(ship, cats){
+  const g = ship.getObjectByName('cargo'), key = cats.join('|');
+  if (g.userData.key === key) return; g.userData.key = key; g.clear();
+  const [x0, x1] = ship.userData.deckX, n = Math.min(cats.length, 4);
+  cats.slice(0, 4).forEach((c, i) => {
+    const x = n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1);
+    const per = c === 'gold' ? 4 : 2;
+    for (let k = 0; k < per; k++) { const m = piece(c); const h = c === 'gold' ? .07 : .17;
+      m.position.set(x + (k % 2 ? .09 : -.09) * (per > 2 ? 1 : 0), .5 + Math.floor(k / (per > 2 ? 2 : 1)) * h + (per > 2 ? 0 : k * h), per > 2 ? 0 : (k ? .1 : -.1)); g.add(m); }
   });
 }
-const ship = makeShip(); scene.add(ship); ship.visible = false;
+let ship = makeShip(null); scene.add(ship); ship.visible = false;
 
 let route = null; // {pts:[Vector3], cum:[], len, stopsAt:[{u,idx}], group}
 const routeGroup = new THREE.Group(); scene.add(routeGroup);
@@ -318,15 +438,174 @@ function showJourney(j){
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.1*s, 1.35*s, 40), new THREE.MeshBasicMaterial({color:0xa3121b, transparent:true, side:THREE.DoubleSide}));
     ring.rotation.x = -Math.PI/2; ring.name = 'pulse'; w.add(ring);
     w.position.copy(P(j.incident.lat, j.incident.lon, .4)); routeGroup.add(w);
-    addLabel(P(j.incident.lat, j.incident.lon, .4 + 1.2*s), esc(j.incident.wreck ? 'Wreck / loss' : 'Incident') + (j.incident.name ? ' · ' + esc(j.incident.name) : ''), 'wr');
+    addLabel(P(j.incident.lat, j.incident.lon, .4 + 1.2*s), esc(j.incident.wreck ? T('wrecklab') : T('incident').replace(/^./, c => c.toUpperCase())) + (j.incident.name ? ' · ' + esc(j.incident.name) : ''), 'wr');
   }
+  scene.remove(ship); ship = makeShip(j.size); scene.add(ship);
   ship.visible = !!route; ship.scale.setScalar(s * 1.1);
-  loadCargo(ship, j.cargo.map(c => c.cat));
-  fly(new THREE.Vector3((minx+maxx)/2, 0, (minz+maxz)/2 + span*.06), Math.max(1.75 * (maxx - minx) / Math.max(.45, camera.aspect), 1.9 * (maxz - minz), 12) + 4);
-  t = 0; pauseUntil = 0; playing = true; ended = false; setPlay();
+  clearScenes(); story = buildStory(j); deckFor(0); closeHold(); toast('');
+  view = {target:new THREE.Vector3((minx+maxx)/2, 0, (minz+maxz)/2 + span*.06), d:Math.max(1.75 * (maxx - minx) / Math.max(.45, camera.aspect), 1.9 * (maxz - minz), 12) + 4};
+  fly(view.target, view.d); if (false) fly(new THREE.Vector3((minx+maxx)/2, 0, (minz+maxz)/2 + span*.06), Math.max(1.75 * (maxx - minx) / Math.max(.45, camera.aspect), 1.9 * (maxz - minz), 12) + 4);
+  t = 0; pauseUntil = 0; playing = true; ended = false; setPlay(); startDone = false;
   renderLog(j); markRow(j); renderScrub();
 }
 function addLabel(v, html, cls){ const el = document.createElement('div'); el.className = 'lab ' + cls; el.innerHTML = html; $('#labels').append(el); labels.push({v, el}); }
+
+/* ---------- the story: what is loaded and unloaded where ---------- */
+let story = {events:[], done:new Set()}, transfers = [], startDone = false;
+function catOf(j, name){ const c = j.cargo.find(c => c.name === name); return c ? c.cat : 'goods'; }
+function buildStory(j){
+  const events = (j.events || []).map((e, k) => ({...e, k, d: stopDist(j, e.stop), cats: [...new Set(e.goods.map(g => catOf(j, g)))]}));
+  return {events, done:new Set()};
+}
+/* goods on board at distance tt; events at the current stop count once their animation has finished */
+function onBoard(tt){
+  const hold = new Map();
+  story.events.filter(e => e.d != null && (e.d < tt - 1e-6 || story.done.has(e.k))).sort((a, b) => a.d - b.d || (a.kind === 'unload' ? -1 : 1))
+    .forEach(e => e.goods.forEach(g => e.kind === 'load' ? hold.set(g, catOf(current, g)) : hold.delete(g)));
+  return hold;
+}
+function deckFor(tt){ setDeck(ship, [...new Set(onBoard(tt).values())]); }
+function toast(html){ const el = $('#toast'); if (html) el.innerHTML = html; el.classList.toggle('on', !!html); }
+const goodsText = goods => goods.slice(0, 3).map(goodName).join(', ') + (goods.length > 3 ? T('more', goods.length - 3) : '');
+/* ---------- port scenes: the camera moves in, goods fly between quay and ship as labelled chips ---------- */
+let flyers = [], view = null, scene_id = 0;
+const short = n => n.length > 22 ? n.slice(0, 21) + '…' : n;
+const precious = c => c === 'gold' || c === 'money';
+function chip(name, cat, sign, cls = ''){
+  return `<span class="chip ${precious(cat) ? 'gold' : ''} ${sign === '+' ? 'in' : sign === '−' ? 'out' : ''} ${cls}">${sign ? `<b>${sign}</b>` : ''}<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[cat] || ICONS.goods}</svg>${esc(short(goodName(name)))}</span>`;
+}
+function renderTag(){
+  const el = $('#shiptag'), hold = [...onBoard(t).entries()];
+  const html = hold.slice(0, 3).map(([g, c]) => chip(g, c)).join('') + (hold.length > 3 ? `<span class="chip">+${hold.length - 3}</span>` : '');
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; el.classList.remove('bump'); void el.offsetWidth; if (html) el.classList.add('bump'); }
+}
+function screenOf(v){ const p = v.clone().project(camera); return [(p.x + 1) / 2 * stage.clientWidth, (1 - p.y) / 2 * stage.clientHeight, p.z < 1]; }
+let lastStory = null;
+function showStory(st, evs){
+  const el = $('#story'); lastStory = st ? [st, evs] : null;
+  if (!st) { el.classList.remove('on'); return; }
+  const line = e => e.goods.map(g => chip(g, catOf(current, g), e.kind === 'load' ? '+' : '−')).join('');
+  const verb = e => e.kind === 'load' ? T('loadedhere') : T('unloadedhere');
+  const q = evs.find(e => e.quote);
+  el.innerHTML = `<div class="where">${esc(current.year || current.date || '')} · ${esc(current.ship || T('unnamed'))}</div><h4>${esc(st.name)}</h4>
+    ${evs.map(e => `<div class="where" style="margin:6px 0 4px">${verb(e)}${e.source === 'assumed' ? '<span class="tag">' + T('assumedwhere') + '</span>' : ''}</div><div class="acts">${line(e)}</div>`).join('')}
+    ${q ? `<q>${esc(q.quote.replace(/^…\S*\s+|…$/g, '').trim().slice(0, 170))}…</q>` : ''}`;
+  el.classList.add('on');
+}
+function playStop(stopIdx, now){
+  const evs = story.events.filter(e => e.stop === stopIdx && !story.done.has(e.k));
+  if (!evs.length) return 0;
+  if (RM) { evs.forEach(e => story.done.add(e.k)); return 0; }
+  const my_id = ++scene_id, st = current.stops[stopIdx], s = route.s;
+  const live = () => my_id === scene_id;
+  const later = (ms, f) => setTimeout(() => { if (live()) f(); }, ms);
+  // 1. move in on the port
+  const port = ship.position.clone(); port.y = 0;
+  fly(port, 26 * s);
+  const side = new THREE.Vector3(2.4, 0, 2.2).multiplyScalar(s);
+  const quay = ship.position.clone().add(side); quay.y = .25;
+  const dock = new THREE.Mesh(new THREE.BoxGeometry(1.4*s, .14*s, .9*s), new THREE.MeshLambertMaterial({color:0xa58a63}));
+  dock.position.copy(quay).setY(.18); routeGroup.add(dock);
+  let at = 900;
+  later(at - 200, () => showStory(st, evs));
+  // 2. each kind of goods crosses as a chip (and a 3D piece) between quay and deck
+  evs.forEach(e => {
+    const deck = () => ship.position.clone().setY(.2 + .9 * s);
+    e.goods.forEach((g, i) => {
+      const cat = catOf(current, g), start = at + i * 550;
+      const [from, to] = e.kind === 'load' ? [() => quay, deck] : [deck, () => quay];
+      later(start, () => {
+        const el = document.createElement('div'); el.innerHTML = chip(g, cat, e.kind === 'load' ? '+' : '−', 'fly' + (precious(cat) ? ' gold' : ''));
+        const c = el.firstChild; $('#flyers').append(c);
+        flyers.push({el:c, from, to, t0:performance.now(), dur:1500, out:e.kind === 'unload'});
+        for (let k = 0; k < (precious(cat) ? 5 : 3); k++) {
+          const m = piece(cat); m.scale.multiplyScalar(s * 1.8); routeGroup.add(m);
+          transfers.push({m, a:from().clone(), b:to().clone(), t0:performance.now() + k * 160, dur:1100, h:1.6 * s});
+        }
+      });
+    });
+    at += e.goods.length * 550 + 1300;
+    later(at - 300, () => { story.done.add(e.k); renderTag(); deckFor(t); });
+  });
+  // 3. pull back out and sail on
+  at += 900;
+  later(at, () => { showStory(null); routeGroup.remove(dock); if (view) fly(view.target, view.d); });
+  return at + 700;
+}
+function stepTransfers(now){
+  transfers = transfers.filter(x => {
+    const k = (now - x.t0) / x.dur;
+    if (k < 0) { x.m.visible = false; return true; }
+    if (k >= 1) { routeGroup.remove(x.m); return false; }
+    x.m.visible = true;
+    x.m.position.lerpVectors(x.a, x.b, k); x.m.position.y += Math.sin(k * Math.PI) * x.h; x.m.rotation.y = k * 3;
+    return true;
+  });
+  flyers = flyers.filter(f => {
+    const k = (now - f.t0) / f.dur;
+    if (k >= 1) { f.el.remove(); return false; }
+    const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const [ax, ay] = screenOf(f.from()), [bx, by] = screenOf(f.to());
+    const x = ax + (bx - ax) * e, y = ay + (by - ay) * e - Math.sin(e * Math.PI) * 70 - 18;
+    f.el.style.left = x + 'px'; f.el.style.top = y + 'px';
+    f.el.style.opacity = k < .12 ? k / .12 : k > .85 ? (1 - k) / .15 : 1;
+    f.el.style.transform = `translate(-50%,-50%) scale(${.8 + .35 * Math.sin(e * Math.PI)})`;
+    return true;
+  });
+  // the hold tag rides above the ship
+  const tag = $('#shiptag');
+  if (ship.visible && route) { const [x, y, vis] = screenOf(ship.position.clone().setY(.2 + 2 * route.s)); tag.style.left = x + 'px'; tag.style.top = y + 'px'; tag.style.display = vis ? 'flex' : 'none'; }
+  else tag.style.display = 'none';
+}
+function clearScenes(){ scene_id++; flyers.forEach(f => f.el.remove()); flyers = []; transfers.forEach(x => routeGroup.remove(x.m)); transfers = []; showStory(null); }
+
+/* ---------- click the ship: what is in the hold ---------- */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function shipHit(ev){
+  if (!ship.visible) return false;
+  const r = canvas.getBoundingClientRect(); mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  if (ray.intersectObject(ship, true).length) return true;
+  const p = ship.position.clone().project(camera);   // generous target: anywhere near the ship on screen
+  return Math.hypot((p.x - mouse.x) * r.width / 2, (p.y - mouse.y) * r.height / 2) < 22;
+}
+let downAt = null, holdOpen = false;
+canvas.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+canvas.addEventListener('pointermove', e => canvas.style.cursor = shipHit(e) ? 'pointer' : '');
+canvas.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  if (shipHit(e)) { playing = false; ended = false; setPlay(); openHold(); } else if (holdOpen) closeHold();
+});
+function nextEvent(){
+  const e = story.events.filter(e => e.d != null && !story.done.has(e.k) && e.d >= t - 1e-6).sort((a, b) => a.d - b.d)[0];
+  return e ? esc(T('next', e.kind, goodsText(e.goods), current.stops[e.stop].name)) : '';
+}
+function sizeLine(sz){
+  if (!sz) return '';
+  const cls = c => T('cls')[c] || c;
+  if (sz.lasten) return T('sizeL', sz.lasten, cls(sz.cls));
+  if (sz.source === 'type') { const c = cls(sz.cls); return T('sizeT', c[0].toUpperCase() + c.slice(1), esc(sz.type)); }
+  return T('sizeN');
+}
+function openHold(){
+  const j = current, hold = onBoard(t), items = [...hold.entries()];
+  $('#hold').innerHTML = `<button class="x" aria-label="${T('close')}">×</button><h4>${esc(j.ship || T('unnamed'))}</h4>
+    <div class="sub">${sizeLine(j.size)}${j.size && j.size.warship ? ' · ' + T('armed') : ''}</div>
+    ${items.length ? `<ul>${items.map(([g, c]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c] || ICONS.goods}</svg><span>${esc(goodName(g))}</span></li>`).join('')}</ul>`
+      : `<div class="empty">${j.cargo.length ? T('empty') : T('nocargo')}</div>`}
+    ${nextEvent() ? `<div class="next">${nextEvent()}</div>` : ''}`;
+  $('#hold .x').addEventListener('click', closeHold);
+  holdOpen = true; $('#hold').classList.add('on'); $('#hint').style.display = 'none'; placeHold();
+}
+window.__shipScreen = () => { const p = ship.position.clone().project(camera), r = canvas.getBoundingClientRect(); return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; };
+function closeHold(){ holdOpen = false; $('#hold').classList.remove('on'); }
+function placeHold(){
+  if (!holdOpen) return;
+  const el = $('#hold'), p = ship.position.clone().project(camera), W = stage.clientWidth, H = stage.clientHeight;
+  let x = (p.x + 1) / 2 * W + 24, y = (1 - p.y) / 2 * H - el.offsetHeight / 2;
+  if (x + el.offsetWidth > W - 8) x = (p.x + 1) / 2 * W - el.offsetWidth - 24;
+  el.style.left = Math.max(8, x) + 'px'; el.style.top = Math.max(8, Math.min(H - el.offsetHeight - 60, y)) + 'px';
+}
 
 /* camera flight */
 let flight = null;
@@ -351,17 +630,22 @@ function frame(now){
     camera.position.lerpVectors(flight.from, flight.to, e); controls.target.lerpVectors(flight.fromT, flight.toT, e); if (flight.k >= 1) flight = null; }
   if (route) {
     if (RM) t = route.len;
+    else if (playing && !scrubbing && !startDone && t === 0) {
+      startDone = true; const first = current.stops.findIndex(s => !s.alt);
+      pauseUntil = now + 500 + playStop(first, now + 500);
+    }
     else if (playing && !scrubbing && now > pauseUntil) {
       const before = t; t += dt * speedMul * route.len / Math.max(6, Math.min(16, route.len / (2.2*route.s)));
       const hit = route.stops.find(s => s.d > before && s.d <= t);
-      if (hit) { t = hit.d; pauseUntil = now + 700; }
-      if (t >= route.len) { t = route.len; playing = false; ended = true; setPlay(); setTimeout(() => { if (ended) { ended = false; t = 0; playing = true; setPlay(); } }, 2500); }
+      if (hit) { t = hit.d; pauseUntil = now + 700 + playStop(hit.idx, now + 300); }
+      if (t >= route.len) { t = route.len; playing = false; ended = true; setPlay(); setTimeout(() => { if (ended) { ended = false; jumpTo(0); startDone = false; playing = true; setPlay(); } }, 3500); }
     }
-    placeShip(Math.min(t, route.len - 1e-6));
+    placeShip(Math.min(t, route.len - 1e-6)); deckFor(t); renderTag(); placeHold();
     if (!scrubbing) $('#scrub').value = Math.round(1000 * t / route.len);
     $('#fill').style.width = (100 * t / route.len).toFixed(2) + '%';
     markProgress(t);
   }
+  stepTransfers(now);
   routeGroup.traverse(o => { if (o.name === 'pulse') { const k = (now / 1200) % 1; o.scale.setScalar(1 + k * 1.2); o.material.opacity = 1 - k; } });
   controls.update();
   renderer.render(scene, camera);
@@ -390,11 +674,11 @@ function renderList(){
     if (!q) return true;
     return [j.ship, j.skipper, j.route_text, j.type, ...j.stops.map(s => s.name), ...j.cargo.map(c => c.name)].join(' ').toLowerCase().includes(q);
   }).sort((a, b) => (a.year || 9999) - (b.year || 9999));
-  $('#count').textContent = `${list.length} voyages`;
+  $('#count').textContent = T('voyages', list.length);
   $('#rows').innerHTML = list.slice(0, 400).map(j => `<button class="row" data-id="${esc(j.id)}" aria-current="${!!(current && current.id === j.id)}">
-    <div class="l1"><span class="s">${esc(j.ship || 'Unnamed ship')}</span><span class="y">${esc(j.year || '')}</span></div>
-    <div class="r">${esc(routeLine(j))}${j.incident ? ` <span class="w">· ${j.incident.wreck ? 'wreck' : 'incident'}</span>` : ''}</div></button>`).join('') +
-    (list.length > 400 ? `<div class="count">First 400 shown. Search to narrow down.</div>` : '');
+    <div class="l1"><span class="s">${esc(j.ship || T('unnamed'))}</span><span class="y">${esc(j.year || '')}</span></div>
+    <div class="r">${esc(routeLine(j))}${j.incident ? ` <span class="w">· ${j.incident.wreck ? T('wreck') : T('incident')}</span>` : ''}</div></button>`).join('') +
+    (list.length > 400 ? `<div class="count">${T('first400')}</div>` : '');
 }
 function markRow(j){
   document.querySelectorAll('.row').forEach(r => r.setAttribute('aria-current', r.dataset.id === j.id));
@@ -410,28 +694,35 @@ function stopDist(j, i){
 function renderLog(j){
   const main = j.stops.filter(s => !s.alt), first = main[0], last = main[main.length - 1];
   const incAt = j.incident && j.incident.lat != null ? j.stops.findIndex(s => !s.alt && s.lat === j.incident.lat && s.lon === j.incident.lon) : -1;
-  const role = s => s.alt ? 'Alternative named in the deed' : s === first ? 'Departure' : s === last && main.length > 1 ? 'Destination' : 'Port of call';
-  const note = s => s.kind === 'home' ? ' · home port not named, shown at Amsterdam' : s.approx ? ' · region, position approximate' : '';
-  const incItem = () => `<li class="wr" data-d="${incAt >= 0 ? stopDist(j, incAt) ?? '' : route ? route.len : ''}"><span class="n">${j.incident.wreck ? 'Wreck or loss' : 'Incident'}${j.incident.name ? ' · ' + esc(j.incident.name) : ''}</span>
-      <small>${esc(j.incident.text || 'Marked as a wreck in the deed analysis.')}${j.incident.lat == null ? ' Place not recorded.' : ''}</small></li>`;
+  const role = s => s.alt ? T('alt') : s === first ? T('dep') : s === last && main.length > 1 ? T('dest') : T('call');
+  const note = s => s.kind === 'home' ? T('home') : s.approx ? T('approx') : '';
+  const incItem = () => `<li class="wr" data-d="${incAt >= 0 ? stopDist(j, incAt) ?? '' : route ? route.len : ''}"><span class="n">${j.incident.wreck ? T('wreckloss') : T('incident').replace(/^./, c => c.toUpperCase())}${j.incident.name ? ' · ' + esc(j.incident.name) : ''}</span>
+      <small>${esc(j.incident.text || T('wreckmark'))}${j.incident.lat == null ? T('noplace') : ''}</small></li>`;
   let items = '';
   j.stops.forEach((s, i) => {
     const d = s.alt ? '' : stopDist(j, i);
-    items += `<li class="${s.alt ? 'alt' : ''}" data-d="${d ?? ''}"><span class="n"><i>${esc(s._n)}</i>${esc(s.name)}</span><small>${role(s)}${note(s)}</small></li>`;
+    const evs = (j.events || []).filter(e => e.stop === i).map(e => `<span class="ev">${e.kind === 'load' ? T('loads') : T('unloads')} ${esc(goodsText(e.goods))} <em>· ${e.source === 'deed' ? T('fromdeed') : T('assumed')}</em>${e.quote ? `<q>${esc(e.quote.length > 150 ? e.quote.slice(0, 150) + '…' : e.quote)}</q>` : ''}</span>`).join('');
+    items += `<li class="${s.alt ? 'alt' : ''}" data-d="${d ?? ''}"><span class="n"><i>${esc(s._n)}</i>${esc(s.name)}</span><small>${role(s)}${note(s)}</small>${evs}</li>`;
     if (j.incident && i === incAt) items += incItem();
   });
   if (j.incident && incAt < 0) items += incItem();
-  $('#log').innerHTML = `<h2>${esc(j.ship || 'Unnamed ship')}</h2>
-    <div class="meta">${[j.skipper && 'Skipper ' + esc(j.skipper), esc(j.date || j.year || ''), j.lasten && esc(j.lasten)].filter(Boolean).join(' · ')}</div>
-    <div class="kind">${j.mode === 'planned' ? 'Charter party: the voyage as agreed, not proof it was sailed' : 'Reported voyage'} · ${esc(j.type || 'deed')}</div>
-    <h3>The journey</h3><ol class="tl" id="tl">${items}</ol>
-    ${j.cargo.length ? `<h3>Cargo</h3><ul class="cargo">${j.cargo.map(c => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.cat] || ICONS.goods}</svg><span>${esc(c.name)}</span></li>`).join('')}</ul>` : ''}
-    <h3>Route in the deed</h3><p class="quote">${esc(j.route_text)}</p>
-    ${j.summary ? `<h3>Summary</h3><p class="quote">${esc(j.summary)}</p>` : ''}
-    ${j.page_id != null && parent !== window ? `<button class="open" id="openDeed">Open deed ${esc(j.inv)}/${esc(j.deed)} in the viewer</button>` : ''}
-    <div class="ref">Inventory ${esc(j.inv)}, deed ${esc(j.deed)}${j.scan ? ', scan ' + esc(j.scan) : ''}. Route, cargo and incident are AI readings of the deed; ports are placed from a historic gazetteer.</div>`;
+  $('#log').innerHTML = `<h2>${esc(j.ship || T('unnamed'))}</h2>
+    <div class="meta">${[j.skipper && T('skipper') + ' ' + esc(j.skipper), esc(j.date || j.year || ''), j.lasten && esc(j.lasten)].filter(Boolean).join(' · ')}</div>
+    <div class="kind">${j.mode === 'planned' ? T('charter') : T('repvoy')} · ${esc(j.type || T('deed'))}</div>
+    <div class="size">${sizeIcon(j.size)}<div><b>${sizeLine(j.size)}</b><small>${j.size && j.size.source === 'lasten' ? T('sizeFrom') + (j.lasten ? ': “' + esc(j.lasten) + '”' : '') : j.size && j.size.source === 'type' ? T('sizeNoCap') : T('sizeNone')}${j.people ? ' · ' + T('people', j.people) : ''}</small></div></div>
+    <h3>${T('journey')}</h3><ol class="tl" id="tl">${items}</ol>
+    ${j.cargo.length ? `<h3>${T('cargo')}</h3><ul class="cargo">${j.cargo.map(c => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.cat] || ICONS.goods}</svg><span>${esc(goodName(c.name))}</span></li>`).join('')}</ul>` : ''}
+    <h3>${T('route')}</h3><p class="quote">${esc(j.route_text)}</p>
+    ${j.summary ? `<h3>${T('summary')}</h3><p class="quote">${esc(j.summary)}</p>` : ''}
+    ${j.page_id != null && parent !== window ? `<button class="open" id="openDeed">${esc(T('open', j.inv, j.deed))}</button>` : ''}
+    <div class="ref">${esc(T('ref', j.inv, j.deed, j.scan))}</div>`;
   const od = $('#openDeed'); if (od) od.addEventListener('click', () => parent.postMessage({type:'mh-open-deed', page_id:j.page_id, deed:j.deed, inv:j.inv}, location.origin));
-  document.querySelectorAll('#tl li').forEach(li => li.addEventListener('click', () => { if (li.dataset.d !== '' && route) { t = +li.dataset.d; playing = false; ended = false; setPlay(); } }));
+  document.querySelectorAll('#tl li').forEach(li => li.addEventListener('click', () => { if (li.dataset.d !== '' && route) { jumpTo(+li.dataset.d); playing = false; ended = false; setPlay(); } }));
+}
+function sizeIcon(sz){   // four hull silhouettes, the ship's class filled in
+  const order = ['small', 'medium', 'large', 'very large'], at = sz ? order.indexOf(sz.cls) : -1;
+  return `<svg width="58" height="22" viewBox="0 0 58 22" aria-hidden="true">${order.map((c, i) => { const w = 7 + i * 2.6, x = 2 + i * 14 - (i ? i * .6 : 0);
+    return `<path d="M${x} ${16 - i} h${w} l-2 ${4 + i * .3} h${-w + 4}z M${x + w / 2} ${15 - i} v${-6 - i * 2}" fill="${i === at ? '#111827' : 'none'}" stroke="${i === at ? '#111827' : '#9ca3af'}" stroke-width="1.3"/>`; }).join('')}</svg>`;
 }
 function renderScrub(){
   const j = current, box = $('#dots');
@@ -445,15 +736,40 @@ function markProgress(tt){
   document.querySelectorAll('#tl li').forEach(li => li.classList.toggle('on', li.dataset.d !== '' && !li.classList.contains('wr') && +li.dataset.d <= tt + 1e-6));
 }
 
+/* ---------- static text in the chosen language ---------- */
+function renderChrome(){
+  document.documentElement.lang = LANG;
+  $('#ttl').textContent = T('title'); document.title = T('title') + ' — MarHisData';
+  if (DATA) { $('#sub').textContent = `${T('notary')} ${DATA.notary} · ${DATA.notary_name}`;
+    const wrecks = DATA.journeys.filter(j => j.incident && j.incident.wreck).length;
+    $('#stats').textContent = `${T('voyages', DATA.journeys.length)} · ${DATA.stats.deeds.toLocaleString(LANG)} ${T('deeds')} · ${wrecks} ${T('wrecks')}`; }
+  $('#q').placeholder = T('search');
+  [['all','all'],['planned','charters'],['reported','reported'],['wreck','incidents']].forEach(([f, k]) => { const b = document.querySelector(`.tab[data-f="${f}"]`); if (b) b.textContent = T(k); });
+  $('#overview').textContent = T('whole'); $('#hint').textContent = T('hint'); $('#hold').setAttribute('aria-label', T('hold'));
+  $('.legend').innerHTML = `<span><i class="k"></i>${T('planned')}</span><span><i class="k solid"></i>${T('reported')}</span><span><b class="x">✕</b>${T('wreckloss')}</span>`;
+  $('#langBtn').textContent = T('lang'); $('#langBtn').title = T('langTitle');
+}
+function setLang(l){
+  LANG = l === 'en' ? 'en' : 'nl';
+  try { localStorage.setItem('akte_app_lang', LANG); } catch (e) {}
+  renderChrome();
+  if (DATA && DATA.journeys.length) { renderList(); if (current) { const keep = t; renderLog(current); markRow(current); if (holdOpen) openHold(); if (lastStory) showStory(...lastStory); t = keep; } }
+}
+$('#langBtn').addEventListener('click', () => setLang(LANG === 'en' ? 'nl' : 'en'));
+addEventListener('storage', e => { if (e.key === 'akte_app_lang') setLang(e.newValue); });   // the viewer's NL/EN button
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'mh-lang') setLang(e.data.lang); });
+renderChrome();
+
 /* ---------- events ---------- */
 $('#rows').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) showJourney(DATA.journeys.find(j => j.id === b.dataset.id)); });
 $('#q').addEventListener('input', renderList);
 document.querySelectorAll('.tab').forEach(c => c.addEventListener('click', () => { filter = c.dataset.f; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-pressed', x === c)); renderList(); }));
-$('#play').addEventListener('click', () => { ended = false; playing = !playing; if (playing && route && t >= route.len) t = 0; setPlay(); });
+$('#play').addEventListener('click', () => { ended = false; playing = !playing; if (playing && route && t >= route.len) jumpTo(0); if (playing) closeHold(); setPlay(); });
 $('#speed').addEventListener('change', e => speedMul = +e.target.value);
 $('#overview').addEventListener('click', () => fly(new THREE.Vector3(8, 0, -60), 100));
 const scrub = $('#scrub');
-scrub.addEventListener('input', () => { if (!route) return; scrubbing = true; playing = false; ended = false; setPlay(); t = route.len * scrub.value / 1000; });
+function jumpTo(d){ t = d; story.done.clear(); startDone = d > 0; clearScenes(); toast(''); pauseUntil = 0; if (view) fly(view.target, view.d); }
+scrub.addEventListener('input', () => { if (!route) return; scrubbing = true; playing = false; ended = false; setPlay(); jumpTo(route.len * scrub.value / 1000); });
 ['change', 'pointerup', 'blur'].forEach(ev => scrub.addEventListener(ev, () => scrubbing = false));
 addEventListener('keydown', e => { if (e.target.matches('input,select')) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const i = list.findIndex(j => current && j.id === current.id); const n = list[Math.max(0, Math.min(list.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) { e.preventDefault(); showJourney(n); } }
@@ -462,21 +778,25 @@ addEventListener('keydown', e => { if (e.target.matches('input,select')) return;
 /* ---------- load ---------- */
 (async () => {
   try {
-    $('#loading').textContent = 'Reading voyages from the open project…';
+    $('#loading').textContent = T('reading');
     const [r1, r2] = await Promise.all([fetch('/api/journeys'), fetch('/journey/static/land.json')]);
     DATA = await r1.json(); DATA.land = await r2.json();
     if (!r1.ok) throw new Error(DATA.error || 'error');
-  } catch (err) { $('#loading').textContent = 'No voyages: ' + (err.message === 'error' ? 'the voyage data could not be loaded.' : err.message); return; }
-  $('#sub').textContent = `Notary ${DATA.notary} · ${DATA.notary_name}`;
-  if (!DATA.journeys.length) { $('#loading').textContent = DATA.note || 'No deeds with a route in this project yet.'; return; }
+  } catch (err) { $('#loading').textContent = T('novoy') + (err.message === 'error' ? T('loadfail') : err.message); return; }
+  renderChrome();
+  if (!DATA.journeys.length) { $('#loading').textContent = DATA.note || T('noroute'); return; }
   $('#loading').remove();
   const wrecks = DATA.journeys.filter(j => j.incident && j.incident.wreck).length;
-  $('#stats').textContent = `${DATA.journeys.length} voyages · ${DATA.stats.deeds.toLocaleString('en')} deeds · ${wrecks} wrecks`;
+  renderChrome();
   paint(); buildChart();
   camera.position.set(8, 70, 10); controls.target.set(8, 0, -60);
   renderList();
   const clean = j => j.ship && j.stops.every(x => !x.approx);
-  const start = DATA.journeys.find(j => clean(j) && j.incident && j.incident.wreck && j.incident.lat != null && j.stops.length >= 3 && j.cargo.length)
+  const told = j => (j.events || []).filter(e => e.source === 'deed');
+  const start = DATA.journeys.find(j => clean(j) && j.size && j.size.lasten && (j.events || []).some(e => e.source === 'deed' && e.goods.some(g => catOf(j, g) === 'gold')) && new Set((j.events || []).map(e => e.stop)).size >= 2)
+    || DATA.journeys.find(j => clean(j) && j.size && j.size.lasten && told(j).some(e => e.kind === 'load') && told(j).some(e => e.kind === 'unload')
+      && new Set((j.events || []).map(e => e.stop)).size >= 2 && j.cargo.some(c => c.cat !== 'goods'))
+    || DATA.journeys.find(j => clean(j) && j.incident && j.incident.wreck && j.incident.lat != null && j.stops.length >= 3 && j.cargo.length)
     || DATA.journeys.find(j => clean(j) && j.mode === 'planned' && j.stops.filter(x => !x.alt).length >= 4)
     || DATA.journeys[0];
   showJourney(start);
