@@ -477,7 +477,7 @@ function deckFor(tt){ setDeck(ship, [...new Set(onBoard(tt).values())]); }
 function toast(html){ const el = $('#toast'); if (html) el.innerHTML = html; el.classList.toggle('on', !!html); }
 const goodsText = goods => goods.slice(0, 3).map(goodName).join(', ') + (goods.length > 3 ? T('more', goods.length - 3) : '');
 /* ---------- port scenes: the camera moves in, goods fly between quay and ship as labelled chips ---------- */
-let flyers = [], view = null, scene_id = 0;
+let flyers = [], view = null, scene_id = 0, docks = [];
 const short = n => n.length > 22 ? n.slice(0, 21) + '…' : n;
 const precious = c => c === 'gold' || c === 'money';
 function chip(name, cat, sign, cls = ''){
@@ -511,10 +511,11 @@ function playStop(stopIdx, now){
   // 1. move in on the port
   const port = P(st.lat, st.lon, 0);
   fly(port, 26 * s);
-  const side = new THREE.Vector3(2.4, 0, 2.2).multiplyScalar(s);
-  const quay = port.clone().add(side); quay.y = .25;
-  const dock = new THREE.Mesh(new THREE.BoxGeometry(1.4*s, .14*s, .9*s), new THREE.MeshLambertMaterial({color:0xa58a63}));
-  dock.position.copy(quay).setY(.18); routeGroup.add(dock);
+  // the quay sits right alongside the ship, on its beam, so it is always at the port and never far inland
+  const beam = new THREE.Vector3(0, 0, 1).applyQuaternion(ship.quaternion).setY(0).normalize().multiplyScalar(1.5 * s);
+  const quay = port.clone().add(beam); quay.y = .25;
+  const dock = new THREE.Mesh(new THREE.BoxGeometry(1.2*s, .1*s, .5*s), new THREE.MeshLambertMaterial({color:0xa58a63}));
+  dock.position.copy(quay).setY(.14); dock.quaternion.copy(ship.quaternion); routeGroup.add(dock); docks.push(dock);
   let at = 900;
   later(at - 200, () => showStory(st, evs));
   // 2. each kind of goods crosses as a chip (and a 3D piece) between quay and deck
@@ -538,7 +539,8 @@ function playStop(stopIdx, now){
   });
   // 3. pull back out and sail on
   at += 900;
-  later(at, () => { showStory(null); routeGroup.remove(dock); if (view) fly(view.target, view.d); });
+  later(at, () => { showStory(null); if (view) fly(view.target, view.d); });
+  setTimeout(() => { routeGroup.remove(dock); docks = docks.filter(d => d !== dock); }, at + 50);   // always cleared, even if the scene was interrupted
   return at + 700;
 }
 function stepTransfers(now){
@@ -566,7 +568,7 @@ function stepTransfers(now){
   if (ship.visible && route) { const [x, y, vis] = screenOf(ship.position.clone().setY(.2 + 2 * route.s)); tag.style.left = x + 'px'; tag.style.top = y + 'px'; tag.style.display = vis ? 'flex' : 'none'; }
   else tag.style.display = 'none';
 }
-function clearScenes(){ scene_id++; flyers.forEach(f => f.el.remove()); flyers = []; transfers.forEach(x => routeGroup.remove(x.m)); transfers = []; showStory(null); }
+function clearScenes(){ scene_id++; docks.forEach(d => routeGroup.remove(d)); docks = []; flyers.forEach(f => f.el.remove()); flyers = []; transfers.forEach(x => routeGroup.remove(x.m)); transfers = []; showStory(null); }
 
 /* ---------- click the ship: what is in the hold ---------- */
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -646,7 +648,7 @@ function frame(now){
     else if (playing && !scrubbing && now > pauseUntil) {
       const before = t; t += dt * speedMul * route.len / Math.max(6, Math.min(16, route.len / (2.2*route.s)));
       const hit = route.stops.find(s => s.d > before && s.d <= t);
-      if (hit) { t = hit.d; pauseUntil = now + 700 + playStop(hit.idx, now + 300); }
+      if (hit) { t = hit.d; placeShip(Math.min(t, route.len - 1e-6)); pauseUntil = now + 700 + playStop(hit.idx, now + 300); }
       if (t >= route.len) { t = route.len; playing = false; ended = true; setPlay(); setTimeout(() => { if (ended) { ended = false; jumpTo(0); startDone = false; playing = true; setPlay(); } }, 3500); }
     }
     placeShip(Math.min(t, route.len - 1e-6)); deckFor(t); renderTag(); placeHold();
