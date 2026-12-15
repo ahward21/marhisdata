@@ -8,13 +8,16 @@ Cargo events: where the deed says cargo is loaded or unloaded. The AI's modern D
 is split into sentences; a load or unload verb belongs to the nearest place named before it in the same
 sentence ("daar", "aldaar" point back to that place). Without such a sentence the event is marked assumed.
 """
+import bisect
 import re
 import unicodedata
 
 
 def fold(s):
-    s = unicodedata.normalize('NFKD', s or '')
-    return ''.join(ch for ch in s if not unicodedata.combining(ch)).lower()
+    s = s or ''
+    if s.isascii():
+        return s.lower()
+    return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
 
 
 # ---------- 17th-century and modern Dutch number words ----------
@@ -134,35 +137,35 @@ def cargo_events(text, stops, cargo, find_places):
         for i in main:  # every main-stop index per place key (and per coordinate, for home/Amsterdam)
             keys.setdefault(stops[i]['key'], []).append(i)
             keys.setdefault((stops[i]['lat'], stops[i]['lon']), []).append(i)
-        pos = 0
-        for sent in re.split(r'(?<=[.;:!?])\s+', text):
-            sent_start = text.find(sent, pos)
-            pos = sent_start + len(sent)
-            t, hits = find_places(sent)
-            places = [(s, k) for s, _e, k in hits]
-            for kind, rx in (('load', LOAD), ('unload', UNLOAD)):
-                for m in rx.finditer(fold(sent)):
-                    before = [(s, k) for s, k in places if s < m.start()]
-                    after = [(s, k) for s, k in places if s > m.end() and s - m.end() < 40]
-                    cand = before[-1] if before else (after[0] if after else None)
-                    if not cand:
-                        continue
-                    from .gazetteer import PLACES
-                    p = PLACES[cand[1]]
-                    visits = keys.get(cand[1]) or keys.get((p[1], p[2]))
-                    if not visits:
-                        continue
-                    # a port visited twice (Amsterdam out and back): load on the way out, unload at the end
-                    idx = visits[0] if kind == 'load' and len(visits) > 1 and visits[0] != main[-1] else visits[-1] if kind == 'unload' else visits[0]
-                    sf = fold(sent)
-                    # goods named near this verb: from a little before it up to the next place or verb
-                    nxt = [x for x, _k in places if x > m.end()] + [v.start() for v in LOAD.finditer(sf) if v.start() > m.end()] \
-                        + [v.start() for v in UNLOAD.finditer(sf) if v.start() > m.end()] + [m.end() + 160]
-                    win = sf[max(0, m.start() - 60):min(nxt)]
-                    goods = [c['name'] for c in cargo if c['name'] != UNNAMED and fold(c['name']).split(' ')[0][:5] in win]
-                    q0 = max(0, m.start() - 70)
-                    events.append({'stop': idx, 'kind': kind, 'goods': goods[:6], 'named': bool(goods), 'source': 'deed',
-                                   'quote': ('…' if q0 else '') + sent[q0:m.end() + 40].strip() + '…'})
+        t, hits = find_places(text)
+        src = text if len(text) == len(t) else t           # for quotes: original wording when positions line up
+        ends = [m.end() for m in re.finditer(r'[.;:!?]\s+', t)] + [len(t)]
+        verbs = sorted([(m, 'load') for m in LOAD.finditer(t)] + [(m, 'unload') for m in UNLOAD.finditer(t)], key=lambda x: x[0].start())
+        starts = [v[0].start() for v in verbs]
+        from .gazetteer import PLACES
+        for m, kind in verbs:
+            i = bisect.bisect_right(ends, m.start())
+            s0 = ends[i - 1] if i else 0
+            s1 = ends[i] if i < len(ends) else len(t)
+            places = [(x, k) for x, _e, k in hits if s0 <= x < s1]
+            before = [(x, k) for x, k in places if x < m.start()]
+            after = [(x, k) for x, k in places if x > m.end() and x - m.end() < 40]
+            cand = before[-1] if before else (after[0] if after else None)
+            if not cand:
+                continue
+            p = PLACES[cand[1]]
+            visits = keys.get(cand[1]) or keys.get((p[1], p[2]))
+            if not visits:
+                continue
+            # a port visited twice (Amsterdam out and back): load on the way out, unload at the end
+            idx = visits[0] if kind == 'load' and len(visits) > 1 and visits[0] != main[-1] else visits[-1] if kind == 'unload' else visits[0]
+            # goods named near this verb: from a little before it up to the next place or verb in the sentence
+            nxt = [x for x, _k in places if x > m.end()] + [x for x in starts if x > m.end()] + [m.end() + 160, s1]
+            win = t[max(s0, m.start() - 60):min(nxt)]
+            goods = [c['name'] for c in cargo if c['name'] != UNNAMED and fold(c['name']).split(' ')[0][:5] in win]
+            q0 = max(s0, m.start() - 70)
+            events.append({'stop': idx, 'kind': kind, 'goods': goods[:6], 'named': bool(goods), 'source': 'deed',
+                           'quote': ('…' if q0 else '') + src[q0:m.end() + 40].strip() + '…'})
     # one load and one unload per stop at most; loading before unloading never at the same stop twice
     seen, uniq = set(), []
     for e in sorted(events, key=lambda e: (e['stop'], e['kind'] != 'unload')):

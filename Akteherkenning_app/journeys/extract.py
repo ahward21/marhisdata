@@ -11,9 +11,14 @@ from . import routing
 from .story import ship_size, cargo_events
 
 
+_COMBINING = re.compile(r'[\u0300-\u036f\u1ab0-\u1aff\u20d0-\u20ff]')
+
+
 def fold(s):
-    s = unicodedata.normalize('NFKD', s or '')
-    return ''.join(ch for ch in s if not unicodedata.combining(ch)).lower()
+    s = s or ''
+    if s.isascii():
+        return s.lower()
+    return _COMBINING.sub('', unicodedata.normalize('NFKD', s)).lower()
 
 
 ALIASES = []  # (folded alias, key)
@@ -24,21 +29,23 @@ ALIASES.sort(key=lambda x: -len(x[0]))
 PATTERNS = [(re.compile(r'(?<![\w])' + re.escape(a) + r'(?![\w])'), a, k) for a, k in ALIASES]
 
 
+ALIAS_KEY = {}
+for _a, _k in ALIASES:
+    ALIAS_KEY.setdefault(_a, _k)
+# one alternation, longest alias first, so each position takes the longest name (as the per-alias loop did)
+ALL_PLACES = re.compile(r'(?<![\w])(' + '|'.join(re.escape(a) for a, _k in ALIASES) + r')(?![\w])')
+
+
 def find_places(text):
     t = fold(text)
-    taken = [False] * len(t)
     hits = []
-    for pat, alias, key in PATTERNS:
-        for m in pat.finditer(t):
-            s, e = m.span()
-            if any(taken[s:e]):
-                continue
-            ctx = t[max(0, s - 20):e + 20]
-            if any(bad in ctx for bad in STOP_CONTEXT.get(alias, [])):
-                continue
-            for i in range(s, e):
-                taken[i] = True
-            hits.append((s, e, key))
+    for m in ALL_PLACES.finditer(t):
+        s, e = m.span()
+        alias = m.group(1)
+        ctx = t[max(0, s - 20):e + 20]
+        if any(bad in ctx for bad in STOP_CONTEXT.get(alias, [])):
+            continue
+        hits.append((s, e, ALIAS_KEY[alias]))
     hits.sort()
     return t, hits
 
