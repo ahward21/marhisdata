@@ -91,6 +91,19 @@ button,input,select{font:inherit;color:inherit}
 .stopdot{position:absolute;top:11px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid var(--soft);pointer-events:none}
 .stopdot.on{border-color:var(--ink);background:var(--ink)}.stopdot.wr{border-color:var(--wreck)}
 .player select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff;color:var(--mute)}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;border-radius:6px;padding:6px 12px;font-size:13px;box-shadow:0 1px 3px #0002;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1}.toast b{font-weight:600}
+.hold{position:absolute;width:250px;background:#fff;border-radius:8px;box-shadow:0 4px 16px #0002,0 0 0 1px #0000000d;padding:12px 14px;font-size:13px;display:none;z-index:2}
+.hold.on{display:block}
+.hold h4{margin:0 0 2px;font-size:14px;font-weight:600}
+.hold .sub{color:var(--mute);font-size:12px;margin-bottom:10px}
+.hold ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hold li{display:flex;gap:8px;align-items:flex-start}
+.hold svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--mute)}
+.hold .empty{color:var(--mute)}
+.hold .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--soft);cursor:pointer;font-size:16px;line-height:1;padding:4px}
+.hold .next{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute);font-size:12px}
+.hint{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:6px;padding:6px 10px;font-size:12px;color:var(--mute);box-shadow:0 1px 3px #0002}
 </style>
 <section class="center">
   <div class="stage" aria-label="Sea chart">
@@ -98,6 +111,9 @@ button,input,select{font:inherit;color:inherit}
     <div class="labels" id="labels"></div>
     <button class="mapbtn" id="overview">Whole chart</button>
     <div class="legend"><span><i class="k"></i>Planned (charter)</span><span><i class="k solid"></i>Reported</span><span><b class="x">✕</b>Wreck or loss</span></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="hold" id="hold" role="dialog" aria-label="Ship's hold"></div>
+    <div class="hint" id="hint">Click the ship to look in the hold</div>
     <div class="loading" id="loading">Loading…</div>
   </div>
   <div class="player">
@@ -124,6 +140,12 @@ button,input,select{font:inherit;color:inherit}
 .tl .n{font-weight:500}.tl .n i{font-style:normal;color:var(--soft);font-weight:400;margin-right:6px;font-variant-numeric:tabular-nums}
 .tl small{display:block;color:var(--mute);font-size:12px}
 .tl li.wr .n{color:var(--wreck)}
+.ev{display:block;font-size:12px;margin-top:3px;color:var(--ink)}
+.ev em{font-style:normal;color:var(--soft)}
+.ev q{display:block;color:var(--mute);quotes:none;margin-top:1px}
+.size{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;background:var(--sel);border-radius:8px}
+.size svg{flex:none}
+.size b{font-weight:600}.size small{display:block;color:var(--mute);font-size:12px}
 .cargo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .cargo li{display:flex;gap:8px;align-items:flex-start}
 .cargo svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--mute)}
@@ -156,11 +178,12 @@ const ICONS = {
   fish:'<path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0zm15 0l3-4v8z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   cloth:'<path d="M4 6h12v12H4zM16 8h4v8h-4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   metal:'<path d="M3 17l3-8h12l3 8z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  gold:'<path d="M3 18l2.5-5h7L15 18zM9 12l2.5-5h7L21 12z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   money:'<circle cx="9" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="14" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   colonial:'<path d="M12 3c5 4 5 14 0 18-5-4-5-14 0-18z" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   goods:'<rect x="4" y="6" width="16" height="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 6l8 5 8-5M12 11v8" stroke="currentColor" stroke-width="1.6" fill="none"/>'
 };
-const CAT_NAME = {grain:'grain',wine:'wine & drink',salt:'salt',tar:'tar & pitch',timber:'timber',weapons:'arms & munitions',fish:'fish & whale oil',cloth:'cloth & rope',metal:'metal',money:'money',colonial:'colonial goods',goods:'goods'};
+const CAT_NAME = {grain:'grain',wine:'wine & drink',salt:'salt',tar:'tar & pitch',timber:'timber',weapons:'arms & munitions',fish:'fish & whale oil',cloth:'cloth & rope',metal:'metal',gold:'gold & silver',money:'money',colonial:'colonial goods',goods:'goods'};
 
 let DATA, list = [], filter = 'all', current = null, scrubbing = false;
 
@@ -210,39 +233,74 @@ function buildChart(){
   scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(n), mats.net));
 }
 
-/* ship: hull, three masts, square sails, a flag — built from primitives */
-function makeShip(){
-  const ship = new THREE.Group();
+/* ship: size class sets length and masts (small 1, medium 2, large 3, very large 3 and taller); warships get gun ports */
+const SIZE = {small:{len:.72, masts:1}, medium:{len:.92, masts:2}, large:{len:1.1, masts:3}, 'very large':{len:1.3, masts:3}, null:{len:.9, masts:2}};
+function shipLength(sz){
+  if (sz && sz.lasten) return Math.max(.6, Math.min(1.45, Math.sqrt(sz.lasten / 120)));
+  return SIZE[sz && sz.cls || null].len;
+}
+function makeShip(sz){
+  const ship = new THREE.Group(), body = new THREE.Group(); ship.add(body);
+  const L = shipLength(sz), cls = sz && sz.cls || (sz && sz.lasten ? 'medium' : null);
+  const masts = sz && sz.lasten ? (sz.lasten < 60 ? 1 : sz.lasten < 150 ? 2 : 3) : SIZE[cls].masts;
   const wood = new THREE.MeshLambertMaterial({color:0x6b4426}), dark = new THREE.MeshLambertMaterial({color:0x3e2716});
   const sail = new THREE.MeshLambertMaterial({color:0xf6efdc, side:THREE.DoubleSide});
   const hs = new THREE.Shape([[-1.1,.25],[-1,-.1],[.8,-.1],[1.25,.35],[.95,.42],[-.7,.42],[-1.1,.6]].map(p => new THREE.Vector2(...p)));
   const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(hs, {depth:.5, bevelEnabled:true, bevelSize:.06, bevelThickness:.06, bevelSegments:1}), wood);
-  hull.position.z = -.25; ship.add(hull);
-  const stern = new THREE.Mesh(new THREE.BoxGeometry(.35,.35,.5), dark); stern.position.set(-.95,.72,0); ship.add(stern);
-  [[-.45,1.3],[.15,1.6],[.7,1.15]].forEach(([x,h]) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,h,6), dark); m.position.set(x,.42 + h/2,0); ship.add(m);
+  hull.position.z = -.25; body.add(hull);
+  const stern = new THREE.Mesh(new THREE.BoxGeometry(.35, masts > 1 ? .35 : .2, .5), dark); stern.position.set(-.95, masts > 1 ? .72 : .64, 0); body.add(stern);
+  if (sz && sz.warship) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(1.7,.07,.64), new THREE.MeshLambertMaterial({color:0xb08a2e})); band.position.set(.05,.3,0); body.add(band);
+    const port = new THREE.MeshBasicMaterial({color:0x1c140c});
+    for (let i = 0; i < 6; i++) [-.33, .33].forEach(z => { const g = new THREE.Mesh(new THREE.BoxGeometry(.11,.09,.02), port); g.position.set(-.7 + i*.27, .17, z); body.add(g); });
+  }
+  const spots = masts === 1 ? [[.05, 1.15]] : masts === 2 ? [[-.35, 1.3], [.45, 1.15]] : [[-.45, 1.3], [.15, 1.6], [.7, 1.15]];
+  const tall = cls === 'very large' ? 1.15 : 1;
+  spots.forEach(([x, h0]) => { const h = h0 * tall;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,h,6), dark); m.position.set(x,.42 + h/2,0); body.add(m);
     const sg = new THREE.PlaneGeometry(.62*h/1.3, .5*h/1.3, 4, 1);
     const pos = sg.attributes.position; for (let i = 0; i < pos.count; i++) pos.setZ(i, -0.08 * Math.cos(pos.getX(i) * 2.2));
     sg.computeVertexNormals();
-    [.55, .85].forEach(f => { const s = new THREE.Mesh(sg, sail); s.rotation.y = Math.PI/2; s.position.set(x, .42 + h*f - .1, 0); ship.add(s); });
+    (h > 1.2 ? [.5, .8] : [.62]).forEach(f => { const s = new THREE.Mesh(sg, sail); s.rotation.y = Math.PI/2; s.position.set(x, .42 + h*f - .1, 0); body.add(s); });
   });
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(.3,.18), new THREE.MeshBasicMaterial({color:0xc2452d, side:THREE.DoubleSide}));
-  flag.position.set(.3, 2.08, 0); ship.add(flag);
+  const top = Math.max(...spots.map(s => s[1])) * tall;
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(.3,.18), new THREE.MeshBasicMaterial({color:sz && sz.warship ? 0xc2452d : 0xd97c2b, side:THREE.DoubleSide}));
+  flag.position.set(spots.reduce((a, s) => s[1] >= a[1] ? s : a)[0], .5 + top, 0); body.add(flag);
+  body.scale.set(L, .8 + .2*L, .85 + .15*L);
   const cargo = new THREE.Group(); cargo.name = 'cargo'; ship.add(cargo);
+  ship.userData.deckX = [-.6*L, .6*L];
   return ship;
 }
-function loadCargo(ship, cats){
-  const g = ship.getObjectByName('cargo'); g.clear();
-  const barrel = new THREE.MeshLambertMaterial({color:0x8a5a2b}), crate = new THREE.MeshLambertMaterial({color:0xb58b4c}), sack = new THREE.MeshLambertMaterial({color:0xe9dcc0});
-  cats.slice(0, 3).forEach((c, i) => {
-    let m;
-    if (['wine','tar','fish'].includes(c)) m = new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.24,10), barrel);
-    else if (['grain','salt','colonial'].includes(c)) m = new THREE.Mesh(new THREE.SphereGeometry(.13,8,6), sack);
-    else m = new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.22), crate);
-    m.position.set(-.55 + i*.45, .55, 0); g.add(m);
+/* a single piece of cargo, by category */
+const CM = {barrel:new THREE.MeshLambertMaterial({color:0x8a5a2b}), crate:new THREE.MeshLambertMaterial({color:0xb58b4c}), sack:new THREE.MeshLambertMaterial({color:0xe9dcc0}),
+  gold:new THREE.MeshPhongMaterial({color:0xe0b22e, emissive:0x5a3f00, shininess:90}), silver:new THREE.MeshPhongMaterial({color:0xd5d8dc, emissive:0x2a2a2a, shininess:90}),
+  log:new THREE.MeshLambertMaterial({color:0x9a6b3f}), iron:new THREE.MeshLambertMaterial({color:0x6d7178}), cloth:new THREE.MeshLambertMaterial({color:0xcfc6e0}), arms:new THREE.MeshLambertMaterial({color:0x4a4f44})};
+function piece(cat){
+  let m;
+  if (['wine','tar','fish'].includes(cat)) m = new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.24,10), CM.barrel);
+  else if (['grain','salt','colonial'].includes(cat)) m = new THREE.Mesh(new THREE.SphereGeometry(.13,8,6), CM.sack), m.scale.y = .8;
+  else if (cat === 'gold') m = new THREE.Mesh(new THREE.BoxGeometry(.2,.07,.1), CM.gold);
+  else if (cat === 'money') m = new THREE.Mesh(new THREE.BoxGeometry(.18,.13,.13), CM.gold);
+  else if (cat === 'timber') m = new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.34,8), CM.log), m.rotation.z = Math.PI/2;
+  else if (cat === 'metal') m = new THREE.Mesh(new THREE.BoxGeometry(.24,.07,.09), CM.iron);
+  else if (cat === 'cloth') m = new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.16), CM.cloth);
+  else if (cat === 'weapons') m = new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.12), CM.arms);
+  else m = new THREE.Mesh(new THREE.BoxGeometry(.2,.18,.2), CM.crate);
+  m.userData.cat = cat; return m;
+}
+/* deck shows what is on board: one stack per kind of cargo */
+function setDeck(ship, cats){
+  const g = ship.getObjectByName('cargo'), key = cats.join('|');
+  if (g.userData.key === key) return; g.userData.key = key; g.clear();
+  const [x0, x1] = ship.userData.deckX, n = Math.min(cats.length, 4);
+  cats.slice(0, 4).forEach((c, i) => {
+    const x = n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1);
+    const per = c === 'gold' ? 4 : 2;
+    for (let k = 0; k < per; k++) { const m = piece(c); const h = c === 'gold' ? .07 : .17;
+      m.position.set(x + (k % 2 ? .09 : -.09) * (per > 2 ? 1 : 0), .5 + Math.floor(k / (per > 2 ? 2 : 1)) * h + (per > 2 ? 0 : k * h), per > 2 ? 0 : (k ? .1 : -.1)); g.add(m); }
   });
 }
-const ship = makeShip(); scene.add(ship); ship.visible = false;
+let ship = makeShip(null); scene.add(ship); ship.visible = false;
 
 let route = null; // {pts:[Vector3], cum:[], len, stopsAt:[{u,idx}], group}
 const routeGroup = new THREE.Group(); scene.add(routeGroup);
@@ -320,13 +378,115 @@ function showJourney(j){
     w.position.copy(P(j.incident.lat, j.incident.lon, .4)); routeGroup.add(w);
     addLabel(P(j.incident.lat, j.incident.lon, .4 + 1.2*s), esc(j.incident.wreck ? 'Wreck / loss' : 'Incident') + (j.incident.name ? ' · ' + esc(j.incident.name) : ''), 'wr');
   }
+  scene.remove(ship); ship = makeShip(j.size); scene.add(ship);
   ship.visible = !!route; ship.scale.setScalar(s * 1.1);
-  loadCargo(ship, j.cargo.map(c => c.cat));
+  story = buildStory(j); deckFor(0); closeHold(); transfers.forEach(x => routeGroup.remove(x.m)); transfers = []; toast('');
   fly(new THREE.Vector3((minx+maxx)/2, 0, (minz+maxz)/2 + span*.06), Math.max(1.75 * (maxx - minx) / Math.max(.45, camera.aspect), 1.9 * (maxz - minz), 12) + 4);
-  t = 0; pauseUntil = 0; playing = true; ended = false; setPlay();
+  t = 0; pauseUntil = 0; playing = true; ended = false; setPlay(); startDone = false;
   renderLog(j); markRow(j); renderScrub();
 }
 function addLabel(v, html, cls){ const el = document.createElement('div'); el.className = 'lab ' + cls; el.innerHTML = html; $('#labels').append(el); labels.push({v, el}); }
+
+/* ---------- the story: what is loaded and unloaded where ---------- */
+let story = {events:[], done:new Set()}, transfers = [], startDone = false;
+function catOf(j, name){ const c = j.cargo.find(c => c.name === name); return c ? c.cat : 'goods'; }
+function buildStory(j){
+  const events = (j.events || []).map((e, k) => ({...e, k, d: stopDist(j, e.stop), cats: [...new Set(e.goods.map(g => catOf(j, g)))]}));
+  return {events, done:new Set()};
+}
+/* goods on board at distance tt; events at the current stop count once their animation has finished */
+function onBoard(tt){
+  const hold = new Map();
+  story.events.filter(e => e.d != null && (e.d < tt - 1e-6 || story.done.has(e.k))).sort((a, b) => a.d - b.d || (a.kind === 'unload' ? -1 : 1))
+    .forEach(e => e.goods.forEach(g => e.kind === 'load' ? hold.set(g, catOf(current, g)) : hold.delete(g)));
+  return hold;
+}
+function deckFor(tt){ setDeck(ship, [...new Set(onBoard(tt).values())]); }
+function toast(html){ const el = $('#toast'); if (html) el.innerHTML = html; el.classList.toggle('on', !!html); }
+const goodsText = goods => goods.slice(0, 3).join(', ') + (goods.length > 3 ? ` and ${goods.length - 3} more` : '');
+/* cargo pieces travel between a quay at the port and the deck */
+function playStop(stopIdx, now){
+  const evs = story.events.filter(e => e.stop === stopIdx && !story.done.has(e.k));
+  if (!evs.length || RM) { evs.forEach(e => story.done.add(e.k)); return 0; }
+  const st = current.stops[stopIdx], s = route.s, side = new THREE.Vector3(.9, 0, 1.3).multiplyScalar(s * 1.1);
+  const quay = ship.position.clone().add(side); quay.y = .25;
+  const deck = ship.position.clone(); deck.y = .2 + .6 * s;
+  const dock = new THREE.Mesh(new THREE.BoxGeometry(1.3*s, .14*s, .8*s), new THREE.MeshLambertMaterial({color:0xa58a63}));
+  dock.position.copy(quay).setY(.18); dock.rotation.y = ship.rotation.y; routeGroup.add(dock);
+  let t0 = now, total = 0;
+  evs.forEach(e => {
+    const n = Math.min(8, Math.max(4, e.cats.length * 3));
+    for (let i = 0; i < n; i++) {
+      const m = piece(e.cats[i % e.cats.length]); m.scale.multiplyScalar(s * 1.6); routeGroup.add(m);
+      const [a, b] = e.kind === 'load' ? [quay, deck] : [deck, quay];
+      transfers.push({m, a:a.clone(), b:b.clone(), t0: t0 + i * 260, dur: 700, h: 1.4 * s});
+    }
+    const dur = (n - 1) * 260 + 800;
+    setTimeout(() => { if (story.events.includes(e)) { story.done.add(e.k); deckFor(t); } }, t0 - now + dur);
+    setTimeout(() => { if (story.events.includes(e)) toast(`<b>${e.kind === 'load' ? 'Loading' : 'Unloading'}</b> ${esc(goodsText(e.goods))} · ${esc(st.name)}${e.source === 'assumed' ? ' <span style="color:var(--soft)">(assumed)</span>' : ''}`); }, t0 - now);
+    t0 += dur + 250; total += dur + 250;
+  });
+  transfers.push({m:dock, a:dock.position.clone(), b:dock.position.clone(), t0:now, dur:total + 400, h:0, keep:true});
+  setTimeout(() => toast(''), total + 300);
+  return total + 300;
+}
+function stepTransfers(now){
+  transfers = transfers.filter(x => {
+    const k = (now - x.t0) / x.dur;
+    if (k < 0) { x.m.visible = false; return true; }
+    if (k >= 1) { routeGroup.remove(x.m); return false; }
+    x.m.visible = true;
+    if (!x.keep) { x.m.position.lerpVectors(x.a, x.b, k); x.m.position.y += Math.sin(k * Math.PI) * x.h; x.m.rotation.y = k * 2; }
+    return true;
+  });
+}
+
+/* ---------- click the ship: what is in the hold ---------- */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function shipHit(ev){
+  if (!ship.visible) return false;
+  const r = canvas.getBoundingClientRect(); mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  if (ray.intersectObject(ship, true).length) return true;
+  const p = ship.position.clone().project(camera);   // generous target: anywhere near the ship on screen
+  return Math.hypot((p.x - mouse.x) * r.width / 2, (p.y - mouse.y) * r.height / 2) < 22;
+}
+let downAt = null, holdOpen = false;
+canvas.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+canvas.addEventListener('pointermove', e => canvas.style.cursor = shipHit(e) ? 'pointer' : '');
+canvas.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  if (shipHit(e)) { playing = false; ended = false; setPlay(); openHold(); } else if (holdOpen) closeHold();
+});
+function nextEvent(){
+  const e = story.events.filter(e => e.d != null && !story.done.has(e.k) && e.d >= t - 1e-6).sort((a, b) => a.d - b.d)[0];
+  return e ? `Next: ${e.kind === 'load' ? 'loads' : 'unloads'} ${esc(goodsText(e.goods))} at ${esc(current.stops[e.stop].name)}` : '';
+}
+function sizeLine(sz){
+  if (!sz) return '';
+  if (sz.lasten) return `About ${sz.lasten} lasten (≈${sz.lasten * 2} tonnes) · ${sz.cls} ship`;
+  if (sz.source === 'type') return `${sz.cls[0].toUpperCase() + sz.cls.slice(1)} ship, judged from its type (${esc(sz.type)})`;
+  return 'Size not given in the deed';
+}
+function openHold(){
+  const j = current, hold = onBoard(t), items = [...hold.entries()];
+  $('#hold').innerHTML = `<button class="x" aria-label="Close">×</button><h4>${esc(j.ship || 'Unnamed ship')}</h4>
+    <div class="sub">${sizeLine(j.size)}${j.size && j.size.warship ? ' · armed' : ''}</div>
+    ${items.length ? `<ul>${items.map(([g, c]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c] || ICONS.goods}</svg><span>${esc(g)}</span></li>`).join('')}</ul>`
+      : `<div class="empty">${j.cargo.length ? 'The hold is empty at this point of the voyage.' : 'The deed names no cargo.'}</div>`}
+    ${nextEvent() ? `<div class="next">${nextEvent()}</div>` : ''}`;
+  $('#hold .x').addEventListener('click', closeHold);
+  holdOpen = true; $('#hold').classList.add('on'); $('#hint').style.display = 'none'; placeHold();
+}
+window.__shipScreen = () => { const p = ship.position.clone().project(camera), r = canvas.getBoundingClientRect(); return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; };
+function closeHold(){ holdOpen = false; $('#hold').classList.remove('on'); }
+function placeHold(){
+  if (!holdOpen) return;
+  const el = $('#hold'), p = ship.position.clone().project(camera), W = stage.clientWidth, H = stage.clientHeight;
+  let x = (p.x + 1) / 2 * W + 24, y = (1 - p.y) / 2 * H - el.offsetHeight / 2;
+  if (x + el.offsetWidth > W - 8) x = (p.x + 1) / 2 * W - el.offsetWidth - 24;
+  el.style.left = Math.max(8, x) + 'px'; el.style.top = Math.max(8, Math.min(H - el.offsetHeight - 60, y)) + 'px';
+}
 
 /* camera flight */
 let flight = null;
@@ -351,17 +511,22 @@ function frame(now){
     camera.position.lerpVectors(flight.from, flight.to, e); controls.target.lerpVectors(flight.fromT, flight.toT, e); if (flight.k >= 1) flight = null; }
   if (route) {
     if (RM) t = route.len;
+    else if (playing && !scrubbing && !startDone && t === 0) {
+      startDone = true; const first = current.stops.findIndex(s => !s.alt);
+      pauseUntil = now + 500 + playStop(first, now + 500);
+    }
     else if (playing && !scrubbing && now > pauseUntil) {
       const before = t; t += dt * speedMul * route.len / Math.max(6, Math.min(16, route.len / (2.2*route.s)));
       const hit = route.stops.find(s => s.d > before && s.d <= t);
-      if (hit) { t = hit.d; pauseUntil = now + 700; }
-      if (t >= route.len) { t = route.len; playing = false; ended = true; setPlay(); setTimeout(() => { if (ended) { ended = false; t = 0; playing = true; setPlay(); } }, 2500); }
+      if (hit) { t = hit.d; pauseUntil = now + 700 + playStop(hit.idx, now + 300); }
+      if (t >= route.len) { t = route.len; playing = false; ended = true; setPlay(); setTimeout(() => { if (ended) { ended = false; t = 0; story.done.clear(); startDone = false; playing = true; setPlay(); } }, 2500); }
     }
-    placeShip(Math.min(t, route.len - 1e-6));
+    placeShip(Math.min(t, route.len - 1e-6)); deckFor(t); placeHold();
     if (!scrubbing) $('#scrub').value = Math.round(1000 * t / route.len);
     $('#fill').style.width = (100 * t / route.len).toFixed(2) + '%';
     markProgress(t);
   }
+  stepTransfers(now);
   routeGroup.traverse(o => { if (o.name === 'pulse') { const k = (now / 1200) % 1; o.scale.setScalar(1 + k * 1.2); o.material.opacity = 1 - k; } });
   controls.update();
   renderer.render(scene, camera);
@@ -417,13 +582,15 @@ function renderLog(j){
   let items = '';
   j.stops.forEach((s, i) => {
     const d = s.alt ? '' : stopDist(j, i);
-    items += `<li class="${s.alt ? 'alt' : ''}" data-d="${d ?? ''}"><span class="n"><i>${esc(s._n)}</i>${esc(s.name)}</span><small>${role(s)}${note(s)}</small></li>`;
+    const evs = (j.events || []).filter(e => e.stop === i).map(e => `<span class="ev">${e.kind === 'load' ? 'Loads' : 'Unloads'} ${esc(goodsText(e.goods))} <em>· ${e.source === 'deed' ? 'from the deed' : 'assumed'}</em>${e.quote ? `<q>${esc(e.quote.length > 150 ? e.quote.slice(0, 150) + '…' : e.quote)}</q>` : ''}</span>`).join('');
+    items += `<li class="${s.alt ? 'alt' : ''}" data-d="${d ?? ''}"><span class="n"><i>${esc(s._n)}</i>${esc(s.name)}</span><small>${role(s)}${note(s)}</small>${evs}</li>`;
     if (j.incident && i === incAt) items += incItem();
   });
   if (j.incident && incAt < 0) items += incItem();
   $('#log').innerHTML = `<h2>${esc(j.ship || 'Unnamed ship')}</h2>
     <div class="meta">${[j.skipper && 'Skipper ' + esc(j.skipper), esc(j.date || j.year || ''), j.lasten && esc(j.lasten)].filter(Boolean).join(' · ')}</div>
     <div class="kind">${j.mode === 'planned' ? 'Charter party: the voyage as agreed, not proof it was sailed' : 'Reported voyage'} · ${esc(j.type || 'deed')}</div>
+    <div class="size">${sizeIcon(j.size)}<div><b>${sizeLine(j.size)}</b><small>${j.size && j.size.source === 'lasten' ? 'Capacity as written in the deed' + (j.lasten ? ': “' + esc(j.lasten) + '”' : '') : j.size && j.size.source === 'type' ? 'No capacity in the deed' : 'The deed gives no capacity or ship type'}${j.people ? ` · ${j.people} people named in the deed (parties and witnesses, not the crew)` : ''}</small></div></div>
     <h3>The journey</h3><ol class="tl" id="tl">${items}</ol>
     ${j.cargo.length ? `<h3>Cargo</h3><ul class="cargo">${j.cargo.map(c => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.cat] || ICONS.goods}</svg><span>${esc(c.name)}</span></li>`).join('')}</ul>` : ''}
     <h3>Route in the deed</h3><p class="quote">${esc(j.route_text)}</p>
@@ -431,7 +598,12 @@ function renderLog(j){
     ${j.page_id != null && parent !== window ? `<button class="open" id="openDeed">Open deed ${esc(j.inv)}/${esc(j.deed)} in the viewer</button>` : ''}
     <div class="ref">Inventory ${esc(j.inv)}, deed ${esc(j.deed)}${j.scan ? ', scan ' + esc(j.scan) : ''}. Route, cargo and incident are AI readings of the deed; ports are placed from a historic gazetteer.</div>`;
   const od = $('#openDeed'); if (od) od.addEventListener('click', () => parent.postMessage({type:'mh-open-deed', page_id:j.page_id, deed:j.deed, inv:j.inv}, location.origin));
-  document.querySelectorAll('#tl li').forEach(li => li.addEventListener('click', () => { if (li.dataset.d !== '' && route) { t = +li.dataset.d; playing = false; ended = false; setPlay(); } }));
+  document.querySelectorAll('#tl li').forEach(li => li.addEventListener('click', () => { if (li.dataset.d !== '' && route) { jumpTo(+li.dataset.d); playing = false; ended = false; setPlay(); } }));
+}
+function sizeIcon(sz){   // four hull silhouettes, the ship's class filled in
+  const order = ['small', 'medium', 'large', 'very large'], at = sz ? order.indexOf(sz.cls) : -1;
+  return `<svg width="58" height="22" viewBox="0 0 58 22" aria-hidden="true">${order.map((c, i) => { const w = 7 + i * 2.6, x = 2 + i * 14 - (i ? i * .6 : 0);
+    return `<path d="M${x} ${16 - i} h${w} l-2 ${4 + i * .3} h${-w + 4}z M${x + w / 2} ${15 - i} v${-6 - i * 2}" fill="${i === at ? '#111827' : 'none'}" stroke="${i === at ? '#111827' : '#9ca3af'}" stroke-width="1.3"/>`; }).join('')}</svg>`;
 }
 function renderScrub(){
   const j = current, box = $('#dots');
@@ -449,11 +621,12 @@ function markProgress(tt){
 $('#rows').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) showJourney(DATA.journeys.find(j => j.id === b.dataset.id)); });
 $('#q').addEventListener('input', renderList);
 document.querySelectorAll('.tab').forEach(c => c.addEventListener('click', () => { filter = c.dataset.f; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-pressed', x === c)); renderList(); }));
-$('#play').addEventListener('click', () => { ended = false; playing = !playing; if (playing && route && t >= route.len) t = 0; setPlay(); });
+$('#play').addEventListener('click', () => { ended = false; playing = !playing; if (playing && route && t >= route.len) jumpTo(0); if (playing) closeHold(); setPlay(); });
 $('#speed').addEventListener('change', e => speedMul = +e.target.value);
 $('#overview').addEventListener('click', () => fly(new THREE.Vector3(8, 0, -60), 100));
 const scrub = $('#scrub');
-scrub.addEventListener('input', () => { if (!route) return; scrubbing = true; playing = false; ended = false; setPlay(); t = route.len * scrub.value / 1000; });
+function jumpTo(d){ t = d; story.done.clear(); startDone = d > 0; transfers.forEach(x => routeGroup.remove(x.m)); transfers = []; toast(''); pauseUntil = 0; }
+scrub.addEventListener('input', () => { if (!route) return; scrubbing = true; playing = false; ended = false; setPlay(); jumpTo(route.len * scrub.value / 1000); });
 ['change', 'pointerup', 'blur'].forEach(ev => scrub.addEventListener(ev, () => scrubbing = false));
 addEventListener('keydown', e => { if (e.target.matches('input,select')) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const i = list.findIndex(j => current && j.id === current.id); const n = list[Math.max(0, Math.min(list.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) { e.preventDefault(); showJourney(n); } }
@@ -476,7 +649,10 @@ addEventListener('keydown', e => { if (e.target.matches('input,select')) return;
   camera.position.set(8, 70, 10); controls.target.set(8, 0, -60);
   renderList();
   const clean = j => j.ship && j.stops.every(x => !x.approx);
-  const start = DATA.journeys.find(j => clean(j) && j.incident && j.incident.wreck && j.incident.lat != null && j.stops.length >= 3 && j.cargo.length)
+  const told = j => (j.events || []).filter(e => e.source === 'deed');
+  const start = DATA.journeys.find(j => clean(j) && j.size && j.size.lasten && told(j).some(e => e.kind === 'load') && told(j).some(e => e.kind === 'unload')
+      && new Set((j.events || []).map(e => e.stop)).size >= 2 && j.cargo.some(c => c.cat !== 'goods'))
+    || DATA.journeys.find(j => clean(j) && j.incident && j.incident.wreck && j.incident.lat != null && j.stops.length >= 3 && j.cargo.length)
     || DATA.journeys.find(j => clean(j) && j.mode === 'planned' && j.stops.filter(x => !x.alt).length >= 4)
     || DATA.journeys[0];
   showJourney(start);
