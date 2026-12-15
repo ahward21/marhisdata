@@ -8,7 +8,7 @@ import re, sqlite3, unicodedata
 from pathlib import Path
 from .gazetteer import PLACES, STOP_CONTEXT
 from . import routing
-from .story import ship_size, cargo_events
+from .story import ship_size, cargo_events, incident_kind, LOSS_KINDS
 
 
 _COMBINING = re.compile(r'[\u0300-\u036f\u1ab0-\u1aff\u20d0-\u20ff]')
@@ -145,7 +145,7 @@ def build(db, notary_no, notary_name):
     if 'deed_ai_analysis' not in tables:
         return {'notary': notary_no, 'notary_name': notary_name, 'journeys': [], 'segs': [],
                 'stats': {'deeds': 0, 'with_route': 0, 'mapped': 0, 'unmapped_route': 0},
-                'note': 'This project has no AI deed analysis yet, so there are no routes to draw.'}
+                'note': 'This project has no AI deed analysis yet, so there are no routes to draw.', 'routes': []}
 
     acols = {r[1] for r in q("PRAGMA table_info(deed_ai_analysis)")}
     opt = lambda c: c if c in acols else "NULL"
@@ -168,10 +168,11 @@ def build(db, notary_no, notary_name):
             stats['with_route'] += 1
         stops = route_stops(route) if route else []
         incident = None
-        if is_wreck or has_inc:
+        kind = incident_kind(inc, is_wreck) if (is_wreck or has_inc) else None
+        if kind:
             loc = route_stops(incloc or '') or route_stops(inc)
             p = loc[0] if loc else None
-            incident = {'text': inc[:300], 'place_text': (incloc or '').strip()[:80], 'wreck': is_wreck,
+            incident = {'text': inc[:300], 'place_text': (incloc or '').strip()[:80], 'wreck': kind in LOSS_KINDS, 'kind': kind,
                         'lat': p['lat'] if p else None, 'lon': p['lon'] if p else None,
                         'name': p['name'] if p else None, 'approx': p['approx'] if p else True}
         real = [s for s in stops if s['kind'] != 'home'] if stops else []
@@ -219,4 +220,33 @@ def build(db, notary_no, notary_name):
                 legs.append({'seg': seg(last, pt), 'to': i})
             last = pt
         j['legs'], j['alt_legs'] = legs, alts
-    return {'notary': notary_no, 'notary_name': notary_name, 'stats': stats, 'journeys': journeys, 'segs': segs}
+    return {'notary': notary_no, 'notary_name': notary_name, 'stats': stats, 'journeys': journeys, 'segs': segs,
+            'routes': group_routes(journeys)}
+
+
+def group_routes(journeys):
+    """Voyages that follow the same ports in the same order, most common first."""
+    from collections import Counter, defaultdict
+    groups = defaultdict(list)
+    for j in journeys:
+        main = [s for s in j['stops'] if not s['alt']]
+        names = []
+        for s in main:
+            n = 'Amsterdam' if s['kind'] == 'home' else s['name']
+            if not names or names[-1] != n:
+                names.append(n)
+        if len(names) >= 2 and j['legs']:
+            groups[' → '.join(names)].append(j)
+    out = []
+    for label, js in groups.items():
+        years = sorted(int(j['year']) for j in js if str(j.get('year') or '').isdigit())
+        cats = Counter(c['cat'] for j in js for c in j['cargo'])
+        kinds = Counter(j['incident']['kind'] for j in js if j['incident'])
+        lasten = [j['size']['lasten'] for j in js if j.get('size') and j['size'].get('lasten')]
+        segs = Counter(l['seg'] for j in js for l in j['legs'])
+        out.append({'label': label, 'count': len(js), 'ids': [j['id'] for j in js],
+                    'years': years, 'cats': cats.most_common(6), 'kinds': kinds.most_common(),
+                    'lasten_avg': round(sum(lasten) / len(lasten)) if lasten else None, 'sized': len(lasten),
+                    'planned': sum(j['mode'] == 'planned' for j in js), 'segs': segs.most_common()})
+    out.sort(key=lambda r: (-r['count'], r['label']))
+    return out

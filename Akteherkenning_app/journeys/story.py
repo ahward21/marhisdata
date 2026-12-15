@@ -209,3 +209,35 @@ def cargo_events(text, stops, cargo, find_places):
 
 
 UNNAMED = 'unknown goods'
+
+
+# ---------- what kind of incident ----------
+# Many deeds only repeat standard risk clauses ("no specific incident; provisions about damage by the enemy,
+# fire, weather..."). Those are not events and are dropped. The rest get one kind, most severe first.
+BOILERPLATE = re.compile(r'^\s*(\[\]|geen\b|bepaling|mogelijk|mogelijkheid|indien|voorwaardelijk|alle perikelen|niet van toepassing)|'
+                         r'geen (specifiek|concreet)\w* (scheeps)?incident', re.I)
+INCIDENT_KINDS = [  # (kind, pattern) in order of severity
+    ('sunk', r'gezonken|zonk\b|zinken|ondergegaan|vergaan\b(?! of)|moest(en)? verlaten|schip (moest|moesten) .*verlaten|lek\b.*verlaten'),
+    ('lost', r'verongelukt|schipbreuk|reddeloos|wrak\b|gebleven\b|bleef op de kust|verloren gegaan'),
+    ('captured', r'genomen (door|en opgebracht)|door .{0,40}genomen|(is|werd|zijn|worden) .{0,40}genomen\b(?! te)|gekaapt|veroverd|opgebracht'),
+    ('battle', r'gevecht|zeeslag|beschiet|beschoten|kanonschoten|schoten (met|door) |grof kanon|vervolgd door'),
+    ('aground', r'aan de grond|gestrand|op de kust|droogte'),
+    ('collision', r'aanvaring|stootte|aangevaren|voer .* tegen'),
+    ('death', r'overleden|overlijden|omgekomen|gedood|verdronken'),
+    ('cargo', r'lading|nat\b|vochtig|bedorven|heet geworden|uitgelopen|te diep geladen'),
+    ('seized', r'arrest|beslag'),
+    ('delay', r'bleef .* liggen|blijft .* liggen|vertraagd|niet uitvaren|niet vertrekken|ongereed|in plaats van|zonder medeweten|niet binnen'),
+]
+LOSS_KINDS = {'sunk', 'lost', 'captured'}
+
+
+def incident_kind(text, wreck_flag):
+    """'sunk', 'lost', 'captured', 'battle', 'aground', 'collision', 'death', 'cargo', 'seized', 'delay', 'other', or None."""
+    t = (text or '').strip()
+    if not t or BOILERPLATE.search(t):
+        return 'lost' if wreck_flag and not t else None
+    f = fold(t)
+    for kind, pat in INCIDENT_KINDS:
+        if re.search(pat, f):
+            return kind
+    return 'lost' if wreck_flag else 'other'
