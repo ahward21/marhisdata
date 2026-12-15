@@ -167,6 +167,12 @@ button,input,select{font:inherit;color:inherit}
 .ev{display:block;font-size:12px;margin-top:3px;color:var(--ink)}
 .ev em{font-style:normal;color:var(--soft)}
 .ev q{display:block;color:var(--mute);quotes:none;margin-top:1px}
+.boat{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:3px 10px 3px 6px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--mute);cursor:default;outline:none}
+.boat:hover,.boat:focus{border-color:#cbd2d9;color:var(--ink)}
+.boat .tip{position:absolute;left:0;top:calc(100% + 6px);width:270px;background:#fff;border-radius:8px;box-shadow:0 6px 20px #0002,0 0 0 1px #0000000d;padding:11px 13px;display:none;flex-direction:column;gap:5px;z-index:5;font-size:12px;color:var(--mute);line-height:1.45}
+.boat .tip b{color:var(--ink);font-size:13px;font-weight:600}
+.boat .tip .scale{margin:2px 0}
+.boat:hover .tip,.boat:focus .tip{display:flex}
 .size{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;background:var(--sel);border-radius:8px}
 .size svg{flex:none}
 .size b{font-weight:600}.size small{display:block;color:var(--mute);font-size:12px}
@@ -221,10 +227,10 @@ const I18N = {
   loads:'Loads', unloads:'Unloads', fromdeed:'from the deed', assumed:'assumed', more:n=>` and ${n} more`,
   loadedhere:'Loaded here', unloadedhere:'Unloaded here', assumedwhere:'assumed, the deed does not say where',
   empty:'The hold is empty at this point of the voyage.', nocargo:'The deed names no cargo.', next:(k,g,p)=>`Next: ${k === 'load' ? 'loads' : 'unloads'} ${g} at ${p}`, armed:'armed',
-  sizeL:(n,c)=>`About ${n} lasten (≈${n*2} tonnes) · ${c} ship`, sizeT:(c,t)=>`${c} ship, judged from its type (${t})`, sizeN:'Size not given in the deed',
+  sizeL:(n,c)=>`About ${n} lasts (≈${n*2} tonnes) · ${c} ship`, sizeT:(c,t)=>`${c} ship, judged from its type (${t})`, sizeN:'Size not given in the deed',
   sizeFrom:'Capacity as written in the deed', sizeNoCap:'No capacity in the deed', sizeNone:'The deed gives no capacity or ship type',
   people:n=>`${n} people named in the deed (parties and witnesses, not the crew)`, cls:{small:'small', medium:'medium', large:'large', 'very large':'very large'},
-  unknown:'unknown goods', close:'Close', hold:"Ship's hold", lang:'NL', langTitle:'Nederlands'},
+  unknown:'Unknown cargo', aiNote:'Deed text translated from Dutch by AI.', aiWait:'Translating…', aiNone:'Deed text is shown in Dutch (no AI key set for translation).', close:'Close', hold:"Ship's hold", lang:'NL', langTitle:'Nederlands'},
  nl:{title:'Visuele reis', notary:'Notaris', voyages:n=>`${n} reizen`, deeds:'akten', wrecks:'wrakken', search:'Zoek schip, schipper, haven, lading',
   all:'Alle', charters:'Bevrachtingen', reported:'Gemeld', incidents:'Incidenten', first400:'Eerste 400 getoond. Zoek om te verfijnen.',
   unnamed:'Naamloos schip', wreck:'wrak', incident:'incident', whole:'Hele kaart', planned:'Gepland (bevrachting)', wreckloss:'Wrak of verlies',
@@ -240,11 +246,14 @@ const I18N = {
   sizeL:(n,c)=>`Ongeveer ${n} lasten (≈${n*2} ton) · ${c} schip`, sizeT:(c,t)=>`${c} schip, geschat op het scheepstype (${t})`, sizeN:'Grootte niet vermeld in de akte',
   sizeFrom:'Laadvermogen zoals in de akte', sizeNoCap:'Geen laadvermogen in de akte', sizeNone:'De akte noemt geen laadvermogen of scheepstype',
   people:n=>`${n} personen genoemd in de akte (partijen en getuigen, niet de bemanning)`, cls:{small:'klein', medium:'middelgroot', large:'groot', 'very large':'zeer groot'},
-  unknown:'onbekende goederen', close:'Sluiten', hold:'Scheepsruim', lang:'EN', langTitle:'English'}
+  unknown:'Onbekende lading', aiNote:'', aiWait:'', aiNone:'', close:'Sluiten', hold:'Scheepsruim', lang:'EN', langTitle:'English'}
 };
 let LANG = (() => { try { return localStorage.getItem('akte_app_lang') === 'en' ? 'en' : 'nl'; } catch (e) { return 'nl'; } })();
 const T = (k, ...a) => { const v = (I18N[LANG][k] ?? I18N.en[k]); return typeof v === 'function' ? v(...a) : v; };
-const goodName = g => g === 'unknown goods' ? T('unknown') : g;
+const UNKNOWN = new Set(['unknown goods', 'goods not named in the deed']);
+const TR = new Map();                       // Dutch text -> English, filled by /api/journey/translate
+const tr = x => (LANG === 'en' && x && TR.get(x.trim())) || x;
+const goodName = g => UNKNOWN.has(g) ? T('unknown') : tr(g);
 const CAT_NAME = {grain:'grain',wine:'wine & drink',salt:'salt',tar:'tar & pitch',timber:'timber',weapons:'arms & munitions',fish:'fish & whale oil',cloth:'cloth & rope',metal:'metal',gold:'gold & silver',money:'money',colonial:'colonial goods',goods:'goods'};
 
 let DATA, list = [], filter = 'all', current = null, scrubbing = false;
@@ -446,7 +455,7 @@ function showJourney(j){
   view = {target:new THREE.Vector3((minx+maxx)/2, 0, (minz+maxz)/2 + span*.06), d:Math.max(1.75 * (maxx - minx) / Math.max(.45, camera.aspect), 1.9 * (maxz - minz), 12) + 4};
   fly(view.target, view.d); if (false) fly(new THREE.Vector3((minx+maxx)/2, 0, (minz+maxz)/2 + span*.06), Math.max(1.75 * (maxx - minx) / Math.max(.45, camera.aspect), 1.9 * (maxz - minz), 12) + 4);
   t = 0; pauseUntil = 0; playing = true; ended = false; setPlay(); startDone = false;
-  renderLog(j); markRow(j); renderScrub();
+  renderLog(j); markRow(j); renderScrub(); translateFor(j);
 }
 function addLabel(v, html, cls){ const el = document.createElement('div'); el.className = 'lab ' + cls; el.innerHTML = html; $('#labels').append(el); labels.push({v, el}); }
 
@@ -489,7 +498,7 @@ function showStory(st, evs){
   const q = evs.find(e => e.quote);
   el.innerHTML = `<div class="where">${esc(current.year || current.date || '')} · ${esc(current.ship || T('unnamed'))}</div><h4>${esc(st.name)}</h4>
     ${evs.map(e => `<div class="where" style="margin:6px 0 4px">${verb(e)}${e.source === 'assumed' ? '<span class="tag">' + T('assumedwhere') + '</span>' : ''}</div><div class="acts">${line(e)}</div>`).join('')}
-    ${q ? `<q>${esc(q.quote.replace(/^…\S*\s+|…$/g, '').trim().slice(0, 170))}…</q>` : ''}`;
+    ${q ? `<q>${esc(tr(q.quote).replace(/^…\S*\s+|…$/g, '').trim().slice(0, 170))}…</q>` : ''}`;
   el.classList.add('on');
 }
 function playStop(stopIdx, now){
@@ -500,10 +509,10 @@ function playStop(stopIdx, now){
   const live = () => my_id === scene_id;
   const later = (ms, f) => setTimeout(() => { if (live()) f(); }, ms);
   // 1. move in on the port
-  const port = ship.position.clone(); port.y = 0;
+  const port = P(st.lat, st.lon, 0);
   fly(port, 26 * s);
   const side = new THREE.Vector3(2.4, 0, 2.2).multiplyScalar(s);
-  const quay = ship.position.clone().add(side); quay.y = .25;
+  const quay = port.clone().add(side); quay.y = .25;
   const dock = new THREE.Mesh(new THREE.BoxGeometry(1.4*s, .14*s, .9*s), new THREE.MeshLambertMaterial({color:0xa58a63}));
   dock.position.copy(quay).setY(.18); routeGroup.add(dock);
   let at = 900;
@@ -631,7 +640,7 @@ function frame(now){
   if (route) {
     if (RM) t = route.len;
     else if (playing && !scrubbing && !startDone && t === 0) {
-      startDone = true; const first = current.stops.findIndex(s => !s.alt);
+      startDone = true; const first = current.stops.findIndex(s => !s.alt); placeShip(0);
       pauseUntil = now + 500 + playStop(first, now + 500);
     }
     else if (playing && !scrubbing && now > pauseUntil) {
@@ -701,23 +710,40 @@ function renderLog(j){
   let items = '';
   j.stops.forEach((s, i) => {
     const d = s.alt ? '' : stopDist(j, i);
-    const evs = (j.events || []).filter(e => e.stop === i).map(e => `<span class="ev">${e.kind === 'load' ? T('loads') : T('unloads')} ${esc(goodsText(e.goods))} <em>· ${e.source === 'deed' ? T('fromdeed') : T('assumed')}</em>${e.quote ? `<q>${esc(e.quote.length > 150 ? e.quote.slice(0, 150) + '…' : e.quote)}</q>` : ''}</span>`).join('');
+    const evs = (j.events || []).filter(e => e.stop === i).map(e => `<span class="ev">${e.kind === 'load' ? T('loads') : T('unloads')} ${esc(goodsText(e.goods))} <em>· ${e.source === 'deed' ? T('fromdeed') : T('assumed')}</em>${e.quote ? `<q>${esc(clip(tr(e.quote), 150))}</q>` : ''}</span>`).join('');
     items += `<li class="${s.alt ? 'alt' : ''}" data-d="${d ?? ''}"><span class="n"><i>${esc(s._n)}</i>${esc(s.name)}</span><small>${role(s)}${note(s)}</small>${evs}</li>`;
     if (j.incident && i === incAt) items += incItem();
   });
   if (j.incident && incAt < 0) items += incItem();
   $('#log').innerHTML = `<h2>${esc(j.ship || T('unnamed'))}</h2>
     <div class="meta">${[j.skipper && T('skipper') + ' ' + esc(j.skipper), esc(j.date || j.year || ''), j.lasten && esc(j.lasten)].filter(Boolean).join(' · ')}</div>
-    <div class="kind">${j.mode === 'planned' ? T('charter') : T('repvoy')} · ${esc(j.type || T('deed'))}</div>
-    <div class="size">${sizeIcon(j.size)}<div><b>${sizeLine(j.size)}</b><small>${j.size && j.size.source === 'lasten' ? T('sizeFrom') + (j.lasten ? ': “' + esc(j.lasten) + '”' : '') : j.size && j.size.source === 'type' ? T('sizeNoCap') : T('sizeNone')}${j.people ? ' · ' + T('people', j.people) : ''}</small></div></div>
+    <div class="kind">${j.mode === 'planned' ? T('charter') : T('repvoy')} · ${esc(tr(j.type) || T('deed'))}</div>
+    <div class="boat" tabindex="0" aria-describedby="boatTip">${boatIcon(j.size)}<span>${shortSize(j.size)}</span>
+      <div class="tip" id="boatTip" role="tooltip"><b>${sizeLine(j.size)}${j.size && j.size.warship ? ' · ' + T('armed') : ''}</b>
+        <span>${j.size && j.size.source === 'lasten' ? T('sizeFrom') + (j.lasten ? ': “' + esc(j.lasten) + '”' : '') : j.size && j.size.source === 'type' ? T('sizeNoCap') : T('sizeNone')}</span>
+        <span class="scale">${sizeIcon(j.size)}</span>
+        ${j.people ? `<span>${T('people', j.people)}</span>` : ''}</div></div>
     <h3>${T('journey')}</h3><ol class="tl" id="tl">${items}</ol>
     ${j.cargo.length ? `<h3>${T('cargo')}</h3><ul class="cargo">${j.cargo.map(c => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.cat] || ICONS.goods}</svg><span>${esc(goodName(c.name))}</span></li>`).join('')}</ul>` : ''}
-    <h3>${T('route')}</h3><p class="quote">${esc(j.route_text)}</p>
-    ${j.summary ? `<h3>${T('summary')}</h3><p class="quote">${esc(j.summary)}</p>` : ''}
+    <h3>${T('route')}</h3><p class="quote">${esc(tr(j.route_text))}</p>
+    ${j.summary ? `<h3>${T('summary')}</h3><p class="quote">${esc(tr(j.summary))}</p>` : ''}
+    ${LANG === 'en' ? `<div class="ref" id="aiNote">${TRstate[j.id] === 'done' ? T('aiNote') : TRstate[j.id] === 'none' ? T('aiNone') : T('aiWait')}</div>` : ''}
     ${j.page_id != null && parent !== window ? `<button class="open" id="openDeed">${esc(T('open', j.inv, j.deed))}</button>` : ''}
     <div class="ref">${esc(T('ref', j.inv, j.deed, j.scan))}</div>`;
   const od = $('#openDeed'); if (od) od.addEventListener('click', () => parent.postMessage({type:'mh-open-deed', page_id:j.page_id, deed:j.deed, inv:j.inv}, location.origin));
   document.querySelectorAll('#tl li').forEach(li => li.addEventListener('click', () => { if (li.dataset.d !== '' && route) { jumpTo(+li.dataset.d); playing = false; ended = false; setPlay(); } }));
+}
+const clip = (x, n) => x && x.length > n ? x.slice(0, n) + '…' : x;
+function boatIcon(sz){   // one ship silhouette, drawn bigger for bigger ships
+  const k = {small:.62, medium:.78, large:.9, 'very large':1}[sz && sz.cls] || .7;
+  return `<svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><g transform="translate(13 21) scale(${k}) translate(-13 -21)">
+    <path d="M3 15h20l-3 5H6z" fill="#3b2a1a"/><path d="M12 3v12M12 3l-7 9h7zM13 5l6 8h-6z" fill="#f6efdc" stroke="#3b2a1a" stroke-width="1.1" stroke-linejoin="round"/>
+    ${sz && sz.warship ? '<circle cx="9" cy="17" r=".9" fill="#f6efdc"/><circle cx="13" cy="17" r=".9" fill="#f6efdc"/><circle cx="17" cy="17" r=".9" fill="#f6efdc"/>' : ''}</g></svg>`;
+}
+function shortSize(sz){
+  if (!sz || !sz.cls) return '?';
+  const c = T('cls')[sz.cls] || sz.cls;
+  return sz.lasten ? `${c} · ${sz.lasten} ${LANG === 'en' ? 'lasts' : 'lasten'}` : c;
 }
 function sizeIcon(sz){   // four hull silhouettes, the ship's class filled in
   const order = ['small', 'medium', 'large', 'very large'], at = sz ? order.indexOf(sz.cls) : -1;
@@ -749,11 +775,24 @@ function renderChrome(){
   $('.legend').innerHTML = `<span><i class="k"></i>${T('planned')}</span><span><i class="k solid"></i>${T('reported')}</span><span><b class="x">✕</b>${T('wreckloss')}</span>`;
   $('#langBtn').textContent = T('lang'); $('#langBtn').title = T('langTitle');
 }
+const TRstate = {};
+async function translateFor(j){
+  if (LANG !== 'en' || !j || TRstate[j.id]) return;
+  TRstate[j.id] = 'busy';
+  const texts = [j.summary, j.route_text, j.type, ...(j.events || []).map(e => e.quote), ...j.cargo.map(c => c.name)].filter(x => x && !UNKNOWN.has(x) && !TR.has(x.trim()));
+  try {
+    const r = await fetch('/api/journey/translate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({texts})});
+    const z = await r.json();
+    Object.entries(z.translations || {}).forEach(([k, v]) => TR.set(k, v));
+    TRstate[j.id] = z.ai === false && z.untranslated ? 'none' : 'done';
+  } catch (e) { TRstate[j.id] = 'none'; }
+  if (current === j && LANG === 'en') { const keep = t; renderLog(j); markRow(j); if (holdOpen) openHold(); if (lastStory) showStory(...lastStory); t = keep; }
+}
 function setLang(l){
   LANG = l === 'en' ? 'en' : 'nl';
   try { localStorage.setItem('akte_app_lang', LANG); } catch (e) {}
   renderChrome();
-  if (DATA && DATA.journeys.length) { renderList(); if (current) { const keep = t; renderLog(current); markRow(current); if (holdOpen) openHold(); if (lastStory) showStory(...lastStory); t = keep; } }
+  if (DATA && DATA.journeys.length) { renderList(); if (current) { const keep = t; renderLog(current); markRow(current); if (holdOpen) openHold(); if (lastStory) showStory(...lastStory); t = keep; translateFor(current); } }
 }
 $('#langBtn').addEventListener('click', () => setLang(LANG === 'en' ? 'nl' : 'en'));
 addEventListener('storage', e => { if (e.key === 'akte_app_lang') setLang(e.newValue); });   // the viewer's NL/EN button
