@@ -806,6 +806,79 @@ def _rare_variant_match(a, b):
     )
 
 
+# ---------------------------------------------------------------------------
+# Place names: same place written differently
+# ---------------------------------------------------------------------------
+# Places get no rare-variant rule (short place names one letter apart are often different places:
+# Muiden / Huijden), so a one-off misreading of a very common place could never reach 80%.
+# Two narrow rules close that gap:
+#  1. FORMAT: identical once punctuation, filler words and a house number after a street are ignored:
+#     'Calais in Frankrijk' ~ 'Calais, Frankrijk', 'Haarlemmerstraat 128' ~ 'Haarlemmerstraat'.
+#  2. MISREADING: a 1-2x spelling at most one writing error from a place seen >= 40x (and 40x as often),
+#     same first letter, same kind of place (straat/gracht/poort ...), not an ordinary Dutch word, and the
+#     only frequent place it is that close to: 'Lübke' ~ 'Lübeck', 'Aernhem' ~ 'Arnhem'.
+#     'Brechen' is as close to Bremen as to Bergen, so it stays in review.
+PLACE_FILLER = frozenset({"in", "bij", "op", "aan", "te", "ter", "de", "het", "den", "der", "van", "tot", "nabij",
+                          "omtrent", "genaamd", "gelegen", "no", "nr"})
+PLACE_KIND = re.compile(r"(straat|steeg|gracht|kade|kaai|dijk|weg|plein|markt|poort|brug|sluis|haven|eilanden|eiland|"
+                        r"rivier|zee|land|burg|dam|veld|kerk|huis|hof|noord|zuid|oost|west)$")
+PLACE_GENERIC = frozenset({"noorden", "oosten", "westen", "zuiden", "oost", "west", "noord", "zuid", "ooste", "verhuizen",
+                           "kolen", "gouden", "huisnummer", "nummer", "alhier", "hier", "stad", "dorp"})
+PLACE_RARE_MAX, PLACE_FREQ_MIN, PLACE_RATIO = 2, 40, 40
+_FREQUENT_PLACES = []        # (letters, raw name) of places seen >= PLACE_FREQ_MIN times, set by run_entity_resolution
+_PLACE_CLOSE_CACHE = {}
+
+
+def _place_format(folded):
+    toks = folded.split()
+    if len(toks) >= 2 and re.fullmatch(r"[\d\-/ab]+", toks[-1] or "") and re.search(r"[a-z]{3,}", " ".join(toks[:-1])):
+        toks = toks[:-1]                      # a house number after a street
+    toks = [t for t in toks if t not in PLACE_FILLER and not re.fullmatch(r"[\d\-/]+", t)]
+    return " ".join(toks)
+
+
+def _place_kind(letters):
+    m = PLACE_KIND.search(letters)
+    return {"kaai": "kade", "eilanden": "eiland"}.get(m.group(1), m.group(1)) if m else ""
+
+
+def _close_frequent_places(letters):
+    if letters not in _PLACE_CLOSE_CACHE:
+        _PLACE_CLOSE_CACHE[letters] = [raw for f, raw in _FREQUENT_PLACES
+                                       if f != letters and f[:1] == letters[:1] and abs(len(f) - len(letters)) <= 2
+                                       and writing_error_cost(letters, f, 1.0) is not None]
+    return _PLACE_CLOSE_CACHE[letters]
+
+
+def _place_variant_match(a, b):
+    """Explanation string when two place names are the same place written differently (or None)."""
+    if a.entity_type != "Location":
+        return None
+    fa, fb = _place_format(a.norm["folded"]), _place_format(b.norm["folded"])
+    words = [t for t in fa.split() if t not in PLACE_GENERIC]
+    if fa and fa == fb and words and _letter_count(fa) >= 4:
+        return f"SAME PLACE: '{a.raw_name}' and '{b.raw_name}' differ only in punctuation, filler words or a house number"
+    rare, freq = (a, b) if a.mentions <= b.mentions else (b, a)
+    if rare.mentions > PLACE_RARE_MAX or freq.mentions < PLACE_FREQ_MIN or freq.mentions < PLACE_RATIO * rare.mentions:
+        return None
+    sr = re.sub(r"[^a-z]", "", _place_format(rare.norm["folded"]))
+    sf = re.sub(r"[^a-z]", "", _place_format(freq.norm["folded"]))
+    if min(len(sr), len(sf)) < 5 or sr[0] != sf[0] or _place_kind(sr) != _place_kind(sf):
+        return None
+    if sr in PLACE_GENERIC or sf in PLACE_GENERIC or rare.norm["folded"] in PLACE_GENERIC:
+        return None
+    if sr.startswith(sf) and re.search(r"(er|ers|sche|se|s)$", sr):      # 'Schotlander', 'Oostendse': a person or adjective
+        return None
+    res = writing_error_cost(sr, sf, 1.0)
+    if res is None:
+        return None
+    others = [x for x in _close_frequent_places(sr) if x != freq.raw_name]
+    if others:
+        return None
+    return (f"PLACE MISREADING: '{rare.raw_name}' ({rare.mentions}x) is a {res[0]:g}-cost misreading of "
+            f"'{freq.raw_name}' ({freq.mentions}x)" + (f" ({'; '.join(res[1])})" if res[1] else ""))
+
+
 def _house_review_reason(house, etype):
     """Why a fired house rule must still go to human review instead of auto-merging (or None)."""
     for nm in house.get("abbrev_names", []):
@@ -1393,6 +1466,7 @@ def score_candidate_pair(a: EntityProfile, b: EntityProfile):
     house = house_merge_rule(a, b)
     # Rare misreading of a very frequent name (Vincentio Swanenburg 1x ~ Vincent Swanenburgh 4728x)
     rare_variant = None if house else _rare_variant_match(a, b)
+    place_variant = None if (house or rare_variant) else _place_variant_match(a, b)
 
     # --- Distinct-Head / Bare-Initial Guards (applied cleanly on fuzzy paths) ---
     is_bare_initial_mismatch = False
@@ -1633,6 +1707,15 @@ def score_candidate_pair(a: EntityProfile, b: EntityProfile):
     ):
         rules_fired = ["rare_variant_of_frequent_name"] + rules_fired
         evidence.insert(0, rare_variant)
+        if total_score < 80:
+            rule_bonus += 80 - total_score
+            total_score = 80
+        tier, status = "auto_confirmed", "auto_merged"
+
+    # --- Place Gate: the same place written differently ---
+    elif place_variant and not has_conflict:
+        rules_fired = ["same_place_variant"] + rules_fired
+        evidence.insert(0, place_variant)
         if total_score < 80:
             rule_bonus += 80 - total_score
             total_score = 80
@@ -1950,11 +2033,20 @@ def rebuild_aliases(conn: sqlite3.Connection):
     return cluster_counts
 
 
+def _set_frequent_places(profiles):
+    locs = profiles.get("Location", {}) if isinstance(profiles, dict) else {}
+    vals = locs.values() if isinstance(locs, dict) else locs
+    _FREQUENT_PLACES[:] = [(re.sub(r"[^a-z]", "", _place_format(p.norm["folded"])), p.raw_name)
+                           for p in vals if getattr(p, "entity_type", "") == "Location" and p.mentions >= PLACE_FREQ_MIN]
+    _PLACE_CLOSE_CACHE.clear()
+
+
 def run_entity_resolution(base_dir: Path = BASE_DIR):
     t0 = time.time()
     base = Path(base_dir)
     print(f"=== Probabilistic Name Matching & Graph Triangulation ({base}) ===")
     profiles, deed_info, cmd_pairs = extract_entity_profiles(base)
+    _set_frequent_places(profiles)
     print(
         "  Extracted clean entity profiles: "
         + ", ".join(f"{t}={len(profiles[t]):,}" for t in ENTITY_TYPES)

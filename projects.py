@@ -25,7 +25,7 @@ def discover_projects(base_dir):
 
     The notary number and name come from project.json (falling back to the folder name, e.g. 55_frans_bruijningh).
     If two folders hold the same notary (e.g. 119_vincent_swanenburgh and 119_vincent_swanenburghsplit),
-    the one with the most recently changed database is used."""
+    the one with the most deeds is used (the most recently changed one if they hold the same number)."""
     root = Path(base_dir) / "projecten"
     found = {}
     if not root.is_dir():
@@ -49,10 +49,23 @@ def discover_projects(base_dir):
             no = m.group(1)
             name = name or m.group(2).replace("_", " ").title()
         name = name or folder.name
-        mtime = db.stat().st_mtime
-        if no not in found or mtime > found[no][4]:
-            found[no] = (no, name, folder.name, str(db), mtime)
+        rank = (_deed_count(db), db.stat().st_mtime)
+        if no not in found or rank > found[no][4]:
+            found[no] = (no, name, folder.name, str(db), rank)
     return [v[:4] for v in sorted(found.values(), key=lambda v: (int(v[0]) if v[0].isdigit() else 10**9, v[0]))]
+
+
+def _deed_count(db):
+    """Deeds in a project database (0 if it cannot be read). A newer but empty copy of a notary must never
+    replace the real one: the folder with the most deeds wins, the newest only breaks a tie."""
+    try:
+        con = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
+        try:
+            return con.execute("SELECT count(*) FROM deeds").fetchone()[0]
+        finally:
+            con.close()
+    except Exception:
+        return 0
 
 
 def _tables(cur):
