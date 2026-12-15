@@ -12065,6 +12065,13 @@ class H(BaseHTTPRequestHandler):
   finally:_project_request_exit(exclusive)
  def _do_POST_impl(self):
   u=urlparse(self.path);n=int(self.headers.get('Content-Length','0'));d=json.loads(self.rfile.read(n) or b'{}')
+  if u.path=='/api/journey/translate':
+   try:
+    from journeys.translate import translate as _vj_tr
+    fb=deepseek_selected_model(); models=['deepseek-flash']+([fb] if fb and fb!='deepseek-flash' else [])
+    got,left=_vj_tr(list(d.get('texts') or []),deepseek_key(),models,_deepseek_content)
+    return self.out(json.dumps({'translations':got,'untranslated':len(left),'ai':bool(deepseek_key())},ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'translations':{},'error':str(e)},ensure_ascii=False).encode(),'application/json',200)
   if u.path=='/api/er/decision':
    try:
     er=_load_er_module()
