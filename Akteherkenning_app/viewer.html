@@ -499,7 +499,7 @@ async function toggleFullscreen(){
 }
 function updateFullscreenButton(){
  const b=document.getElementById('fullscreenBtn'); if(!b)return;
- b.textContent=document.fullscreenElement?'↙ Normaal scherm':'⛶ Heel scherm';
+ {let _d={};try{_d=AKTE_I18N[(localStorage.getItem('akte_app_lang')||'nl')==='en'?'en':'nl']||{};}catch(e){}b.textContent=document.fullscreenElement?(_d.btn_full_off||'↙ Normaal scherm'):(_d.btn_full_on||'⛶ Heel scherm');}
  b.title=document.fullscreenElement?'Terug naar normaal scherm (Esc werkt ook)':'Open Akteherkenning op volledig scherm';
 }
 document.addEventListener('fullscreenchange',updateFullscreenButton);
@@ -4385,7 +4385,9 @@ const AKTE_I18N = {
     val_no: "Nee",
     btn_save: "Opslaan",
     btn_close: "Sluiten",
-    btn_export_excel: "Excel exporteren"
+    btn_export_excel: "Excel exporteren",
+    btn_dashboard: "Dashboard", btn_quality: "<b>Kwaliteit</b>", btn_integrity: "<b>Integriteit</b>", btn_patch: "<b>Patch</b>",
+    btn_kg: "Kennisgraaf", btn_er: "Naamkoppeling", btn_full_on: "⛶ Heel scherm", btn_full_off: "↙ Normaal scherm"
   },
   en: {
     btn_projects: "Projects",
@@ -4424,7 +4426,9 @@ const AKTE_I18N = {
     val_no: "No",
     btn_save: "Save",
     btn_close: "Close",
-    btn_export_excel: "Export to Excel"
+    btn_export_excel: "Export to Excel",
+    btn_dashboard: "Dashboard", btn_quality: "<b>Quality</b>", btn_integrity: "<b>Integrity</b>", btn_patch: "<b>Patch</b>",
+    btn_kg: "Knowledge Graph", btn_er: "Name Matching", btn_full_on: "⛶ Full screen", btn_full_off: "↙ Normal screen"
   }
 };
 
@@ -4462,6 +4466,13 @@ function applyAppLanguage(lang) {
     else if (fn.includes('openReports()')) b.innerHTML = dict.btn_reports;
     else if (fn.includes('openMeta()')) b.innerHTML = dict.btn_info;
     else if (fn.includes('openDetail()')) b.innerHTML = dict.btn_investigate;
+    else if (fn.includes('openDashboard(')) b.innerHTML = dict.btn_dashboard;
+    else if (fn.includes('openDeedQuality()')) b.innerHTML = dict.btn_quality;
+    else if (fn.includes('openIntegrity()')) b.innerHTML = dict.btn_integrity;
+    else if (fn.includes('togglePatchMenu(')) b.innerHTML = dict.btn_patch;
+    else if (fn.includes('showKnowledgeGraph()')) b.textContent = dict.btn_kg;
+    else if (fn.includes('showEntityResolution()')) b.textContent = dict.btn_er;
+    else if (fn.includes('toggleFullscreen()')) b.textContent = document.fullscreenElement ? dict.btn_full_off : dict.btn_full_on;
   });
 
   // Filter dropdown
@@ -5756,6 +5767,8 @@ applyKgLanguage();
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
    <span id="erActionStatus" style="font-size:12.5px;color:#334155"></span>
    <button id="erRunBtn" class="kgBtn" onclick="erRunMatcher()">Herbereken matches</button>
+   <button id="erAiBtn" class="kgBtn" onclick="erAiReview()" style="background:#4c1d95;color:#fff;border-color:#4c1d95" title="Laat DeepSeek de twijfelgevallen beoordelen">AI-controle</button>
+   <button id="erAiUndoBtn" class="kgBtn" onclick="erAiUndo()" style="display:none" title="Verwijder alle beslissingen van de AI-controle">AI ongedaan maken</button>
    <button id="erApplyBtn" class="kgBtn kgBtnPrimary" onclick="erApplyToGraph()">Pas koppelingen toe op Kennisgraaf</button>
   </div>
  </div>
@@ -5967,6 +5980,7 @@ async function showEntityResolution(){
   document.getElementById('erView').style.display='flex';
   applyErLanguage();
   await erRefreshAll();
+  erAiPoll();
 }
 
 async function erRefreshAll(){
@@ -6072,7 +6086,7 @@ function erRenderTable(){
       <td><b>${kgEsc(row.entity_type)}</b></td>
       <td><b>${kgEsc(row.name_a)}</b> <small style="color:#64748b">(${row.mentions_a}x)</small><br><span style="color:#0284c7;font-weight:700">&lt;-&gt;</span> <b>${kgEsc(row.name_b)}</b> <small style="color:#64748b">(${row.mentions_b}x)</small></td>
       <td style="font-size:12px;color:#334155">${whyParts.map(x=>kgEsc(x)).join(' · ') || 'Fuzzy similarity'}</td>
-      <td><div style="margin-bottom:4px">${erStatusBadge(row)}</div><div>${actBtns}</div></td>
+      <td><div style="margin-bottom:4px">${erStatusBadge(row)}</div><div>${actBtns}</div>${erAiBadge(row)}</td>
     </tr>`;
   }).join('');
 }
@@ -6160,6 +6174,71 @@ async function erDecide(pairId, decision){
   }catch(e){
     alert(String(e));
   }
+}
+
+/* ---------- AI review of the "Controle gewenst" list ---------- */
+let erAiTimer = null;
+function erAiText(s){
+  const L = erLang(), f = n => Number(n||0).toLocaleString(L==='en'?'en-US':'nl-NL');
+  if(s.running) return (L==='en' ? `AI review: ${f(s.done)} / ${f(s.total)} · same ${f(s.counts.same)} · different ${f(s.counts.different)} · unsure ${f(s.counts.unsure)}`
+                                 : `AI-controle: ${f(s.done)} / ${f(s.total)} · zelfde ${f(s.counts.same)} · anders ${f(s.counts.different)} · twijfel ${f(s.counts.unsure)}`);
+  if(s.applied && (s.applied.approved || s.applied.rejected || s.applied.held))
+    return (L==='en' ? `AI review done: ${f(s.applied.approved)} merged, ${f(s.applied.rejected)} kept apart, ${f(s.applied.held)} left for a safeguard` : `AI-controle klaar: ${f(s.applied.approved)} gekoppeld, ${f(s.applied.rejected)} gescheiden, ${f(s.applied.held)} bewaard voor een beveiliging`) + (s.message && s.message !== 'Done.' ? ' · ' + s.message : '');
+  return s.message && s.message !== 'Done.' ? s.message : '';
+}
+async function erAiPoll(){
+  try{
+    const s = await (await fetch('/api/er/ai-review')).json();
+    const L = erLang(), btn = document.getElementById('erAiBtn'), undo = document.getElementById('erAiUndoBtn');
+    btn.textContent = s.running ? (L==='en' ? 'Stop AI review' : 'Stop AI-controle') : (L==='en' ? 'AI review' : 'AI-controle');
+    undo.style.display = (!s.running && s.summary && s.summary.applied) ? '' : 'none';
+    undo.textContent = L==='en' ? `Undo AI (${s.summary ? s.summary.applied : 0})` : `AI ongedaan maken (${s.summary ? s.summary.applied : 0})`;
+    const t = erAiText(s); if(t) document.getElementById('erActionStatus').textContent = t;
+    clearTimeout(erAiTimer);
+    if(s.running) erAiTimer = setTimeout(erAiPoll, 3000);
+    else if(erAiWasRunning){ erAiWasRunning = false; erLoadSummary(); erLoadPairs(erOffset); }
+    if(s.running) erAiWasRunning = true;
+    return s;
+  }catch(e){ return null; }
+}
+let erAiWasRunning = false;
+async function erAiReview(){
+  const L = erLang();
+  const s = await erAiPoll();
+  if(!s) return;
+  if(s.running){ if(confirm(L==='en' ? 'Stop the AI review? Answers received so far are kept and applied.' : 'AI-controle stoppen? De antwoorden tot nu toe blijven bewaard en worden toegepast.')) await fetch('/api/er/ai-review/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); return erAiPoll(); }
+  if(!s.has_key) return alert(L==='en' ? 'No DeepSeek key yet. Set it under "AI API" first.' : 'Nog geen DeepSeek-sleutel. Stel hem eerst in onder "AI API".');
+  const waiting = (s.summary && s.summary.waiting) || 0;
+  if(!waiting) return alert(L==='en' ? 'Every pair in the review list has already been checked by the AI.' : 'Alle paren op de controlelijst zijn al door de AI bekeken.');
+  const f = n => Number(n||0).toLocaleString(L==='en'?'en-US':'nl-NL');
+  const tok = n => { const t = n * 150; return t >= 1e6 ? (t/1e6).toLocaleString(L==='en'?'en-US':'nl-NL',{maximumFractionDigits:1}) + (L==='en' ? ' million' : ' miljoen') : f(Math.round(t/1000)) + (L==='en' ? ' thousand' : ' duizend'); };
+  const msg = L==='en'
+    ? `${f(waiting)} pairs are waiting for review.\n\nDeepSeek judges each pair with its evidence (same / different / unsure). Only answers it is at least 90% sure of are applied; they are marked "AI" and can all be undone with one button. Pairs held by a safeguard are never merged by the AI.\n\nHow many pairs should it check now? Highest score first.\n• Type a number, e.g. 500 (about ${tok(500)} tokens)\n• Type "all" for all ${f(waiting)} pairs (about ${tok(waiting)} tokens)\nLeave it empty to check 500.`
+    : `${f(waiting)} paren wachten op controle.\n\nDeepSeek beoordeelt elk paar met het bewijs (zelfde / anders / twijfel). Alleen antwoorden waarvan hij minstens 90% zeker is worden toegepast; ze zijn gemarkeerd als "AI" en met één knop ongedaan te maken. Paren die een beveiliging tegenhoudt koppelt de AI nooit.\n\nHoeveel paren nu laten controleren? Hoogste score eerst.\n• Typ een aantal, bijv. 500 (ongeveer ${tok(500)} tokens)\n• Typ "alle" voor alle ${f(waiting)} paren (ongeveer ${tok(waiting)} tokens)\nLaat leeg om 500 te controleren.`;
+  const ans = prompt(msg, '500');
+  if(ans === null) return;
+  const a = String(ans).trim().toLowerCase();
+  const all = a === 'all' || a === 'alle' || a === 'alles';
+  const limit = all ? 0 : (parseInt(a.replace(/\D/g,''), 10) || 500);     // empty or unclear = 500, never everything by accident
+  if(all && !confirm(L==='en' ? `Check all ${f(waiting)} pairs now (about ${tok(waiting)} tokens)?` : `Nu alle ${f(waiting)} paren laten controleren (ongeveer ${tok(waiting)} tokens)?`)) return;
+  const type = document.getElementById('erTypeSelect').value;
+  const r = await (await fetch('/api/er/ai-review/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({limit, type: type && type !== 'all' ? type : ''})})).json();
+  if(!r.ok) return alert(r.error || 'Error');
+  erAiWasRunning = true; erAiPoll();
+}
+async function erAiUndo(){
+  const L = erLang();
+  if(!confirm(L==='en' ? 'Remove every decision made by the AI review? Your own decisions stay.' : 'Alle beslissingen van de AI-controle verwijderen? Uw eigen beslissingen blijven staan.')) return;
+  const r = await (await fetch('/api/er/ai-review/undo',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json();
+  document.getElementById('erActionStatus').textContent = r.ok ? (L==='en' ? `Removed ${r.removed} AI decisions.` : `${r.removed} AI-beslissingen verwijderd.`) : (r.error || 'Error');
+  erLoadSummary(); erLoadPairs(erOffset); erAiPoll();
+}
+function erAiBadge(row){
+  if(!row.ai) return '';
+  const L = erLang(), v = row.ai.verdict;
+  const word = {same: L==='en'?'same':'zelfde', different: L==='en'?'different':'anders', unsure: L==='en'?'unsure':'twijfel'}[v] || v;
+  const col = v==='same' ? '#166534' : v==='different' ? '#9f1239' : '#6b7280';
+  return `<div title="${kgEsc(row.ai.reason||'')}" style="margin-top:4px;font-size:11px;font-weight:700;color:${col}">AI: ${kgEsc(word)} ${Math.round((row.ai.confidence||0)*100)}%</div>`;
 }
 
 async function erRunMatcher(){
