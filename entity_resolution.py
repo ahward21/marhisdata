@@ -1841,17 +1841,60 @@ def _init_er_schema(conn: sqlite3.Connection, create_pair_index=True):
         )
 
 
+def _status_signature(conn):
+    return conn.execute("SELECT status, COUNT(*), TOTAL(pair_id) FROM er_pairs GROUP BY status ORDER BY status").fetchall()
+
+
 def rebuild_aliases(conn: sqlite3.Connection):
+    """Rebuild the alias groups until they are stable.
+
+    One pass can change pair statuses (a chain guard holds a link, or a review pair is closed because both names
+    already share a group), and that can change what the next pass decides. Without repeating, the saved result
+    was one step short of stable: the first manual Koppelen / Gescheiden click afterwards silently moved about
+    a hundred other pairs between merged and review. Now the result is the same however often it is rebuilt."""
+    first = last = None
+    for _ in range(5):
+        before = [tuple(r) for r in _status_signature(conn)]
+        last = _rebuild_aliases_once(conn)
+        first = first or last
+        if [tuple(r) for r in _status_signature(conn)] == before:
+            break
+    out = dict(last)
+    out.update({k: v for k, v in first.items() if isinstance(v, int)})   # report what the first pass changed
+    return out
+
+
+def _rebuild_aliases_once(conn: sqlite3.Connection):
     """Build transitive canonical clusters via Union-Find across auto_merged & human-approved pairs."""
     now = datetime.datetime.now().isoformat(timespec="seconds")
     rows = conn.execute(
         """
         SELECT entity_type, name_a, name_b, canonical_name, mentions_a, mentions_b, total_score, status, rules_json, pair_id
         FROM er_pairs
-        WHERE status IN ('auto_merged', 'approved')
+        WHERE (status IN ('auto_merged', 'approved')
+               OR (status = 'pending_review' AND evidence_json LIKE '%held for review:%'))
+          AND evidence_json NOT LIKE '["ALREADY MERGED%'
         ORDER BY total_score DESC, pair_id ASC
         """
     ).fetchall()
+    # Links a guard held earlier are judged again on every rebuild, as the automatic links they were:
+    # once the groups that blocked them change (a decision undone, a name re-split) they merge again.
+    was_held = {r[9] for r in rows if r[7] == "pending_review"}
+    # A held link keeps its place in the order by its score from before it was held; otherwise holding a link would
+    # move it down the list, change what the guard sees next time, and the link would flip on every rebuild.
+    orig_score = {}
+    if was_held:
+        for pid, ev_json in conn.execute(
+            "SELECT pair_id, evidence_json FROM er_pairs WHERE status='pending_review' AND evidence_json LIKE '%held for review:%'"
+        ):
+            m = re.search(r"held for review:[^\"]*\[was (\d+)%", ev_json or "")
+            if m:
+                orig_score[pid] = int(m.group(1))
+    rows = [tuple(r[:6]) + (orig_score.get(r[9], max(80, int(r[6] or 0))), "auto_merged") + tuple(r[8:])
+            if r[7] == "pending_review" else r for r in rows]
+    rows.sort(key=lambda r: (-int(r[6] or 0), r[9]))
+    # (pairs closed as "already merged" only record that both names share a group; they are not links of their own,
+    #  otherwise a group would keep itself together after the decision that formed it is undone)
     chain_held = []  # (pair_id, explanation) for house-rule-4 links that would chain two unlike groups
     appie_held = 0
     # Appie's canonical names are distinct people within their notary, so one group may hold
@@ -1992,18 +2035,37 @@ def rebuild_aliases(conn: sqlite3.Connection):
             alias_rows,
         )
     # Links blocked by the chain guard move to the review list (a human approval still merges them)
+    held_now = set()
     for pair_id, why in chain_held:
+        held_now.add(pair_id)
         row = conn.execute("SELECT evidence_json, penalty, total_score, rule_bonus FROM er_pairs WHERE pair_id=?", (pair_id,)).fetchone()
         if not row:
             continue
         ev = json.loads(row[0] or "[]")
-        if why not in ev:
-            ev.insert(1 if ev else 0, why)
+        if pair_id in was_held:
+            continue                                  # still held, already in the review band
+        ev = [e for e in ev if "held for review:" not in e]
+        ev.insert(1 if ev else 0, f"{why} [was {int(row[2] or 0)}% / penalty {int(row[1] or 0)} / bonus {int(row[3] or 0)}]")
         pen, tot, bonus = _held_score(int(row[1] or 0), int(row[2] or 0), int(row[3] or 0))
         conn.execute(
             "UPDATE er_pairs SET status='pending_review', tier='needs_review', evidence_json=?, penalty=?, total_score=?, rule_bonus=?, updated_at=? WHERE pair_id=?",
             (json.dumps(ev, ensure_ascii=False), pen, tot, bonus, now, pair_id),
         )
+    # Held links that are no longer blocked go back to being automatic links, with their old score
+    released = 0
+    for pair_id in was_held - held_now:
+        row = conn.execute("SELECT evidence_json, penalty, total_score, rule_bonus FROM er_pairs WHERE pair_id=?", (pair_id,)).fetchone()
+        if not row:
+            continue
+        ev = json.loads(row[0] or "[]")
+        old = next((re.search(r"\[was (\d+)% / penalty (-?\d+) / bonus (-?\d+)\]", e) for e in ev if "held for review:" in e), None)
+        tot, pen, bonus = (int(old.group(1)), int(old.group(2)), int(old.group(3))) if old else (max(80, int(row[2] or 0)), int(row[1] or 0), int(row[3] or 0))
+        conn.execute(
+            "UPDATE er_pairs SET status='auto_merged', tier='auto_confirmed', evidence_json=?, penalty=?, total_score=?, rule_bonus=?, updated_at=? WHERE pair_id=?",
+            (json.dumps([e for e in ev if "held for review:" not in e], ensure_ascii=False), pen, tot, bonus, now, pair_id),
+        )
+        released += 1
+    cluster_counts["held_links_released"] = released
     cluster_counts["chain_held_for_review"] = len(chain_held) - appie_held
     cluster_counts["appie_held_for_review"] = appie_held
 
@@ -2020,7 +2082,7 @@ def rebuild_aliases(conn: sqlite3.Connection):
         ca, cb = canon.get((et, na)), canon.get((et, nb))
         if ca is not None and ca == cb:
             ev = json.loads(ev_json or "[]")
-            ev.insert(0, f"ALREADY MERGED: both names belong to the group '{ca}' through other links")
+            ev.insert(0, f"ALREADY MERGED: both names belong to the group '{ca}' through other links (score was {int(tot or 0)}%)")
             lift = max(0, 80 - int(tot or 0))
             settled.append((json.dumps(ev, ensure_ascii=False), int(tot or 0) + lift, int(bonus or 0) + lift, now, pair_id))
     if settled:
@@ -2029,6 +2091,26 @@ def rebuild_aliases(conn: sqlite3.Connection):
             settled,
         )
     cluster_counts["review_pairs_already_merged"] = len(settled)
+
+    # ...and closed pairs whose names are no longer in one group (a decision was changed or undone) go back to review.
+    reopened = []
+    for pair_id, et, na, nb, ev_json, tot, bonus in conn.execute(
+        "SELECT pair_id, entity_type, name_a, name_b, evidence_json, total_score, rule_bonus FROM er_pairs "
+        "WHERE status='auto_merged' AND evidence_json LIKE '[\"ALREADY MERGED%'"
+    ):
+        ca, cb = canon.get((et, na)), canon.get((et, nb))
+        if ca is None or ca != cb:
+            ev = json.loads(ev_json or "[]")
+            m = re.search(r"\(score was (\d+)%\)", ev[0] if ev else "")
+            orig = int(m.group(1)) if m else 79
+            lift = max(0, int(tot or 0) - orig)
+            reopened.append((json.dumps(ev[1:], ensure_ascii=False), orig, int(bonus or 0) - lift, now, pair_id))
+    if reopened:
+        conn.executemany(
+            "UPDATE er_pairs SET status='pending_review', tier='needs_review', evidence_json=?, total_score=?, rule_bonus=?, updated_at=? WHERE pair_id=?",
+            reopened,
+        )
+    cluster_counts["review_pairs_reopened"] = len(reopened)
     conn.commit()
     return cluster_counts
 
@@ -2343,9 +2425,19 @@ def query_er_pairs(
             args + [lim, off],
         ).fetchall()
 
+        ai = {}
+        try:
+            keys = [r["pair_key"] for r in rows]
+            if keys:
+                q_ai = f"SELECT pair_key, verdict, confidence, reason FROM er_ai_reviews WHERE pair_key IN ({','.join('?' * len(keys))})"
+                ai = {k: (v, cf, why) for k, v, cf, why in c.execute(q_ai, keys)}
+        except sqlite3.OperationalError:
+            pass  # no AI review yet
         out_rows = []
         for r in rows:
             out_rows.append({
+                "ai": ({"verdict": ai[r["pair_key"]][0], "confidence": ai[r["pair_key"]][1], "reason": ai[r["pair_key"]][2]}
+                       if r["pair_key"] in ai else None),
                 "pair_id": r["pair_id"],
                 "pair_key": r["pair_key"],
                 "entity_type": r["entity_type"],

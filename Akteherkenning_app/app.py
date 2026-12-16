@@ -2881,7 +2881,7 @@ def analyze_keywords_deed(c,inv,no,version=None):
  _ilog('STEEKWOORDEN-OPSLAAN',f"inv={inv} akte={deed_no_label(no)} uid={deed['deed_uid']} hash={str(deed['content_hash'] or '')[:12]} · {sum(len(_read_word_payload(row[-1])) for row in geometry)} woordpolygonen op {len(geometry)} scans")
  return vals
 
-def analyze_keywords(scope='all',inv=''):
+def analyze_keywords(scope='all',inv='',selected=None):
  c=con();v=keyword_pattern_version()
  try:
   if not v['files']:raise RuntimeError('Geen *archieven.txt patroonbestanden gevonden in de map patronen.')
@@ -7078,7 +7078,8 @@ def save_ai_analysis(inv,no,result,model,provider='DeepSeek',db=None,do_commit=T
  return {'connect':_db_t1-_db_t0,'work':_db_t2-_db_t1,'commit':_db_t3-_db_t2,'total':_db_t3-_db_t0,'parts':_parts,
  'row_counts':{'personen':len(person_rows),'locaties':len(location_rows),'goederen':len(goods_rows)}}
 
-def ai_analysis_job_run(jobs,workers):
+def ai_analysis_job_run(jobs,workers,bulk_model=None,bulk_key=None):
+ bulk_model=bulk_model or deepseek_selected_model(); bulk_key=bulk_key or deepseek_key()
  active={}
  def sync_active():
   now=time.monotonic(); rows=[]
@@ -10220,6 +10221,37 @@ def _load_er_module():
   return sys.modules['entity_resolution']
  return importlib.import_module('entity_resolution')
 
+def _load_ai_review():
+ """ai_review.py staat naast entity_resolution.py in de hoofdmap."""
+ import importlib,sys
+ _load_er_module()
+ if 'ai_review' in sys.modules:return sys.modules['ai_review']
+ return importlib.import_module('ai_review')
+
+def er_ai_review_status():
+ ai=_load_ai_review()
+ out=ai.JOB.snapshot()
+ try:out['summary']=ai.summary()
+ except Exception as e:out['summary']={'error':str(e)}
+ out['has_key']=bool(deepseek_key())
+ return out
+
+def er_ai_review_start(d):
+ ai=_load_ai_review()
+ if ai.JOB.running:return {'ok':False,'error':'AI-controle loopt al.'}
+ key=deepseek_key()
+ if not key:return {'ok':False,'error':'Geen DeepSeek-sleutel. Stel hem in via AI API.'}
+ limit=int(d.get('limit') or 0) or None
+ etype=str(d.get('type') or '').strip() or None
+ if etype not in (None,'Ship','Skipper','Location','Person'):etype=None
+ def work():
+  try:ai.run(limit=limit,etype=etype,key=key,apply_lock=_ER_LOCK,log=lambda m:_ilog('AI-NAAMCONTROLE',m))
+  except Exception as e:
+   with ai.JOB.lock:ai.JOB.message=f'Fout: {e}'
+   _ilog('AI-NAAMCONTROLE',f'fout: {e}')
+ threading.Thread(target=work,daemon=True,name='ai-naamcontrole').start()
+ return {'ok':True}
+
 def er_apply_to_graph():
  """Herbouw Kùzu kennisgraaf met bevestigde en goedgekeurde naam-aliassen."""
  import importlib,sys
@@ -10322,6 +10354,9 @@ class H(BaseHTTPRequestHandler):
     data=kg_api_deed_scan(nno,jname,mw)
     return self.out(data,'image/jpeg',cache=True) if data is not None else self.out(b'not found','text/plain',404)
    except Exception as e:return self.out(('scan fout: '+str(e)).encode(),'text/plain',500)
+  if u.path=='/api/er/ai-review':
+   try:return self.out(json.dumps(er_ai_review_status(),ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'error':str(e)},ensure_ascii=False).encode(),'application/json',500)
   if u.path=='/api/er/summary':
    try:
     er=_load_er_module()
@@ -12081,6 +12116,20 @@ class H(BaseHTTPRequestHandler):
     with _ER_LOCK:res=er.set_er_decision(pid,dec,note,ROOT)
     return self.out(json.dumps(res,ensure_ascii=False).encode(),'application/json')
    except Exception as e:return self.out(json.dumps({'error':str(e)},ensure_ascii=False).encode(),'application/json',400)
+  if u.path=='/api/er/ai-review/start':
+   try:return self.out(json.dumps(er_ai_review_start(d),ensure_ascii=False).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'ok':False,'error':str(e)},ensure_ascii=False).encode(),'application/json',500)
+  if u.path=='/api/er/ai-review/stop':
+   ai=_load_ai_review(); ai.JOB.stop=True
+   return self.out(b'{"ok":true}','application/json')
+  if u.path=='/api/er/ai-review/undo':
+   try:
+    ai=_load_ai_review()
+    if ai.JOB.running:return self.out(json.dumps({'ok':False,'error':'Wacht tot de AI-controle klaar is.'}).encode(),'application/json',409)
+    with _ER_LOCK:
+     c=ai._conn(); n=ai.undo(c); c.close()
+    return self.out(json.dumps({'ok':True,'removed':n}).encode(),'application/json')
+   except Exception as e:return self.out(json.dumps({'ok':False,'error':str(e)},ensure_ascii=False).encode(),'application/json',500)
   if u.path=='/api/er/run':
    try:
     er=_load_er_module()

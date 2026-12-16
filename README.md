@@ -93,6 +93,21 @@ deed. **Open deed** jumps to the deed's scans.
 - Ships follow precomputed sea lanes. After adding places or waypoints, rebuild them with
   `journeys/tools/build_static.py` (needs `shapely`; instructions in the file). The app itself needs no extra packages.
 
+### AI review of the name-matching list
+
+The **AI-controle** button on the Naamkoppeling screen (or `python ai_review.py`) lets DeepSeek judge the pairs on the
+"Controle gewenst" list. Each pair is sent with its evidence; DeepSeek answers *same*, *different* or *unsure* with a
+confidence and a reason.
+
+- Only answers of 90% confidence or more are applied, as normal approve / reject decisions marked "AI".
+  **AI ongedaan maken** (or `python ai_review.py --undo`) removes all of them at once.
+- Pairs that a safeguard holds (Appie's canonical names in one notary, or a link that would chain unlike groups)
+  can be kept apart by the AI but are never merged by it.
+- Every answer is stored in `entity_resolution.sqlite` (table `er_ai_reviews`), so no pair is sent twice.
+- Start with 500 pairs (the default), check the result in the list, then run the rest.
+- It uses the DeepSeek key the app already has (AI API settings, `DEEPSEEK_API_KEY`, or
+  `Akteherkenning_app/apikeydeepseek.txt`). That file is in `.gitignore` and must never be committed.
+
 ## Folder layout
 
 ```
