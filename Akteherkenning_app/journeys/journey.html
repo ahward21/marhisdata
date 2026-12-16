@@ -42,8 +42,9 @@ button,input,select{font:inherit;color:inherit}
 .search{padding:12px 16px 0}
 .search input{width:100%;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px}
 .search input::placeholder{color:var(--soft)}
-.tabs{display:flex;gap:13px;font-size:13px;padding:10px 16px 0;border-bottom:1px solid var(--line)}
-.tab{border:0;background:none;padding:8px 0 10px;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;padding:10px 14px 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;white-space:nowrap;border:0;background:none;padding:8px 0 10px;cursor:pointer;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;font:inherit}
 .tab[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
 .count{padding:8px 16px;font-size:12px;color:var(--soft)}
 .rows{overflow:auto;flex:1}
@@ -145,6 +146,42 @@ button,input,select{font:inherit;color:inherit}
 .vlist{list-style:none;margin:0;padding:0}.vlist li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
 .vlist li:hover{color:var(--green)}.vlist small{color:var(--mute);white-space:nowrap}
 .back{border:0;background:none;color:var(--mute);cursor:pointer;padding:0;margin-bottom:8px;font-size:12.5px}.back:hover{color:var(--ink)}
+.hud{position:absolute;left:16px;top:14px;background:#fffffff0;border-radius:10px;box-shadow:0 1px 4px #0002;padding:10px 14px;pointer-events:none;display:none;min-width:170px}
+.hud.on{display:block}
+.hud .modes{display:flex;gap:2px;background:var(--sel);border-radius:6px;padding:2px;margin-bottom:8px;pointer-events:auto}
+.hud .modes button{flex:1;border:0;background:none;border-radius:5px;padding:3px 8px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}
+.hud .modes button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0001}
+.hud .yr{font-size:34px;font-weight:600;letter-spacing:-.5px;line-height:1}
+.hud .sub{color:var(--mute);font-size:12px;margin-top:4px;display:grid;gap:2px}
+.hud .sub b{color:var(--ink);font-weight:600}
+.hud .key{display:flex;gap:10px;margin-top:8px;font-size:11.5px;color:var(--mute)}
+.hud .key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.ticker{position:absolute;left:16px;bottom:58px;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:60%}
+.ticker div{background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;box-shadow:0 1px 3px #0002;animation:tick 6s forwards;display:flex;gap:6px;align-items:center}
+.ticker svg{width:14px;height:14px;flex:none}
+@keyframes tick{0%{opacity:0;transform:translateY(6px)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 2px}
+.kpis div{background:var(--sel);border-radius:8px;padding:9px 10px}
+.kpis b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.kpis span{font-size:11.5px;color:var(--mute)}
+.ybars{display:flex;align-items:flex-end;gap:1px;height:70px;margin-top:6px}
+.ybars i{flex:1;display:flex;flex-direction:column-reverse;min-width:2px;border-radius:2px 2px 0 0;overflow:hidden;opacity:.85}
+.ybars i.now{opacity:1;outline:2px solid var(--ink);outline-offset:1px}
+.ybars b{display:block;background:#2f7d4f}.ybars u{display:block;background:#d98a7c;text-decoration:none}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:3px}
+.hbars{display:grid;gap:6px;margin-top:6px}
+.hbars div{display:grid;grid-template-columns:120px 1fr 38px;gap:8px;align-items:center;font-size:12.5px}
+.hbars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.hbars span svg{width:14px;height:14px;flex:none;color:#6b4426}
+.hbars em{display:block;height:8px;border-radius:4px;background:#2f7d4f;opacity:.75}
+.hbars small{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:56px;margin-top:6px}
+.mbars i{background:#2f7d4f;border-radius:2px 2px 0 0;opacity:.75;min-height:2px}
+.mlabels{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;font-size:10.5px;color:var(--soft);text-align:center;margin-top:3px}
+.legend2{display:flex;gap:12px;font-size:11.5px;color:var(--mute);margin-top:6px}
+.legend2 i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.top5{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:13px}
+.top5 li{display:flex;justify-content:space-between;gap:8px}.top5 small{color:var(--mute)}
 .hint{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:6px;padding:6px 10px;font-size:12px;color:var(--mute);box-shadow:0 1px 3px #0002}
 </style>
 <section class="center">
@@ -157,6 +194,8 @@ button,input,select{font:inherit;color:inherit}
     <div class="shiptag" id="shiptag" aria-hidden="true"></div>
     <div id="flyers" aria-hidden="true"></div>
     <div class="story" id="story" role="status" aria-live="polite"></div>
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="ticker" id="ticker" aria-live="polite"></div>
     <div class="hold" id="hold" role="dialog" aria-label="Ship's hold"></div>
     <div class="hint" id="hint">Click the ship to look in its hold</div>
     <div class="loading" id="loading">Loading…</div>
@@ -188,7 +227,18 @@ button,input,select{font:inherit;color:inherit}
 .ev{display:block;font-size:12px;margin-top:3px;color:var(--ink)}
 .ev em{font-style:normal;color:var(--soft)}
 .ev q{display:block;color:var(--mute);quotes:none;margin-top:1px}
-.boat{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:3px 10px 3px 6px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--mute);cursor:default;outline:none}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;color:var(--mute);font-size:13px}
+.facts span{display:inline-flex;align-items:center;gap:5px}
+.facts svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;flex:none}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.vpill{position:relative;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;cursor:default;outline:none;border:1px solid var(--line);color:var(--mute)}
+.vpill::before{content:"";width:14px;height:0;border-top:2px dotted #c2452d}
+.vpill.reported::before{border-top:2px solid #2f7d4f}
+.vpill:hover,.vpill:focus{color:var(--ink);border-color:#cbd2d9}
+.vpill .tip{position:absolute;left:0;top:calc(100% + 6px);width:260px;background:#fff;border-radius:8px;box-shadow:0 6px 20px #0002,0 0 0 1px #0000000d;padding:11px 13px;display:none;flex-direction:column;gap:5px;z-index:5;font-size:12px;color:var(--mute);line-height:1.45}
+.vpill .tip b{color:var(--ink);font-size:13px;font-weight:600}
+.vpill:hover .tip,.vpill:focus .tip{display:flex}
+.boat{position:relative;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--mute);cursor:default;outline:none}
 .boat:hover,.boat:focus{border-color:#cbd2d9;color:var(--ink)}
 .boat .tip{position:absolute;left:0;top:calc(100% + 6px);width:270px;background:#fff;border-radius:8px;box-shadow:0 6px 20px #0002,0 0 0 1px #0000000d;padding:11px 13px;display:none;flex-direction:column;gap:5px;z-index:5;font-size:12px;color:var(--mute);line-height:1.45}
 .boat .tip b{color:var(--ink);font-size:13px;font-weight:600}
@@ -253,7 +303,11 @@ const I18N = {
   people:n=>`${n} people named in the deed (parties and witnesses, not the crew)`, cls:{small:'small', medium:'medium', large:'large', 'very large':'very large'},
   routesTab:'Routes', routesN:n=>`${n} routes`, gVoy:n=>`${n} voyages`, gYears:'Years', gCargo:'Most carried', gSize:'Average ship', gInc:'Incidents on this route',
   gList:'The voyages', gNone:'None recorded', gCharters:(a,b)=>`${a} charters · ${b} reported`, back:'← Back to the route', flowHint:'Line width shows how many voyages sailed each leg. Pick a route on the left.',
-  allRoutes:'All routes', unknown:'Unknown cargo', aiNote:'Deed text translated from Dutch by AI.', aiWait:'Translating…', aiNone:'Deed text is shown in Dutch (no AI key set for translation).', close:'Close', hold:"Ship's hold", lang:'NL', langTitle:'Nederlands'},
+  allRoutes:'All routes', pillCharter:'Charter', pillReported:'Reported voyage', deedType:'Deed type',
+  atSea:n=>`${n} ships at sea`, mAll:'All at once', mYear:'Year by year', atOnce:'voyages under sail at once, each on its own route', lostSoFar:n=>`${n} lost so far`, kVoy:'voyages', kPorts:'ports', kRoutes:'routes', kShips:'ships named', kCap:'lasts of capacity', kLoss:'losses',
+  sYears:'Voyages per year', sMonths:'Month of the deed', sPorts:'Busiest ports', sCargo:'What was carried', sSizes:'Ship sizes', sInc:'Incidents', sShips:'Most voyages: ships', sSkip:'Most voyages: skippers', sLong:'Longest voyages',
+  sizeNames:['small','medium','large','very large'], months:['J','F','M','A','M','J','J','A','S','O','N','D'], fleetHint:'All at once: every voyage sails its own route at the same time. Year by year: the voyages in the order they happened. Pick a route on the left for its details.',
+  sank:(sh,pl)=>`${sh} — lost${pl ? ' near ' + pl : ''}`, km:'km', unknown:'Unknown cargo', aiNote:'Deed text translated from Dutch by AI.', aiWait:'Translating…', aiNone:'Deed text is shown in Dutch (no AI key set for translation).', close:'Close', hold:"Ship's hold", lang:'NL', langTitle:'Nederlands'},
  nl:{title:'Visuele reis', notary:'Notaris', voyages:n=>`${n} reizen`, deeds:'akten', wrecks:'verliezen', search:'Zoek schip, schipper, haven, lading',
   all:'Alle', charters:'Bevrachtingen', reported:'Gemeld', incidents:'Incidenten', first400:'Eerste 400 getoond. Zoek om te verfijnen.',
   unnamed:'Naamloos schip', wreck:'wrak', incident:'incident', whole:'Hele kaart', planned:'Gepland (bevrachting)', wreckloss:'Wrak of verlies',
@@ -271,7 +325,11 @@ const I18N = {
   people:n=>`${n} personen genoemd in de akte (partijen en getuigen, niet de bemanning)`, cls:{small:'klein', medium:'middelgroot', large:'groot', 'very large':'zeer groot'},
   routesTab:'Routes', routesN:n=>`${n} routes`, gVoy:n=>`${n} reizen`, gYears:'Jaren', gCargo:'Meest vervoerd', gSize:'Gemiddeld schip', gInc:'Incidenten op deze route',
   gList:'De reizen', gNone:'Geen vastgelegd', gCharters:(a,b)=>`${a} bevrachtingen · ${b} gemeld`, back:'← Terug naar de route', flowHint:'Lijndikte toont hoeveel reizen elk traject voeren. Kies links een route.',
-  allRoutes:'Alle routes', unknown:'Onbekende lading', aiNote:'', aiWait:'', aiNone:'', close:'Sluiten', hold:'Scheepsruim', lang:'EN', langTitle:'English'}
+  allRoutes:'Alle routes', pillCharter:'Bevrachting', pillReported:'Gemelde reis', deedType:'Soort akte',
+  atSea:n=>`${n} schepen op zee`, mAll:'Alles tegelijk', mYear:'Per jaar', atOnce:'reizen tegelijk onder zeil, elk op de eigen route', lostSoFar:n=>`${n} verloren tot nu`, kVoy:'reizen', kPorts:'havens', kRoutes:'routes', kShips:'scheepsnamen', kCap:'lasten laadvermogen', kLoss:'verliezen',
+  sYears:'Reizen per jaar', sMonths:'Maand van de akte', sPorts:'Drukste havens', sCargo:'Wat werd vervoerd', sSizes:'Scheepsgrootte', sInc:'Incidenten', sShips:'Meeste reizen: schepen', sSkip:'Meeste reizen: schippers', sLong:'Langste reizen',
+  sizeNames:['klein','middelgroot','groot','zeer groot'], months:['J','F','M','A','M','J','J','A','S','O','N','D'], fleetHint:'Alles tegelijk: elke reis vaart tegelijk zijn eigen route. Per jaar: de reizen in de volgorde waarin ze gebeurden. Kies links een route voor de details.',
+  sank:(sh,pl)=>`${sh} — verloren${pl ? ' bij ' + pl : ''}`, km:'km', unknown:'Onbekende lading', aiNote:'', aiWait:'', aiNone:'', close:'Sluiten', hold:'Scheepsruim', lang:'EN', langTitle:'English'}
 };
 let LANG = (() => { try { return localStorage.getItem('akte_app_lang') === 'en' ? 'en' : 'nl'; } catch (e) { return 'nl'; } })();
 const T = (k, ...a) => { const v = (I18N[LANG][k] ?? I18N.en[k]); return typeof v === 'function' ? v(...a) : v; };
@@ -298,7 +356,9 @@ const incOf = inc => INC[(inc && inc.kind) || (inc && inc.wreck ? 'lost' : 'othe
 const incName = inc => incOf(inc)[LANG];
 const incIcon = (inc, col = 'currentColor') => `<svg viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${incOf(inc).i}</svg>`;
 const kchip = (inc, n) => `<span class="kchip" style="background:${incOf(inc).c}">${incIcon(inc)}${esc(incName(inc))}${n > 1 ? ' · ' + n : ''}</span>`;
-const CAT_NAME = {grain:'grain',wine:'wine & drink',salt:'salt',tar:'tar & pitch',timber:'timber',weapons:'arms & munitions',fish:'fish & whale oil',cloth:'cloth & rope',metal:'metal',gold:'gold & silver',money:'money',colonial:'colonial goods',goods:'goods'};
+const CAT_EN = {grain:'grain',wine:'wine & drink',salt:'salt',tar:'tar & pitch',timber:'timber',weapons:'arms & munitions',fish:'fish & whale oil',cloth:'cloth & rope',metal:'metal',gold:'gold & silver',money:'money',colonial:'colonial goods',goods:'goods'};
+const CAT_NL = {grain:'graan',wine:'wijn & drank',salt:'zout',tar:'teer & pek',timber:'hout',weapons:'wapens & munitie',fish:'vis & traan',cloth:'laken & touw',metal:'metaal',gold:'goud & zilver',money:'geld',colonial:'koloniale waren',goods:'goederen'};
+const CAT_NAME = new Proxy({}, {get: (_, k) => (LANG === 'nl' ? CAT_NL : CAT_EN)[k]});
 
 let DATA, list = [], filter = 'all', current = null, scrubbing = false;
 
@@ -448,8 +508,8 @@ function dots(points, color, s, gap, solid){
 }
 
 function showJourney(j){
-  current = j; group = null; $('#hint').style.display = '';
-  routeGroup.clear(); labels.forEach(l => l.el.remove()); labels = [];
+  current = j; group = null; $('#hint').style.display = ''; stopFleet();
+  routeGroup.clear(); pins = []; labels.forEach(l => l.el.remove()); labels = [];
   const segs = DATA.segs;
   // view span → size of pins, dots, ship
   const all = [];
@@ -476,8 +536,17 @@ function showJourney(j){
     const end = i === mainIdx[mainIdx.length-1] && mainIdx.length > 1;
     const color = st.alt ? 0x8a9a98 : end ? 0xc2452d : 0x2f7d4f;
     const pin = pinMesh(color, s * (st.alt ? .75 : 1)); pin.position.copy(P(st.lat, st.lon, .18)); routeGroup.add(pin);
-    if (st.approx && st.kind !== 'home') { const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2*s, 32), new THREE.MeshBasicMaterial({color, transparent:true, opacity:.18}));
-      disc.rotation.x = -Math.PI/2; disc.position.copy(P(st.lat, st.lon, .2)); routeGroup.add(disc); }
+    if (!st.alt) {             // the pin dips into the water while the ship is moored there, a ring marks the berth
+      const berth = new THREE.Mesh(new THREE.RingGeometry(1.25*s, 1.45*s, 48), new THREE.MeshBasicMaterial({color, transparent:true, opacity:0, depthTest:false, depthWrite:false, side:THREE.DoubleSide}));
+      berth.rotation.x = -Math.PI/2; berth.position.copy(P(st.lat, st.lon, .3)); berth.renderOrder = 3; routeGroup.add(berth);
+      pins.push({g:pin, berth, base:pin.position.clone(), k:0});
+    }
+    if (st.approx && st.kind !== 'home') {   // a region: a soft area with an outline, drawn over the land so it never flickers through it
+      const over = {transparent:true, depthTest:false, depthWrite:false, side:THREE.DoubleSide};
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2*s, 48), new THREE.MeshBasicMaterial({color, opacity:.13, ...over}));
+      const edge = new THREE.Mesh(new THREE.RingGeometry(2.12*s, 2.2*s, 64), new THREE.MeshBasicMaterial({color, opacity:.55, ...over}));
+      [disc, edge].forEach(m => { m.rotation.x = -Math.PI/2; m.position.copy(P(st.lat, st.lon, .3)); m.renderOrder = 2; routeGroup.add(m); });
+    }
     st._n = st.alt ? 'or' : String(++n);
   });
   const byPlace = new Map();
@@ -556,19 +625,20 @@ function playStop(stopIdx, now){
   const my_id = ++scene_id, st = current.stops[stopIdx], s = route.s;
   const live = () => my_id === scene_id;
   const later = (ms, f) => setTimeout(() => { if (live()) f(); }, ms);
-  // 1. move in on the port
-  const port = P(st.lat, st.lon, 0);
+  // 1. move in on the ship at the port. Close up, the ship is drawn smaller (it keeps its size on screen), so the
+  //    scene works at that close-up scale: on a long voyage the quay would otherwise land a whole country away.
+  const port = ship.position.clone().setY(0);
   fly(port, 26 * s);
-  // the quay sits right alongside the ship, on its beam, so it is always at the port and never far inland
-  const beam = new THREE.Vector3(0, 0, 1).applyQuaternion(ship.quaternion).setY(0).normalize().multiplyScalar(1.5 * s);
+  const ps = closeScale(26 * s);
+  const beam = new THREE.Vector3(0, 0, 1).applyQuaternion(ship.quaternion).setY(0).normalize().multiplyScalar(1.5 * ps);
   const quay = port.clone().add(beam); quay.y = .25;
-  const dock = new THREE.Mesh(new THREE.BoxGeometry(1.2*s, .1*s, .5*s), new THREE.MeshLambertMaterial({color:0xa58a63}));
+  const dock = new THREE.Mesh(new THREE.BoxGeometry(1.2*ps, .1*ps, .5*ps), new THREE.MeshLambertMaterial({color:0xa58a63}));
   dock.position.copy(quay).setY(.14); dock.quaternion.copy(ship.quaternion); routeGroup.add(dock); docks.push(dock);
   let at = 900;
   later(at - 200, () => showStory(st, evs));
   // 2. each kind of goods crosses as a chip (and a 3D piece) between quay and deck
   evs.forEach(e => {
-    const deck = () => ship.position.clone().setY(.2 + .9 * s);
+    const deck = () => ship.position.clone().setY(.2 + .9 * ps);
     e.goods.forEach((g, i) => {
       const cat = catOf(current, g), start = at + i * 550;
       const [from, to] = e.kind === 'load' ? [() => quay, deck] : [deck, () => quay];
@@ -577,8 +647,8 @@ function playStop(stopIdx, now){
         const c = el.firstChild; $('#flyers').append(c);
         flyers.push({el:c, from, to, t0:performance.now(), dur:1500, out:e.kind === 'unload'});
         for (let k = 0; k < (precious(cat) ? 5 : 3); k++) {
-          const m = piece(cat); m.scale.multiplyScalar(s * 1.8); routeGroup.add(m);
-          transfers.push({m, a:from().clone(), b:to().clone(), t0:performance.now() + k * 160, dur:1100, h:1.6 * s});
+          const m = piece(cat); m.scale.multiplyScalar(ps * 1.8); routeGroup.add(m);
+          transfers.push({m, a:from().clone(), b:to().clone(), t0:performance.now() + k * 160, dur:1100, h:1.6 * ps});
         }
       });
     });
@@ -606,12 +676,13 @@ function incidentDistance(j){
 }
 function fx(mesh){ routeGroup.add(mesh); fxObjs.push(mesh); return mesh; }
 function playIncident(now){
-  const j = current, inc = j.incident, kind = inc.kind || (inc.wreck ? 'lost' : 'other'), s = route.s;
+  const j = current, inc = j.incident, kind = inc.kind || (inc.wreck ? 'lost' : 'other');
   const where = ship.position.clone();
-  fly(where.clone().setY(0), 22 * s);
+  fly(where.clone().setY(0), 22 * route.s);
+  const s = closeScale(22 * route.s);            // work at the close-up scale, like the port scenes
   showIncidentCard(j);
   const dur = {sunk:4200, lost:3200, captured:3600, battle:3400, aground:2600, collision:2400}[kind] || 1800;
-  shipFx = {kind, t0: now + 500, dur, flagDone:false};
+  shipFx = {kind, t0: now + 500, dur, flagDone:false, ps: s};
   if (kind === 'captured' || kind === 'collision') {       // a second ship comes alongside
     const other = makeShip({cls:'medium', warship: kind === 'captured'});
     other.traverse(o => { if (o.material && o.material.color && o.material.side === THREE.DoubleSide) o.material = o.material.clone(), o.material.color.set(kind === 'captured' ? 0x3a3a3a : 0xe9e1cc); });
@@ -623,7 +694,7 @@ function playIncident(now){
 }
 function applyShipFx(now){
   if (!shipFx) return;
-  const k = Math.max(0, Math.min(1, (now - shipFx.t0) / shipFx.dur)), s = route.s, kind = shipFx.kind;
+  const k = Math.max(0, Math.min(1, (now - shipFx.t0) / shipFx.dur)), s = shipFx.ps, kind = shipFx.kind;
   const ease = k * k * (3 - 2 * k);
   if (kind === 'sunk') {
     ship.rotation.z = -.55 * ease; ship.rotation.x = .25 * ease; ship.position.y -= 2.2 * s * Math.max(0, (k - .25) / .75);
@@ -654,7 +725,14 @@ function applyShipFx(now){
     if (m.userData.smoke) { const a = (now - m.userData.smoke) / 1800; m.scale.setScalar(1 + a * 2.5); m.position.y += .004; m.material.opacity = Math.max(0, .7 * (1 - a)); }
   });
 }
-function clearIncident(){ shipFx = null; incDone = false; fxObjs.forEach(m => routeGroup.remove(m)); fxObjs = []; }
+function clearIncident(){
+  const touched = !!shipFx;
+  shipFx = null; incDone = false; fxObjs.forEach(m => routeGroup.remove(m)); fxObjs = [];
+  if (touched && current && route) {       // sunk, heeled over or under a new flag: start the replay with a whole ship again
+    const sc = ship.scale.x; scene.remove(ship); ship = makeShip(current.size); ship.scale.setScalar(sc); scene.add(ship);
+  }
+  ship.rotation.x = 0; ship.rotation.z = 0; ship.visible = !!route;
+}
 function showIncidentCard(j){
   const inc = j.incident, el = $('#story');
   el.innerHTML = `<div class="where">${esc(j.year || j.date || '')} · ${esc(j.ship || T('unnamed'))}${inc.name ? ' · ' + esc(inc.name) : ''}</div>
@@ -750,6 +828,28 @@ function fly(target, d){
 /* sailing */
 let t = 0, playing = true, ended = false, pauseUntil = 0, speedMul = 1, last = performance.now();
 function setPlay(){ $('#play').innerHTML = playing ? '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></svg>'; $('#play').setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
+let pins = [];
+/* the ship keeps its size on screen: full size in the overview, smaller as the camera moves in */
+function closeScale(dist){ return route ? route.s * Math.min(1, dist / ((view && view.d) || dist)) : 1; }
+function sizeShip(){
+  if (!route) return;
+  const k = closeScale(camera.position.distanceTo(controls.target)) * 1.1;
+  ship.scale.setScalar(k);
+  if (shipFx && shipFx.other) shipFx.other.m.scale.setScalar(k);
+}
+function updatePins(dt){
+  if (!route || !ship.visible) return;
+  const s = route.s;
+  pins.forEach(p => {
+    const dx = ship.position.x - p.base.x, dz = ship.position.z - p.base.z;
+    const near = Math.hypot(dx, dz) < 2.4 * s ? 1 : 0;
+    p.k += (near - p.k) * Math.min(1, dt * 5);
+    p.g.position.y = p.base.y - p.k * 2.3 * s; p.g.scale.setScalar(1 - .35 * p.k);
+    p.g.visible = p.k < .97;
+    p.berth.material.opacity = .75 * p.k; p.berth.scale.setScalar((ship.scale.x / (1.1 * s)) * (1 + .08 * Math.sin(performance.now() / 300) * p.k));
+    p.berth.position.x = ship.position.x; p.berth.position.z = ship.position.z;
+  });
+}
 function placeShip(d){
   const {pts, cum} = route; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
   const a = pts[i-1], b = pts[i], f = (d - cum[i-1]) / ((cum[i]-cum[i-1]) || 1);
@@ -760,6 +860,7 @@ function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (flight) { flight.k = Math.min(1, flight.k + dt * 1.4); const e = 1 - Math.pow(1 - flight.k, 3);
     camera.position.lerpVectors(flight.from, flight.to, e); controls.target.lerpVectors(flight.fromT, flight.toT, e); if (flight.k >= 1) flight = null; }
+  if (fleet) stepFleet(dt);
   if (route) {
     if (RM) t = route.len;
     else if (playing && !scrubbing && !startDone && t === 0) {
@@ -780,7 +881,7 @@ function frame(now){
       else if (hit) { t = hit.d; placeShip(Math.min(t, route.len - 1e-6)); pauseUntil = now + 700 + playStop(hit.idx, now + 300); }
       if (t >= route.len) { t = route.len; playing = false; ended = true; setPlay(); setTimeout(() => { if (ended) { ended = false; jumpTo(0); startDone = false; playing = true; setPlay(); } }, 3500); }
     }
-    placeShip(Math.min(t, route.len - 1e-6)); applyShipFx(now); deckFor(t); renderTag(); placeHold();
+    sizeShip(); placeShip(Math.min(t, route.len - 1e-6)); applyShipFx(now); updatePins(dt); deckFor(t); renderTag(); placeHold();
     if (!scrubbing) $('#scrub').value = Math.round(1000 * t / route.len);
     $('#fill').style.width = (100 * t / route.len).toFixed(2) + '%';
     markProgress(t);
@@ -831,7 +932,7 @@ function frameBounds(all){
 }
 function showGroup(r){
   group = r; current = null; route = null; ship.visible = false; clearScenes(); clearIncident(); showStory(null); closeHold();
-  routeGroup.clear(); labels.forEach(l => l.el.remove()); labels = [];
+  routeGroup.clear(); pins = []; labels.forEach(l => l.el.remove()); labels = [];
   $('#hint').style.display = 'none'; playing = false; setPlay();
   const groups = r ? [r] : (DATA.routes || []).slice(0, 40), segCount = new Map(), ports = new Map(), all = [];
   groups.forEach(g => { g.segs.forEach(([seg, n]) => segCount.set(seg, (segCount.get(seg) || 0) + n));
@@ -839,15 +940,170 @@ function showGroup(r){
   segCount.forEach((n, seg) => DATA.segs[seg].forEach(p => all.push(p)));
   if (!all.length) return;
   const s = frameBounds(all), max = Math.max(...segCount.values()), h = .35 + .2 * s;
-  segCount.forEach((n, seg) => routeGroup.add(tube(smoothLeg(DATA.segs[seg], h), (.05 + .32 * Math.sqrt(n / max)) * s, r ? 0x2f7d4f : 0x2f7d4f, .35 + .6 * Math.sqrt(n / max))));
+  stopFleet(); if (!r) startFleet(s);
+  segCount.forEach((n, seg) => routeGroup.add(tube(smoothLeg(DATA.segs[seg], h), (.05 + .32 * Math.sqrt(n / max)) * s, 0x2f7d4f, r ? .35 + .6 * Math.sqrt(n / max) : .12 + .35 * Math.sqrt(n / max))));
   [...ports.values()].sort((a, b) => b.n - a.n).slice(0, r ? 12 : 8).forEach(({st, n}) => {
     const pin = pinMesh(0x2f7d4f, s * .8); pin.position.copy(P(st.lat, st.lon, .18)); routeGroup.add(pin);
     addLabel(P(st.lat, st.lon, .18 + 1.8 * s), `<b>${n}</b>${esc(st.kind === 'home' ? 'Amsterdam' : st.name)}`, '');
   });
   renderGroupLog(r); document.querySelectorAll('.grow').forEach(b => b.setAttribute('aria-current', r ? DATA.routes[+b.dataset.g] === r : b.dataset.g === '-1'));
 }
+/* ---------- the whole fleet, year by year ---------- */
+let fleet = null, fleetMode = 'all';
+const MONTHS = {januari:1,january:1,jan:1,februari:2,february:2,feb:2,maart:3,march:3,april:4,apr:4,mei:5,may:5,juni:6,june:6,juli:7,july:7,augustus:8,august:8,aug:8,september:9,sept:9,sep:9,oktober:10,october:10,okt:10,oct:10,november:11,nov:11,december:12,dec:12};
+const monthOf = j => { const m = String(j.date || '').toLowerCase().match(/[a-z]+/g); return m ? (m.map(w => MONTHS[w]).find(Boolean) || 0) : 0; };
+const hashFrac = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 1000) / 1000; };
+function buildFleet(s){
+  const js = DATA.journeys.filter(j => j.legs.length && /^\d{4}$/.test(String(j.year)));
+  if (!js.length) return null;
+  const h = .35 + .2 * s, ships = [];
+  js.forEach(j => {
+    const pts = [];
+    j.legs.forEach(l => { const sp = smoothLeg(DATA.segs[l.seg], h); if (pts.length) sp.shift(); sp.forEach(p => pts.push(p)); });
+    if (pts.length < 2) return;
+    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i-1] + pts[i].distanceTo(pts[i-1]));
+    let end = cum[cum.length - 1];
+    const lost = j.incident && LOSS.has(j.incident.kind);
+    if (lost && j.incident.lat != null) { const v = P(j.incident.lat, j.incident.lon, h); let bi = 0, bd = Infinity; pts.forEach((p, i) => { const d = p.distanceTo(v); if (d < bd) { bd = d; bi = i; } }); end = cum[bi] || end; }
+    const m = monthOf(j), start = +j.year + (m ? (m - 1) / 12 : hashFrac(j.id) * .8) * .75;
+    ships.push({j, pts, cum, end, start, dur: .9, lost, told:false, phase: hashFrac(j.id + 'p'), period: 10 + Math.min(14, cum[cum.length-1] / 12)});
+  });
+  const per = new Map(); ships.forEach(x => per.set(+x.j.year, (per.get(+x.j.year) || 0) + 1));
+  const busy = [...per.entries()].filter(([, n]) => n >= 3).map(([y]) => y).sort((a, b) => a - b);   // odd single early or late years do not stretch the replay
+  const years = busy.length ? busy : ships.map(x => +x.j.year).sort((a, b) => a - b);
+  const y0 = years[0], y1 = years[years.length - 1] + 1;
+  const hullGeo = new THREE.BoxGeometry(1, .32, .42); hullGeo.translate(0, .16, 0);
+  const sailGeo = new THREE.ConeGeometry(.28, .8, 4); sailGeo.translate(0, .7, 0);
+  const hull = new THREE.InstancedMesh(hullGeo, new THREE.MeshLambertMaterial({color:0xffffff}), ships.length);
+  const sail = new THREE.InstancedMesh(sailGeo, new THREE.MeshLambertMaterial({color:0xf6efdc}), ships.length);
+  const cP = new THREE.Color(0xc2452d), cR = new THREE.Color(0x2f7d4f), cL = new THREE.Color(0x1e293b);
+  ships.forEach((x, i) => hull.setColorAt(i, x.lost ? cL : x.j.mode === 'planned' ? cP : cR));
+  hull.instanceColor.needsUpdate = true;
+  routeGroup.add(hull, sail);
+  return {ships, y0, y1, clock: y0, time: 0, mode: fleetMode, hull, sail, s: s * .55, lostSeen: 0};
+}
+function stepFleet(dt){
+  const f = fleet; if (!f) return;
+  if (playing && !scrubbing) {
+    f.time += dt * speedMul;
+    if (f.mode === 'year') { f.clock += dt * .22 * speedMul * (f.quiet ? 5 : 1); /* quiet years go by quickly */ if (f.clock >= f.y1) { f.clock = f.y0; f.ships.forEach(x => x.told = false); f.lostSeen = 0; } }
+  }
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
+  let atSea = 0, lostSoFar = 0;
+  f.ships.forEach((x, i) => {
+    let k;
+    if (f.mode === 'all') {                      // every voyage at once, each on its own loop
+      const c = (f.time / x.period + x.phase) % 1.2;
+      k = x.lost ? c * (1.25 / 1.2) : c;
+      if (!x.lost && k > 1) k = -1;              // a short pause in port before the next run
+      if (x.lost && k < .02) x.told = false;
+    } else k = (f.clock - x.start) / x.dur;
+    if (x.lost && k > 1) lostSoFar++;
+    if (k < 0 || k > 1.25 || (!x.lost && k > 1)) { m.makeScale(0, 0, 0); f.hull.setMatrixAt(i, m); f.sail.setMatrixAt(i, m); return; }
+    const d = Math.min(1, k) * (x.lost ? x.end : x.cum[x.cum.length - 1]);
+    let a = 1; while (a < x.cum.length - 1 && x.cum[a] < d) a++;
+    const A = x.pts[a-1], B = x.pts[a], t = (d - x.cum[a-1]) / ((x.cum[a] - x.cum[a-1]) || 1);
+    pos.copy(A).lerp(B, t);
+    e.set(0, Math.atan2(-(B.z - A.z), B.x - A.x), 0);
+    let size = f.s;
+    if (x.lost && k > 1) {                           // a loss: the ship goes down where it happened
+      const sink = (k - 1) / .25; pos.y -= sink * f.s * 1.2; e.z = -.6 * sink; size *= 1 - .4 * sink;
+      if (!x.told) { x.told = true; tick(x); }
+    } else atSea++;
+    q.setFromEuler(e); sc.set(size, size, size); m.compose(pos, q, sc);
+    f.hull.setMatrixAt(i, m); f.sail.setMatrixAt(i, m);
+  });
+  f.hull.instanceMatrix.needsUpdate = true; f.sail.instanceMatrix.needsUpdate = true;
+  f.quiet = atSea === 0;
+  const yr = Math.floor(f.clock), hud = $('#hud');
+  if (hud.dataset.mode !== f.mode + LANG) {          // the frame (and its buttons) is built once; only the numbers change
+    hud.dataset.mode = f.mode + LANG;
+    hud.innerHTML = `<div class="modes"><button data-m="all" aria-pressed="${f.mode === 'all'}">${T('mAll')}</button><button data-m="year" aria-pressed="${f.mode === 'year'}">${T('mYear')}</button></div>
+      <div class="yr" id="hudBig"></div><div class="sub" id="hudSub"></div>
+      <div class="key"><span><i style="background:#c2452d"></i>${T('pillCharter')}</span><span><i style="background:#2f7d4f"></i>${T('pillReported')}</span><span><i style="background:#1e293b"></i>${T('kLoss')}</span></div>`;
+  }
+  const big = f.mode === 'all' ? atSea.toLocaleString(LANG) : String(yr);
+  const sub = f.mode === 'all' ? `<span>${T('atOnce')}</span>` : `<span><b>${atSea}</b> ${T('atSea', '').trim()}</span><span><b>${lostSoFar}</b> ${T('lostSoFar', '').trim()}</span>`;
+  if ($('#hudBig').textContent !== big) $('#hudBig').textContent = big;
+  if ($('#hudSub').innerHTML !== sub) $('#hudSub').innerHTML = sub;
+  if (f.mode === 'all') return;
+  if (!scrubbing) scrub.value = Math.round(1000 * (f.clock - f.y0) / (f.y1 - f.y0));
+  document.querySelectorAll('.ybars i').forEach(el => el.classList.toggle('now', +el.dataset.y === yr));
+}
+function tick(x){
+  const el = document.createElement('div'), inc = x.j.incident;
+  el.innerHTML = `<span style="color:${incOf(inc).c}">${incIcon(inc)}</span><span>${esc(x.j.year)} · ${esc(T('sank', x.j.ship || T('unnamed'), inc.name || ''))}</span>`;
+  const box = $('#ticker'); box.append(el); while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => el.remove(), 6200);
+}
+$('#hud').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b || !fleet) return;
+  fleetMode = fleet.mode = b.dataset.m; fleet.ships.forEach(x => x.told = false); $('#ticker').innerHTML = ''; $('#hud').dataset.mode = ''; });
+function startFleet(s){
+  fleet = buildFleet(s); $('#hud').dataset.mode = '';
+  $('#hud').classList.toggle('on', !!fleet); $('#ticker').innerHTML = '';
+  $('#dots').innerHTML = ''; playing = true; setPlay();
+}
+function stopFleet(){ fleet = null; $('#hud').classList.remove('on'); $('#ticker').innerHTML = ''; }
+
+/* ---------- statistics for the whole notary ---------- */
+let STATS = null;
+function arcKm(segs){
+  let km = 0; const R = 6371, rad = Math.PI / 180;
+  segs.forEach(seg => { for (let i = 1; i < seg.length; i++) { const [a, b] = [seg[i-1], seg[i]];
+    const dl = (b[0] - a[0]) * rad, dn = (b[1] - a[1]) * rad, h = Math.sin(dl/2) ** 2 + Math.cos(a[0]*rad) * Math.cos(b[0]*rad) * Math.sin(dn/2) ** 2;
+    km += 2 * R * Math.asin(Math.min(1, Math.sqrt(h))); } });
+  return km;
+}
+function computeStats(){
+  const J = DATA.journeys, count = (arr, key) => { const m = new Map(); arr.forEach(x => { const k = key(x); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+  const years = new Map(); J.forEach(j => { if (/^\d{4}$/.test(String(j.year))) { const y = years.get(+j.year) || {p:0, r:0}; y[j.mode === 'planned' ? 'p' : 'r']++; years.set(+j.year, y); } });
+  const months = new Array(12).fill(0); J.forEach(j => { const m = monthOf(j); if (m) months[m-1]++; });
+  const ports = new Map(); J.forEach(j => new Set(j.stops.filter(x => !x.alt).map(x => x.kind === 'home' ? 'Amsterdam' : x.name)).forEach(n => ports.set(n, (ports.get(n) || 0) + 1)));
+  const cats = new Map(); J.forEach(j => new Set(j.cargo.map(c => c.cat)).forEach(c => cats.set(c, (cats.get(c) || 0) + 1)));
+  const sizes = [0, 0, 0, 0]; ['small', 'medium', 'large', 'very large'].forEach((c, i) => sizes[i] = J.filter(j => j.size && j.size.cls === c).length);
+  const long = J.filter(j => j.legs.length).map(j => ({j, km: arcKm(j.legs.map(l => DATA.segs[l.seg]))})).sort((a, b) => b.km - a.km).slice(0, 3);
+  return {
+    voyages: J.length, routes: (DATA.routes || []).length,
+    ships: new Set(J.map(j => (j.ship || '').toLowerCase().replace(/^(de|het|t|'t)\s+/, '')).filter(Boolean)).size,
+    capacity: J.reduce((a, j) => a + ((j.size && j.size.lasten) || 0), 0), losses: J.filter(j => j.incident && LOSS.has(j.incident.kind)).length,
+    years: [...years.entries()].sort((a, b) => a[0] - b[0]), months, ports: [...ports.entries()].sort((a, b) => b[1] - a[1]), portCount: ports.size,
+    cats: [...cats.entries()].sort((a, b) => b[1] - a[1]), sizes, kinds: count(J.filter(j => j.incident), j => j.incident.kind),
+    topShips: count(J, j => j.ship), topSkippers: count(J, j => j.skipper), long,
+  };
+}
+function hbars(rows, max, label){
+  return `<div class="hbars">${rows.map(([k, n]) => `<div><span title="${esc(k)}">${label ? label(k) : esc(k)}</span><em style="width:${(100 * n / max).toFixed(1)}%"></em><small>${n.toLocaleString(LANG)}</small></div>`).join('')}</div>`;
+}
+function renderStats(){
+  STATS = STATS || computeStats();
+  const S = STATS, f = n => Number(n).toLocaleString(LANG);
+  const busyY = S.years.filter(([, v]) => v.p + v.r >= 3).map(([y]) => y), allY = S.years.map(([y]) => y);
+  const yr = busyY.length ? busyY : allY;
+  const y0 = yr.length ? yr[0] : 0, y1 = yr.length ? yr[yr.length - 1] : 0;   /* a few stray years would squash the chart */
+  const byYear = new Map(S.years), ymax = Math.max(1, ...S.years.map(([, v]) => v.p + v.r));
+  let yb = ''; for (let y = y0; y <= y1; y++) { const v = byYear.get(y) || {p:0, r:0};
+    yb += `<i data-y="${y}" title="${y}: ${v.p + v.r}" style="height:${(100 * (v.p + v.r) / ymax).toFixed(1)}%"><b style="height:${v.p + v.r ? (100 * v.r / (v.p + v.r)) : 0}%"></b><u style="height:${v.p + v.r ? (100 * v.p / (v.p + v.r)) : 0}%"></u></i>`; }
+  const mmax = Math.max(1, ...S.months);
+  const sizeMax = Math.max(1, ...S.sizes);
+  $('#log').innerHTML = `<h2>${T('allRoutes')}</h2><div class="facts"><span>${esc(DATA.notary_name)}</span><span>${y0}–${y1}</span></div>
+    <div class="kpis"><div><b>${f(S.voyages)}</b><span>${T('kVoy')}</span></div><div><b>${f(S.portCount)}</b><span>${T('kPorts')}</span></div><div><b>${f(S.routes)}</b><span>${T('kRoutes')}</span></div>
+      <div><b>${f(S.ships)}</b><span>${T('kShips')}</span></div><div><b>${f(S.capacity)}</b><span>${T('kCap')}</span></div><div><b>${f(S.losses)}</b><span>${T('kLoss')}</span></div></div>
+    <p class="ref" style="margin-top:10px">${T('fleetHint')}</p>
+    <h3>${T('sYears')}</h3><div class="ybars">${yb}</div><div class="axis"><span>${y0}</span><span>${y1}</span></div>
+    <div class="legend2"><span><i style="background:#d98a7c"></i>${T('pillCharter')}</span><span><i style="background:#2f7d4f"></i>${T('pillReported')}</span></div>
+    <h3>${T('sMonths')}</h3><div class="mbars">${S.months.map((n, i) => `<i title="${n}" style="height:${(100 * n / mmax).toFixed(1)}%"></i>`).join('')}</div><div class="mlabels">${T('months').map(m => `<span>${m}</span>`).join('')}</div>
+    <h3>${T('sPorts')}</h3>${hbars(S.ports.slice(0, 8), S.ports.length ? S.ports[0][1] : 1)}
+    <h3>${T('sCargo')}</h3>${hbars(S.cats.filter(c => c[0] !== 'goods').slice(0, 8), Math.max(1, ...S.cats.filter(c => c[0] !== 'goods').map(c => c[1])), k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ICONS.goods}</svg>${esc(CAT_NAME[k] || k)}`)}
+    <h3>${T('sSizes')}</h3>${hbars(T('sizeNames').map((n, i) => [n, S.sizes[i]]), sizeMax, k => `${boatIcon({cls:['small','medium','large','very large'][T('sizeNames').indexOf(k)]})}${esc(k)}`)}
+    <h3>${T('sInc')}</h3><div class="cchips">${S.kinds.map(([k, n]) => kchip({kind:k}, n)).join('') || `<span class="ref">${T('gNone')}</span>`}</div>
+    <h3>${T('sShips')}</h3><ol class="top5">${S.topShips.slice(0, 5).map(([k, n]) => `<li><span>${esc(k)}</span><small>${n}</small></li>`).join('')}</ol>
+    <h3>${T('sSkip')}</h3><ol class="top5">${S.topSkippers.slice(0, 5).map(([k, n]) => `<li><span>${esc(k)}</span><small>${n}</small></li>`).join('')}</ol>
+    <h3>${T('sLong')}</h3><ol class="top5">${S.long.map(x => `<li data-id="${esc(x.j.id)}" style="cursor:pointer"><span>${esc(x.j.ship || T('unnamed'))} <small>${esc(routeLine(x.j))}</small></span><small>${f(Math.round(x.km / 100) * 100)} ${T('km')}</small></li>`).join('')}</ol>`;
+  document.querySelectorAll('.top5 li[data-id]').forEach(li => li.addEventListener('click', () => { backTo = null; showJourney(byId(li.dataset.id)); }));
+  document.querySelectorAll('.ybars i').forEach(el => el.addEventListener('click', () => { if (fleet) { fleet.clock = +el.dataset.y; fleet.ships.forEach(x => x.told = false); } }));
+}
 function renderGroupLog(r){
-  if (!r) { $('#log').innerHTML = `<h2>${T('allRoutes')}</h2><div class="meta">${T('routesN', (DATA.routes || []).length)} · ${T('gVoy', DATA.journeys.length)}</div><p class="ref" style="margin-top:12px">${T('flowHint')}</p>`; return; }
+  if (!r) { renderStats(); return; }
   const js = r.ids.map(byId).filter(Boolean), y = r.years;
   let spark = '';
   if (y.length) { const y0 = y[0], y1 = y[y.length - 1], n = y1 - y0 + 1, c = new Array(n).fill(0); y.forEach(v => c[v - y0]++); const m = Math.max(...c);
@@ -904,13 +1160,13 @@ function renderLog(j){
   });
   if (j.incident && incAt < 0) items += incItem();
   $('#log').innerHTML = `${backTo ? `<button class="back" id="backBtn">${T('back')}</button>` : ''}<h2>${esc(j.ship || T('unnamed'))}</h2>
-    <div class="meta">${[j.skipper && T('skipper') + ' ' + esc(j.skipper), esc(j.date || j.year || ''), j.lasten && esc(j.lasten)].filter(Boolean).join(' · ')}</div>
-    <div class="kind">${j.mode === 'planned' ? T('charter') : T('repvoy')} · ${esc(tr(j.type) || T('deed'))}</div>
+    <div class="facts">${j.skipper ? `<span title="${T('skipper')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>${esc(j.skipper)}</span>` : ''}${j.date || j.year ? `<span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></svg>${esc(j.date || j.year)}</span>` : ''}</div>
+    <div class="pills"><span class="vpill ${j.mode}" tabindex="0">${j.mode === 'planned' ? T('pillCharter') : T('pillReported')}<span class="tip" role="tooltip"><b>${j.mode === 'planned' ? T('pillCharter') : T('pillReported')}</b><span>${j.mode === 'planned' ? T('charter') : T('repvoy')}</span><span>${T('deedType')}: ${esc(tr(j.type) || T('deed'))}</span></span></span>
     <div class="boat" tabindex="0" aria-describedby="boatTip">${boatIcon(j.size)}<span>${shortSize(j.size)}</span>
       <div class="tip" id="boatTip" role="tooltip"><b>${sizeLine(j.size)}${j.size && j.size.warship ? ' · ' + T('armed') : ''}</b>
         <span>${j.size && j.size.source === 'lasten' ? T('sizeFrom') + (j.lasten ? ': “' + esc(j.lasten) + '”' : '') : j.size && j.size.source === 'type' ? T('sizeNoCap') : T('sizeNone')}</span>
         <span class="scale">${sizeIcon(j.size)}</span>
-        ${j.people ? `<span>${T('people', j.people)}</span>` : ''}</div></div>
+        ${j.people ? `<span>${T('people', j.people)}</span>` : ''}</div></div></div>
     <h3>${T('journey')}</h3><ol class="tl" id="tl">${items}</ol>
     ${j.cargo.length ? `<h3>${T('cargo')}</h3><ul class="cargo">${j.cargo.map(c => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.cat] || ICONS.goods}</svg><span>${esc(goodName(c.name))}</span></li>`).join('')}</ul>` : ''}
     <h3>${T('route')}</h3><p class="quote">${esc(tr(j.route_text))}</p>
@@ -995,12 +1251,13 @@ $('#q').addEventListener('input', renderList);
 document.querySelectorAll('.tab').forEach(c => c.addEventListener('click', () => { const was = filter; filter = c.dataset.f; document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-pressed', x === c)); renderList();
   if (filter === 'routes' && was !== 'routes') { $('#rows').scrollTop = 0; showGroup(null); }
   if (filter !== 'routes' && was === 'routes' && !current) { const j = list[0]; if (j) showJourney(j); } }));
-$('#play').addEventListener('click', () => { ended = false; playing = !playing; if (playing && route && t >= route.len) jumpTo(0); if (playing) closeHold(); setPlay(); });
+$('#play').addEventListener('click', () => { if (fleet) { playing = !playing; setPlay(); return; } ended = false; playing = !playing; if (playing && route && t >= route.len) jumpTo(0); if (playing) closeHold(); setPlay(); });
 $('#speed').addEventListener('change', e => speedMul = +e.target.value);
 $('#overview').addEventListener('click', () => fly(new THREE.Vector3(8, 0, -60), 100));
 const scrub = $('#scrub');
 function jumpTo(d){ t = d; story.done.clear(); startDone = d > 0; clearScenes(); clearIncident(); if (incD != null && d > incD) incDone = true; ship.visible = !!route; toast(''); pauseUntil = 0; if (view) fly(view.target, view.d); }
-scrub.addEventListener('input', () => { if (!route) return; scrubbing = true; playing = false; ended = false; setPlay(); jumpTo(route.len * scrub.value / 1000); });
+scrub.addEventListener('input', () => { if (fleet) { scrubbing = true; fleet.clock = fleet.y0 + (fleet.y1 - fleet.y0) * scrub.value / 1000; fleet.ships.forEach(x => x.told = false); return; }
+  if (!route) return; scrubbing = true; playing = false; ended = false; setPlay(); jumpTo(route.len * scrub.value / 1000); });
 ['change', 'pointerup', 'blur'].forEach(ev => scrub.addEventListener(ev, () => scrubbing = false));
 addEventListener('keydown', e => { if (e.target.matches('input,select')) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const i = list.findIndex(j => current && j.id === current.id); const n = list[Math.max(0, Math.min(list.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) { e.preventDefault(); showJourney(n); } }
