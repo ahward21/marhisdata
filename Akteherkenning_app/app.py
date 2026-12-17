@@ -9999,7 +9999,63 @@ def kg_api_preset(kind='wrecks', notary_filter='all', limit=36):
    _enrich_deeds_subgraph(gb,deed_ids,include_persons=False,edge_cap=55)
  return gb.payload({'preset':kind,'notary':notary_filter})
 
-def kg_api_search(q_str='', entity_type='all', notary_filter='all', wrecks_only=False, year_from=0, year_to=0, limit=45):
+def _kg_name_stems(text):
+ """Words of a name as stems, so spelling variants still match: 'Cornelis Jacobszn' -> ['corne','jacob'].
+ Every stem must occur in the name. Short words (de, van) are left out; a word of 3-5 letters is used whole."""
+ import unicodedata as _ud
+ t=_ud.normalize('NFKD',str(text or '').lower())
+ t=''.join(ch for ch in t if not _ud.combining(ch))
+ words=[w for w in re.split(r"[^a-z]+",t) if w]
+ stop={'de','het','t','den','der','van','von','la','le','en','the'}
+ return [w if len(w)<=5 else w[:5] for w in words if w not in stop and len(w)>=3] or [w for w in words if w][:1]
+
+def _kg_stem_where(field_exprs,prefix,stems,params):
+ """Cypher condition: each stem occurs in at least one of the given name fields."""
+ parts=[]
+ for i,st in enumerate(stems):
+  params[f'{prefix}{i}']=st
+  parts.append('('+' OR '.join(f"lower({f}) CONTAINS ${prefix}{i}" for f in field_exprs)+')')
+ return ' AND '.join(parts) if parts else 'true'
+
+def kg_api_search_ship_skipper(ship_q, skipper_q, notary_filter='all', wrecks_only=False, year_from=0, year_to=0, limit=60):
+ """Deeds that mention a ship AND a skipper (or a person) matching the two texts, e.g. Venetia + Cornelis Jacobsz."""
+ gb=_GraphBuilder()
+ d_where=_deed_filter_clauses('d',notary_filter,wrecks_only,year_from,year_to)
+ d_and=(' AND '+d_where) if d_where else ''
+ params={}
+ ship_w=_kg_stem_where(['s.name','rs.raw_name'],'s',_kg_name_stems(ship_q),params)
+ cols="d.id, d.notary_no, d.inventory_id, d.deed_no, d.work_date, d.year, d.summary, d.is_wreck, d.first_text"
+ deed_ids=[];pairs=set()
+ sk_w=_kg_stem_where(['k.name','rk.raw_name'],'k',_kg_name_stems(skipper_q),params)
+ for r in _kuzu_exec(f"MATCH (d:Deed)-[rs:MENTIONS_SHIP]->(s:Ship), (d)-[rk:MENTIONS_SKIPPER]->(k:Skipper) WHERE {ship_w} AND {sk_w}{d_and} RETURN {cols}, s.name, rs.raw_name, k.name, rk.raw_name LIMIT {int(limit)}",params):
+  gb.add_deed(*r[:9]);deed_ids.append(r[0])
+  gb.add_edge(f'Deed:{r[0]}','MENTIONS_SHIP',gb.add_ship(r[9]),r[10] or '')
+  gb.add_edge(f'Deed:{r[0]}','MENTIONS_SKIPPER',gb.add_skipper(r[11]),r[12] or '')
+  pairs.add((r[11],r[9]))
+ # a skipper can also be recorded as a person in the deed (role schipper, or not marked)
+ pp=dict((k,v) for k,v in params.items() if k.startswith('s'))
+ per_w=_kg_stem_where(['p.name','rp.raw_name'],'k',_kg_name_stems(skipper_q),pp)
+ try:
+  prow=_kuzu_exec(f"MATCH (d:Deed)-[rs:MENTIONS_SHIP]->(s:Ship), (d)-[rp:MENTIONS_PERSON]->(p:Person) WHERE {ship_w} AND {per_w}{d_and} RETURN {cols}, s.name, rs.raw_name, p.name, rp.role LIMIT {int(limit)}",pp)
+ except Exception:
+  per_w=_kg_stem_where(['p.name'],'k',_kg_name_stems(skipper_q),pp)
+  prow=_kuzu_exec(f"MATCH (d:Deed)-[rs:MENTIONS_SHIP]->(s:Ship), (d)-[rp:MENTIONS_PERSON]->(p:Person) WHERE {ship_w} AND {per_w}{d_and} RETURN {cols}, s.name, rs.raw_name, p.name, rp.role LIMIT {int(limit)}",pp)
+ for r in prow:
+  gb.add_deed(*r[:9]);deed_ids.append(r[0])
+  gb.add_edge(f'Deed:{r[0]}','MENTIONS_SHIP',gb.add_ship(r[9]),r[10] or '')
+  gb.add_edge(f'Deed:{r[0]}','MENTIONS_PERSON',gb.add_person(r[11],r[12]),r[12] or '')
+ for sk,sh in pairs:
+  if _kuzu_exec("MATCH (k:Skipper {name:$k})-[:COMMANDED]->(s:Ship {name:$s}) RETURN count(*)",{'k':sk,'s':sh})[0][0]:
+   gb.add_edge(f'Skipper:{sk}','COMMANDED',f'Ship:{sh}')
+ unique=list(dict.fromkeys(deed_ids))
+ # Only the ship, the skipper and the deeds they share: the other ships and people of those deeds would bury the
+ # answer (230 nodes for Venetia + Cornelis Jacobsz). Double-click a deed in the graph to unfold the rest.
+ return gb.payload({'query':ship_q,'skipper':skipper_q,'type':'Ship','combined':True,'deeds_found':len(unique),
+                    'notary':notary_filter,'wrecks_only':bool(wrecks_only)})
+
+def kg_api_search(q_str='', entity_type='all', notary_filter='all', wrecks_only=False, year_from=0, year_to=0, limit=45, skipper_q=''):
+ if str(q_str or '').strip() and str(skipper_q or '').strip():
+  return kg_api_search_ship_skipper(q_str,skipper_q,notary_filter,wrecks_only,year_from,year_to,max(limit,60))
  q_clean=str(q_str or '').strip()
  q_low=q_clean.lower()
  limit=max(10,min(100,int(limit or 45)))
@@ -10336,7 +10392,8 @@ class H(BaseHTTPRequestHandler):
     wo=q.get('wrecks_only',['0'])[0] in ('1','true','yes','Y')
     yfrom=int(q.get('year_from',['0'])[0] or 0);yto=int(q.get('year_to',['0'])[0] or 0)
     lim=int(q.get('limit',['45'])[0] or 45)
-    return self.out(json.dumps(kg_api_search(term,etype,notary,wo,yfrom,yto,lim),ensure_ascii=False).encode(),'application/json')
+    skq=q.get('skipper',[''])[0]
+    return self.out(json.dumps(kg_api_search(term,etype,notary,wo,yfrom,yto,lim,skq),ensure_ascii=False).encode(),'application/json')
    except Exception as e:return self.out(json.dumps({'error':str(e)},ensure_ascii=False).encode(),'application/json',400)
   if u.path=='/api/graph/expand':
    try:
