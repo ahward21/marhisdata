@@ -4577,6 +4577,7 @@ if (document.readyState === 'loading') {
 <div id="graphView">
  <div id="kgToolbar">
   <input id="kgSearchInput" type="text" style="min-width:250px;flex:1;max-width:370px" placeholder="Zoek schip, schipper, koopman, haven, lading…" onkeydown="if(event.key==='Enter')runKgSearch()">
+  <input id="kgSkipperInput" type="text" style="width:200px" placeholder="+ met schipper (optioneel)" title="Vul een schip in het eerste veld en een schipper hier: alleen akten waarin beide voorkomen. Deel van een naam is genoeg; Jacobszn vindt ook Jacobsz en Jacobsen." onkeydown="if(event.key==='Enter')runKgSearch()">
   <select id="kgTypeSelect" title="Filter entiteitstype">
    <option value="all">Alle entiteiten</option>
    <option value="Ship">Schepen</option>
@@ -4867,6 +4868,7 @@ async function showKnowledgeGraph(){
     try{
       const r = await fetch('/api/graph/stats');
       kgStatsData = await r.json();
+      kgFillNotaries(kgStatsData.notaries || []);
     }catch(err){
       kgStatsData = { available:false, error:String(err) };
     }
@@ -4973,10 +4975,23 @@ async function loadKgPreset(kind){
   }
 }
 
+function kgIsEn(){ return typeof getActiveAppLanguage==='function' && getActiveAppLanguage()==='en'; }
+function kgFillNotaries(list){
+  /* the notaries really in the graph, instead of a fixed list of four */
+  const sel = document.getElementById('kgNotarySelect'); if(!sel || !list.length) return;
+  const keep = sel.value, en = kgIsEn();
+  const nums = list.map(n => String(n.number)).sort((a, b) => Number(a) - Number(b));
+  sel.innerHTML = `<option value="all">${en ? 'All' : 'Alle'} ${list.length} ${en ? 'notaries' : 'notarissen'} (${nums.join(', ')})</option>` +
+    list.slice().sort((a, b) => Number(a.number) - Number(b.number)).map(n => `<option value="${kgEsc(n.number)}">${kgEsc(n.number)} · ${kgEsc(n.name)} (${Number(n.deeds||0).toLocaleString(en?'en-US':'nl-NL')})</option>`).join('');
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : 'all';
+}
 async function runKgSearch(overrideQ=null, overrideType=null){
   if(overrideQ !== null) document.getElementById('kgSearchInput').value = overrideQ;
   if(overrideType !== null) document.getElementById('kgTypeSelect').value = overrideType;
   const q = (document.getElementById('kgSearchInput')?.value || '').trim();
+  const sk = (document.getElementById('kgSkipperInput')?.value || '').trim();
+  if(sk && !q){ alert(kgIsEn() ? 'Type a ship in the first field too: the search looks for deeds with that ship and this skipper.' : 'Vul ook een schip in het eerste veld in: er wordt gezocht naar akten met dat schip en deze schipper.'); return; }
+  if(sk) document.getElementById('kgTypeSelect').value = 'Ship';
   const tp = document.getElementById('kgTypeSelect')?.value || 'all';
   const notary = document.getElementById('kgNotarySelect')?.value || 'all';
   const yFrom = document.getElementById('kgYearFrom')?.value || '';
@@ -4988,13 +5003,16 @@ async function runKgSearch(overrideQ=null, overrideType=null){
   const t0 = performance.now();
   try{
     const qs = new URLSearchParams({ q, type: tp, notary, wrecks_only: wrecks, limit: '48' });
+    if(sk) qs.set('skipper', sk);
     if(yFrom) qs.set('year_from', yFrom);
     if(yTo) qs.set('year_to', yTo);
     const r = await fetch('/api/graph/search?' + qs.toString());
     const z = await r.json();
     if(!r.ok) throw new Error(z.error || ('HTTP '+r.status));
     kgIngestGraphPayload(z, append, null);
-    kgUpdateStatus(Math.round(performance.now() - t0), q ? `"${q}"` : '');
+    const combo = z.meta && z.meta.combined;
+    kgUpdateStatus(Math.round(performance.now() - t0), combo ? `"${q}" + "${sk}" · ${z.meta.deeds_found} ${kgIsEn() ? 'deeds together' : 'akten samen'}` : (q ? `"${q}"` : ''));
+    if(combo && !z.meta.deeds_found) alert(kgIsEn() ? `No deed mentions both "${q}" and "${sk}". Try a shorter part of the names.` : `Geen akte noemt zowel "${q}" als "${sk}". Probeer een korter deel van de namen.`);
     if(q){
       const match = kgNodes.find(n => n.label.toLowerCase() === q.toLowerCase()) || kgNodes.find(n => n.label.toLowerCase().includes(q.toLowerCase()));
       if(match) kgSelectNode(match.id, false);
@@ -5667,6 +5685,8 @@ function applyKgLanguage(){
   const navBtn = document.getElementById('kgNavBtn');
   if(navBtn){ navBtn.innerHTML = kgT('nav_btn'); navBtn.title = kgT('nav_title'); }
   const si = document.getElementById('kgSearchInput'); if(si) si.placeholder = kgT('search_ph');
+  const sk2 = document.getElementById('kgSkipperInput'); if(sk2){ const en = kgIsEn(); sk2.placeholder = en ? '+ with skipper (optional)' : '+ met schipper (optioneel)';
+    sk2.title = en ? 'Type a ship in the first field and a skipper here: only deeds where both appear. Part of a name is enough; Jacobszn also finds Jacobsz and Jacobsen.' : 'Vul een schip in het eerste veld en een schipper hier: alleen akten waarin beide voorkomen. Deel van een naam is genoeg; Jacobszn vindt ook Jacobsz en Jacobsen.'; }
   const ts = document.getElementById('kgTypeSelect');
   if(ts && ts.options.length >= 8){
     ts.options[0].text = kgT('type_all');
