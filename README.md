@@ -17,7 +17,7 @@ Everything runs locally on your own computer. Nothing is uploaded anywhere.
 | What | Needed? | Notes |
 |---|---|---|
 | **Windows 10/11** | Required | The launcher and installer are `.bat` files. |
-| **Python 3.10+ (64-bit)** | Required | 3.12 recommended. <https://www.python.org/downloads/> — tick **"Add python.exe to PATH"** during install. The installer can also install it via `winget`. |
+| **Python 3.10 – 3.13 (64-bit)** | Required | 3.12 recommended. **3.14 and newer do not work**: `kuzu` has no Windows package for them. They can stay installed next to 3.12. <https://www.python.org/downloads/> — tick **"Add python.exe to PATH"** during install. The installer can also install it via `winget`. |
 | **Python packages** | Required | `openpyxl`, `Pillow`, `kuzu==0.11.3` — installed automatically by `INSTALL.bat`. |
 | **Project databases** | Required | ~1.7 GB, not in git. Downloaded by the installer from this repo's GitHub release (see below). |
 | **GitHub CLI (`gh`)** | Recommended | Only used to download the databases from the private release. <https://cli.github.com/> then run `gh auth login` once. |
@@ -129,6 +129,7 @@ Notion_Project_Update.md     human-readable project summary
 ## Troubleshooting
 
 - **`python` is not recognized** — reinstall Python with "Add to PATH" ticked, then rerun `INSTALL.bat`.
+- **`Failed building wheel for kuzu`** — Python is too new (3.14+). Get the latest `INSTALL.bat` and run it again; it offers to install Python 3.12 and recreates `.venv`.
 - **Browser doesn't open** — the app picks a free port starting at 9282; check the console window for the address and open it manually.
 - **"GlotLID V3 model ontbreekt"** — rerun `INSTALL.bat` and answer `Y` to language analysis.
 - **Knowledge graph errors after updating `kuzu`** — keep `kuzu==0.11.3`, or delete `maritime_knowledge_graph.kuzu` and use menu option 7 to rebuild.

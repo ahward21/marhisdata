@@ -10,46 +10,63 @@ echo ======================================================================
 echo.
 
 rem ---------------------------------------------------------------- 1. Python
-set "SYSPY="
-where py >nul 2>nul && set "SYSPY=py -3"
-if not defined SYSPY where python >nul 2>nul && set "SYSPY=python"
-if defined SYSPY goto check_version
+rem kuzu 0.11.3 has ready-made Windows packages for 64-bit Python 3.10 - 3.13 only.
+rem On newer versions (3.14+) pip tries to compile it and fails.
+rem 3.12 is preferred: language analysis (fasttext-wheel) does not support 3.13.
+set "PYCHECK=import sys; sys.exit(0 if sys.version_info[:2] in ((3,10),(3,11),(3,12),(3,13)) and sys.maxsize>2**32 else 1)"
+rem Only look for installed versions; do not let the py launcher download one by itself.
+set "PYTHON_MANAGER_AUTOMATIC_INSTALL=false"
+set "WINGET_DONE="
 
-echo [!] Python was not found.
-echo     Install Python 3.12 (64-bit) and tick "Add python.exe to PATH":
-echo     https://www.python.org/downloads/
+rem Keep an existing environment if its Python version is supported.
+if not exist ".venv\Scripts\python.exe" goto find_python
+".venv\Scripts\python.exe" -c "%PYCHECK%" >nul 2>nul
+if not errorlevel 1 goto venv_ok
+echo [!] The existing .venv uses an unsupported Python version and will be recreated.
+
+:find_python
+set "SYSPY="
+for %%V in (3.12 3.11 3.10 3.13) do if not defined SYSPY call :try_python %%V
+if defined SYSPY goto python_ok
+python -c "%PYCHECK%" >nul 2>nul
+if not errorlevel 1 set "SYSPY=python"
+if defined SYSPY goto python_ok
+
+echo [!] No suitable Python found. MarHisData needs 64-bit Python 3.10 - 3.13 (3.12 recommended).
+echo     Python 3.14 and newer do not work yet. You can keep them installed next to 3.12.
+echo     Download Python 3.12: https://www.python.org/downloads/release/python-31210/
 echo.
-where winget >nul 2>nul || goto no_python
+if defined WINGET_DONE goto no_python
+where winget >nul 2>nul
+if errorlevel 1 goto no_python
+set "dowinget="
 set /p dowinget="Install Python 3.12 now via winget? [Y/N]: "
 if /i not "%dowinget%"=="Y" goto no_python
-winget install -e --id Python.Python.3.12 --accept-package-agreements
+winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
+set "WINGET_DONE=1"
 echo.
-echo Python installed. Close this window and run INSTALL.bat again.
-pause
-exit /b 0
+goto find_python
 :no_python
+echo Install Python 3.12 and run INSTALL.bat again.
 pause
 exit /b 1
 
-:check_version
-%SYSPY% -c "import sys; sys.exit(0 if sys.version_info>=(3,10) else 1)"
-if errorlevel 1 (
-  echo [!] Python 3.10 or newer is required. Found:
-  %SYSPY% --version
-  pause
-  exit /b 1
-)
+:python_ok
 for /f "delims=" %%v in ('%SYSPY% --version') do echo [OK] %%v
 
 rem ------------------------------------------------- 2. Virtual environment
-if exist ".venv\Scripts\python.exe" goto venv_ok
+if exist "%~dp0.venv" rmdir /s /q "%~dp0.venv"
+if exist "%~dp0.venv" (
+  echo [!] Could not remove the old .venv folder. Close MarHisData and run INSTALL.bat again.
+  goto fail
+)
 echo.
 echo Creating virtual environment in .venv ...
 %SYSPY% -m venv .venv
 if errorlevel 1 goto fail
 :venv_ok
 set "PY=%~dp0.venv\Scripts\python.exe"
-echo [OK] Virtual environment: .venv
+for /f "delims=" %%v in ('.venv\Scripts\python.exe --version') do echo [OK] Virtual environment: .venv (%%v)
 
 echo.
 echo Installing Python packages ...
@@ -62,6 +79,12 @@ rem --------------------------------------------- 3. Optional: GlotLID model
 echo.
 if exist "Akteherkenning_app\models\glotlid\model_v3.bin" (
   echo [OK] GlotLID language model already present.
+  goto data
+)
+"%PY%" -c "import sys; sys.exit(0 if sys.version_info[:2] in ((3,10),(3,11),(3,12)) else 1)"
+if errorlevel 1 (
+  echo [!] Language analysis skipped: it needs Python 3.10 - 3.12.
+  echo     To use it, install Python 3.12, delete the .venv folder and run INSTALL.bat again.
   goto data
 )
 echo Optional: language analysis ("Taalanalyse") needs the GlotLID V3 model (~1.7 GB download).
@@ -121,3 +144,15 @@ echo.
 echo [X] Installation failed. Check the messages above (internet connection, Python/pip).
 pause
 exit /b 1
+
+rem Sets SYSPY if Python version %1 is installed and usable.
+:try_python
+py -%1 -c "%PYCHECK%" >nul 2>nul
+if not errorlevel 1 set "SYSPY=py -%1"
+if defined SYSPY exit /b 0
+set "PYDIR=%~1"
+set "PYDIR=%LocalAppData%\Programs\Python\Python%PYDIR:.=%"
+if not exist "%PYDIR%\python.exe" exit /b 0
+"%PYDIR%\python.exe" -c "%PYCHECK%" >nul 2>nul
+if not errorlevel 1 set SYSPY="%PYDIR%\python.exe"
+exit /b 0
